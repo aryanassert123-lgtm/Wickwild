@@ -1,0 +1,3 @@
+Slide Start, Slide and Slide Exit are adapted from "Universal Animation Library 2" by Quaternius (https://quaternius.com).
+License: CC0 1.0 Universal (public domain) https://creativecommons.org/publicdomain/zero/1.0/
+Refitted to the Wayfarer skeleton and re-posed for Wickwild.
