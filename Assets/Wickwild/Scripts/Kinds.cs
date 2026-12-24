@@ -11,24 +11,25 @@ namespace Wickwild
         FrostStone = 14, GloomStone = 15, SunStone = 16, RedStone = 17,
         PineWood = 18, EmberWood = 19, GlowStem = 20, PalmWood = 21,
         PineLeaf = 22, AmberLeaf = 23, GlowCap = 24, PalmLeaf = 25, LilacPuff = 26,
+        Ash = 27, CinderStone = 28, MagmaStone = 29, CharWood = 30,
 
         TallGrass = 64, Flower = 65, EmberFern = 66, FrostReed = 67, GlowButton = 68, DryBrush = 69,
     }
 
     /// <summary>The kinds of land, each with its own ground, rock, trees, plants and creatures.</summary>
-    public enum Region : byte { Puffwood, Emberwood, Frostfell, Glowmere, Sunflats }
+    public enum Region : byte { Puffwood, Emberwood, Frostfell, Glowmere, Sunflats, Cinderpeaks }
 
     /// <summary>Which family a kind of block belongs to. Usable from Burst jobs.</summary>
     public static class Kinds
     {
-        public const int Count = 27, Plants = 64, End = 70;
+        public const int Count = 31, Plants = 64, End = 70;
 
         public static bool IsPlant(byte b) => b == (byte)Block.Sprig || b >= Plants;
         public static bool IsSolid(byte b) => b != 0 && b != (byte)Block.Water && !IsPlant(b);
-        public static bool IsWood(byte b) => b == (byte)Block.Trunk || b >= (byte)Block.PineWood && b <= (byte)Block.PalmWood;
+        public static bool IsWood(byte b) => b == (byte)Block.Trunk || b >= (byte)Block.PineWood && b <= (byte)Block.PalmWood || b == (byte)Block.CharWood;
         public static bool IsLeaf(byte b) => b == (byte)Block.CoralPuff || b == (byte)Block.GoldPuff || b >= (byte)Block.PineLeaf && b <= (byte)Block.LilacPuff;
         public static bool IsGround(byte b) => IsSolid(b) && !IsWood(b) && !IsLeaf(b);
-        public static bool IsRock(byte b) => b == (byte)Block.Stone || b >= (byte)Block.FrostStone && b <= (byte)Block.RedStone;
+        public static bool IsRock(byte b) => b == (byte)Block.Stone || b >= (byte)Block.FrostStone && b <= (byte)Block.RedStone || b == (byte)Block.CinderStone || b == (byte)Block.MagmaStone;
         /// <summary>Soft ground cover that hangs over the soil under it.</summary>
         public static bool IsMossy(byte b) => b == (byte)Block.Moss || b >= (byte)Block.EmberMoss && b <= (byte)Block.GloomMoss;
 

@@ -27,12 +27,14 @@ Shader "Wickwild/Toon Puff"
                 return o;
             }
 
+            half4 _WickNight; // set by DayNight
+
             half4 Frag(Varyings i) : SV_Target
             {
                 half2 p = i.uvFog.xy;
                 clip(1 - dot(p, p));
                 half2 lit = p - half2(-0.22, 0.28);
-                half3 c = i.color.rgb * (dot(lit, lit) < 0.72 ? 1.0 : 0.8);
+                half3 c = i.color.rgb * (dot(lit, lit) < 0.72 ? 1.0 : 0.8) * (1 - _WickNight.rgb * 0.8);
                 return half4(MixFog(c, i.uvFog.z), 1);
             }
             ENDHLSL

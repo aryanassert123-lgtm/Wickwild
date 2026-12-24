@@ -1,0 +1,542 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80886cc3bf32ad048b30e35af7f7b9a4, type: 3}
+  m_Name: Animal Book
+  m_EditorClassIdentifier: 
+  Models:
+  - Name: Deer
+    Prefab: {fileID: 8187456085926695624, guid: 755037a1d31d1cd4c8b8c49d49b97e65, type: 3}
+    Mesh: {fileID: 4300000, guid: 337004fafcfa45d4cb747975cd7b10ea, type: 2}
+    Slots:
+    - Main_Light
+    - Main
+    - Main_Dark
+    - Hooves
+    - Eye_Lighter
+    - Eye_Black
+    - Eye_White
+    Colors:
+    - {r: 0.71999, g: 0.66447854, b: 0.575992, a: 1}
+    - {r: 0.5803921, g: 0.38823524, b: 0.2666666, a: 1}
+    - {r: 0.4533232, g: 0.30323276, b: 0.20826828, a: 1}
+    - {r: 0.29998285, g: 0.25504282, b: 0.24737406, a: 1}
+    - {r: 0.6866566, g: 0.45931715, b: 0.31548962, a: 1}
+    - {r: 0.093322106, g: 0.093322106, b: 0.093322106, a: 1}
+    - {r: 0.86665696, g: 0.86665696, b: 0.86665696, a: 1}
+    Unit: 1
+    Length: 1.0288333
+    Width: 0.34135482
+    Stand: 0
+    Walk: 0.7578532
+    Run: 3.775927
+    States:
+    - Kick
+    - Run
+    - Idle
+    - Walk
+    - Hit
+    - Low
+    - Attack
+    - Eat
+    - Death
+    - Jump
+    - Idle2
+  - Name: Stag
+    Prefab: {fileID: 8662430724234414931, guid: 97ae7aae7b905844da63de60defa9cf3, type: 3}
+    Mesh: {fileID: 4300000, guid: 6e5461ee6ddfedf4b82932f4f4e5e0bd, type: 2}
+    Slots:
+    - Horns
+    - Material.003
+    - Material
+    - Material.010
+    - Material.001
+    - Material.011
+    Colors:
+    - {r: 0.20784312, g: 0.17647055, b: 0.13333333, a: 1}
+    - {r: 0.71999, g: 0.66447854, b: 0.575992, a: 1}
+    - {r: 0.5266558, g: 0.40934005, b: 0.2675991, a: 1}
+    - {r: 0.32665583, g: 0.25378358, b: 0.16583034, a: 1}
+    - {r: 0.20784312, g: 0.17647055, b: 0.13333333, a: 1}
+    - {r: 0.093322106, g: 0.093322106, b: 0.093322106, a: 1}
+    Unit: 1
+    Length: 0.89942336
+    Width: 0.47154525
+    Stand: 0
+    Walk: 0.6151265
+    Run: 3.000723
+    States:
+    - Kick
+    - Run
+    - Idle
+    - Walk
+    - Hit
+    - Low
+    - Attack
+    - Eat
+    - Death
+    - Jump
+    - Idle2
+  - Name: Cow
+    Prefab: {fileID: 7640289131832750952, guid: 6017dd55c0ff9e242a9ce6278a9d3271, type: 3}
+    Mesh: {fileID: 4300000, guid: b2b1caa6e674cd248a01956fa1a2baa4, type: 2}
+    Slots:
+    - Main
+    - Main_Light
+    - Muzzle
+    - Hooves
+    - Eye_Black
+    - Eye_White
+    - Horns
+    Colors:
+    - {r: 0.52665454, g: 0.3633941, b: 0.17979035, a: 1}
+    - {r: 0.71999, g: 0.66447854, b: 0.575992, a: 1}
+    - {r: 0.6866566, g: 0.45931715, b: 0.31548962, a: 1}
+    - {r: 0.4533224, g: 0.34733132, b: 0.19331011, a: 1}
+    - {r: 0.093322106, g: 0.093322106, b: 0.093322106, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 0.6733235, g: 0.6314019, b: 0.45711315, a: 1}
+    Unit: 1
+    Length: 1.7587882
+    Width: 0.50411034
+    Stand: 0
+    Walk: 0.67694914
+    Run: 2.8726306
+    States:
+    - Kick
+    - Run
+    - Idle
+    - Walk
+    - Hit
+    - Low
+    - Attack
+    - Eat
+    - Death
+    - Jump
+    - Idle2
+  - Name: Bull
+    Prefab: {fileID: 2052486794275053253, guid: a055b93189c4da34798567cc46b9379c, type: 3}
+    Mesh: {fileID: 4300000, guid: 74f340126722c5f4685a2f160160355d, type: 2}
+    Slots:
+    - Main
+    - Muzzle
+    - Hooves
+    - Main_Light
+    - Eye_Black
+    - Eye_White
+    - Horns
+    Colors:
+    - {r: 0.17999297, g: 0.17999297, b: 0.17999297, a: 1}
+    - {r: 0.2333248, g: 0.19253868, b: 0.15536344, a: 1}
+    - {r: 0.4533224, g: 0.34733132, b: 0.19331011, a: 1}
+    - {r: 0.33702168, g: 0.3466596, b: 0.31911978, a: 1}
+    - {r: 0.093322106, g: 0.093322106, b: 0.093322106, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 0.6733235, g: 0.6314019, b: 0.45711315, a: 1}
+    Unit: 1
+    Length: 1.7587882
+    Width: 0.5479894
+    Stand: 0
+    Walk: 0.67694914
+    Run: 2.8726306
+    States:
+    - Kick
+    - Run
+    - Idle
+    - Walk
+    - Hit
+    - Low
+    - Attack
+    - Eat
+    - Death
+    - Jump
+    - Idle2
+  - Name: Alpaca
+    Prefab: {fileID: 2951065903738420946, guid: c3baf653892cc774e97fb3d4faafbcaf, type: 3}
+    Mesh: {fileID: 4300000, guid: 2266f7474c0f7604ba622c1a4a13c065, type: 2}
+    Slots:
+    - Main_Light
+    - Main
+    - Main_Dark
+    - Muzzle
+    - Hooves
+    - Eyes_Black
+    - Eyes_White
+    Colors:
+    - {r: 0.55998933, g: 0.43524793, b: 0.2845352, a: 1}
+    - {r: 0.47998905, g: 0.3730686, b: 0.24388728, a: 1}
+    - {r: 0.226655, g: 0.226655, b: 0.226655, a: 1}
+    - {r: 0.16665563, g: 0.16665563, b: 0.16665563, a: 1}
+    - {r: 0.2733218, g: 0.25927255, b: 0.23687741, a: 1}
+    - {r: 0.093322106, g: 0.093322106, b: 0.093322106, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    Unit: 1
+    Length: 0.79653883
+    Width: 0.23438694
+    Stand: 0
+    Walk: 0.4584872
+    Run: 2.3919744
+    States:
+    - Kick
+    - Run
+    - Idle
+    - Walk
+    - Hit
+    - Low
+    - Attack
+    - Eat
+    - Death
+    - Jump
+    - Idle2
+  - Name: Fox
+    Prefab: {fileID: 8227964910762935004, guid: ac56ffe118df5244f892240ef5fbe21d, type: 3}
+    Mesh: {fileID: 4300000, guid: 857e7fcbec621d4458ba3fb5bdaa3cf7, type: 2}
+    Slots:
+    - Main
+    - Main_Light
+    - Grey
+    - Black
+    - Eyes
+    Colors:
+    - {r: 0.7133237, g: 0.4497921, b: 0.26227596, a: 1}
+    - {r: 0.6377376, g: 0.64665705, b: 0.6109795, a: 1}
+    - {r: 0.34665552, g: 0.34665552, b: 0.34665552, a: 1}
+    - {r: 0.17998901, g: 0.17998901, b: 0.17998901, a: 1}
+    - {r: 0.17998901, g: 0.17998901, b: 0.17998901, a: 1}
+    Unit: 1
+    Length: 2.0969214
+    Width: 0.39480922
+    Stand: 0
+    Walk: 1.1465945
+    Run: 3.5540593
+    States:
+    - Low
+    - Run
+    - Idle
+    - Walk
+    - Hit
+    - Attack
+    - Eat
+    - Death
+    - Jump
+    - Idle2
+  - Name: Wolf
+    Prefab: {fileID: 8905646984896244964, guid: 4ffa698fb302c8a4ca3e027d03601bf4, type: 3}
+    Mesh: {fileID: 4300000, guid: 4c10275bb959a5f4eb7b44e38e1e2198, type: 2}
+    Slots:
+    - Main
+    - Main_Light
+    - Eyes_Black
+    - Nose
+    Colors:
+    - {r: 0.46639967, g: 0.47332287, b: 0.4473021, a: 1}
+    - {r: 0.6377376, g: 0.64665705, b: 0.6109795, a: 1}
+    - {r: 0.09332623, g: 0.09332623, b: 0.09332623, a: 1}
+    - {r: 0.17998901, g: 0.17998901, b: 0.17998901, a: 1}
+    Unit: 1
+    Length: 1.977713
+    Width: 0.39539656
+    Stand: 0
+    Walk: 1.1481123
+    Run: 3.558764
+    States:
+    - Low
+    - Run
+    - Idle
+    - Walk
+    - Hit
+    - Attack
+    - Eat
+    - Death
+    - Jump
+    - Idle2
+  - Name: Bat
+    Prefab: {fileID: 5050690203355251870, guid: 9b516f4a7ff88d64a98d9c4a0564da1c, type: 3}
+    Mesh: {fileID: 4300000, guid: 4105d576f44af0747abfc8689e69a607, type: 2}
+    Slots:
+    - Main
+    - Belly
+    - Black
+    - Nose
+    - Eyes
+    Colors:
+    - {r: 0.1568627, g: 0.105882354, b: 0.24705875, a: 1}
+    - {r: 0.9063317, g: 0.7550272, b: 0.33375442, a: 1}
+    - {r: 0.046659745, g: 0.046659745, b: 0.046659745, a: 1}
+    - {r: 0.42745093, g: 0.23529401, b: 0.3529411, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+    Unit: 1
+    Length: 1.0578202
+    Width: 0.6702047
+    Stand: 0
+    Walk: 0
+    Run: 0
+    States:
+    - Fly
+    - Death
+    - Attack
+    - Hit
+  - Name: Cat
+    Prefab: {fileID: 5617084995550752031, guid: 4408bfebed8d22b4d871ea28f84c6d60, type: 3}
+    Mesh: {fileID: 4300000, guid: 2a8093b3f851ee8429b11463537d7c6d, type: 2}
+    Slots:
+    - White
+    - Grey
+    - Pink
+    Colors:
+    - {r: 0.9063317, g: 0.9063317, b: 0.9063317, a: 1}
+    - {r: 0.9063317, g: 0.9063317, b: 0.9063317, a: 1}
+    - {r: 0.9063317, g: 0.9063317, b: 0.9063317, a: 1}
+    Unit: 1
+    Length: 1.2797785
+    Width: 0.3211164
+    Stand: 0
+    Walk: 0.53118914
+    Run: 0
+    States:
+    - Idle
+    - Walk
+  - Name: Rabbit
+    Prefab: {fileID: 296393648277565512, guid: bc4ce949cc88cf9459991c689b73e5e9, type: 3}
+    Mesh: {fileID: 4300000, guid: c5173c4b3373a7346b4abd2559d70484, type: 2}
+    Slots:
+    - Fur 0
+    - Fur 3
+    - Fur 2
+    - Fur 1
+    - Fur 4
+    Colors:
+    - {r: 0.045605816, g: 0.030282788, b: 0.024892595, a: 1}
+    - {r: 0.6815273, g: 0.5973924, b: 0.5119252, a: 1}
+    - {r: 0.59010607, g: 0.5089894, b: 0.42218304, a: 1}
+    - {r: 0.50028414, g: 0.42951846, b: 0.35023722, a: 1}
+    - {r: 0.8234007, g: 0.73747504, b: 0.6620858, a: 1}
+    Unit: 1
+    Length: 1.283457
+    Width: 0.48355722
+    Stand: 0
+    Walk: 0
+    Run: 2.9101534
+    States:
+    - Idle
+    - Sit
+    - Run
+    - Death
+    - Hop
+    - Low
+    - Idle2
+  - Name: Camel
+    Prefab: {fileID: 8970433015238282589, guid: 6f272f01b8d0c794aae3a3823dc7651a, type: 3}
+    Mesh: {fileID: 4300000, guid: b86c6de52e4c8c24d801a5d9f324da37, type: 2}
+    Slots:
+    - Tone 0
+    - Tone 1
+    - Tone 2
+    - Tone 3
+    Colors:
+    - {r: 0.102, g: 0.098, b: 0.122, a: 1}
+    - {r: 0.369, g: 0.282, b: 0.227, a: 1}
+    - {r: 0.471, g: 0.322, b: 0.169, a: 1}
+    - {r: 0.843, g: 0.663, b: 0.471, a: 1}
+    Unit: 1
+    Length: 1.30191
+    Width: 0.30372
+    Stand: 0
+    Walk: 0.4121212
+    Run: 2.7777777
+    States:
+    - Walk
+    - Run
+    - Idle
+    - Idle2
+    - Low
+    - Eat
+    - Attack
+    - Hit
+  - Name: Scorpion
+    Prefab: {fileID: 8692774945845924212, guid: 88d3362ded168b64cabd3ac268f05e7b, type: 3}
+    Mesh: {fileID: 4300000, guid: dae050b82bd23bf4497d822b1a77e25f, type: 2}
+    Slots:
+    - Tone 0
+    - Tone 1
+    - Tone 2
+    - Tone 3
+    Colors:
+    - {r: 0.149, g: 0.102, b: 0.039, a: 1}
+    - {r: 0.467, g: 0.231, b: 0.09, a: 1}
+    - {r: 0.49, g: 0.216, b: 0.118, a: 1}
+    - {r: 0.624, g: 0.333, b: 0.141, a: 1}
+    Unit: 1
+    Length: 3.05716
+    Width: 1.85244
+    Stand: 0
+    Walk: 1.15
+    Run: 2.6
+    States:
+    - Walk
+    - Run
+    - Idle
+    - Low
+    - Eat
+    - Attack
+    - Hit
+  - Name: Butterfly
+    Prefab: {fileID: 2739888158157242945, guid: 0d28bfc2fe87fb74baf13c45697e895e, type: 3}
+    Mesh: {fileID: 4300000, guid: 7ae01ef516d71b14abfe35bff683c04d, type: 2}
+    Slots:
+    - Tone 0
+    - Tone 1
+    - Tone 2
+    Colors:
+    - {r: 0.1, g: 0.1, b: 0.152, a: 1}
+    - {r: 0, g: 0.575, b: 1, a: 1}
+    - {r: 0.248, g: 0.687, b: 1, a: 1}
+    Unit: 1
+    Length: 0.60564
+    Width: 1
+    Stand: 0
+    Walk: 0
+    Run: 0
+    States:
+    - Fly
+    - Sit
+    - Glide
+  - Name: Parrot
+    Prefab: {fileID: 4556002884051130710, guid: 833aa0dcdae2ca642be13f79a500f2b4, type: 3}
+    Mesh: {fileID: 4300000, guid: f17618a0ba1623b4481692d1a655364d, type: 2}
+    Slots:
+    - Tone 0
+    - Tone 1
+    - Tone 2
+    - Tone 3
+    - Tone 4
+    Colors:
+    - {r: 0.437, g: 0.437, b: 0.437, a: 1}
+    - {r: 0, g: 0.569, b: 1, a: 1}
+    - {r: 0.906, g: 0.445, b: 0.342, a: 1}
+    - {r: 0.366, g: 0.917, b: 1, a: 1}
+    - {r: 0.941, g: 0.941, b: 0.941, a: 1}
+    Unit: 1
+    Length: 0.59378
+    Width: 1
+    Stand: 0.09146233
+    Walk: 0
+    Run: 0
+    States:
+    - Fly
+    - Glide
+    - Dive
+    - Attack
+    - Sit
+  - Name: Gull
+    Prefab: {fileID: 7118337346203950101, guid: 542b9d3dd5cf8634dad148c09174a781, type: 3}
+    Mesh: {fileID: 4300000, guid: eb8e56df13ed686418a3809190559945, type: 2}
+    Slots:
+    - Tone 0
+    - Tone 1
+    - Tone 2
+    - Tone 3
+    - Tone 4
+    Colors:
+    - {r: 0.176, g: 0.176, b: 0.18, a: 1}
+    - {r: 0.306, g: 0.314, b: 0.329, a: 1}
+    - {r: 0.592, g: 0.4, b: 0.094, a: 1}
+    - {r: 0.514, g: 0.518, b: 0.533, a: 1}
+    - {r: 0.925, g: 0.929, b: 0.945, a: 1}
+    Unit: 1
+    Length: 0.92874
+    Width: 1
+    Stand: 0.121626765
+    Walk: 0
+    Run: 0
+    States:
+    - Fly
+    - Glide
+    - Dive
+    - Attack
+    - Sit
+  - Name: Hawk
+    Prefab: {fileID: 6689443962319027792, guid: acf9c62e359960746a28a3e2c4ed6fd6, type: 3}
+    Mesh: {fileID: 4300000, guid: f7f6f3cae44598b468810fb4a56436bf, type: 2}
+    Slots:
+    - Back
+    - Tips
+    - Head
+    - Beak
+    Colors:
+    - {r: 0.5, g: 0.32, b: 0.4, a: 1}
+    - {r: 0.3, g: 0.2, b: 0.3, a: 1}
+    - {r: 0.9, g: 0.85, b: 0.85, a: 1}
+    - {r: 1, g: 0.7, b: 0.3, a: 1}
+    Unit: 1
+    Length: 0.74188
+    Width: 1
+    Stand: 0.12741879
+    Walk: 0
+    Run: 0
+    States:
+    - Fly
+    - Glide
+    - Dive
+    - Attack
+    - Sit
+  - Name: Worm
+    Prefab: {fileID: 3180338285905311015, guid: 80ae80ebda41c8c4b8c0f1f8b8dcef00, type: 3}
+    Mesh: {fileID: 4300000, guid: 9c6214a5821171a48a7d754c24497ff3, type: 2}
+    Slots:
+    - Eyes
+    - Tail
+    - Skin
+    - Mouth
+    Colors:
+    - {r: 0.293, g: 0.167, b: 0.167, a: 1}
+    - {r: 0.78, g: 0.45, b: 0.45, a: 1}
+    - {r: 0.996, g: 0.812, b: 0.812, a: 1}
+    - {r: 0.25, g: 0.05, b: 0.12, a: 1}
+    Unit: 1
+    Length: 1
+    Width: 0.14917
+    Stand: 0
+    Walk: 0
+    Run: 0
+    States:
+    - Idle
+  - Name: Dragon
+    Prefab: {fileID: 5388756884584132619, guid: bc325fb73d219d449a9309228b5da46b, type: 3}
+    Mesh: {fileID: 4300000, guid: c2a7a8db7bfcf3c4290357c7bdc4dfc5, type: 2}
+    Slots:
+    - Tone 0
+    - Tone 1
+    - Tone 2
+    - Tone 3
+    - Tone 4
+    Colors:
+    - {r: 0.095, g: 0.095, b: 0.095, a: 1}
+    - {r: 0.345, g: 0.239, b: 0.275, a: 1}
+    - {r: 0.267, g: 0.349, b: 0.333, a: 1}
+    - {r: 0.62, g: 0.706, b: 0.584, a: 1}
+    - {r: 0.917, g: 0.912, b: 0.607, a: 1}
+    Unit: 1
+    Length: 0.7276
+    Width: 0.99991
+    Stand: 0.165
+    Walk: 0
+    Run: 0
+    States:
+    - Fly
+    - Sit
+    - Roar
+    - Rest
+    - Rise
+    - Land
+    - Glide
+    - Dive
+    - Attack

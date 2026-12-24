@@ -51,6 +51,7 @@ Shader "Wickwild/Toon Shards"
                 return v * c + cross(axis, v) * s + axis * dot(axis, v) * (1 - c);
             }
 
+            half4 _WickNight; // set by DayNight
             Varyings Vert(Attributes v)
             {
                 Varyings o;
@@ -94,7 +95,7 @@ Shader "Wickwild/Toon Shards"
 
                 Light sun = GetMainLight();
                 half lit = dot(n, sun.direction) > 0.15 ? 1 : 0;
-                half3 c = v.color.rgb * _Tint.rgb * lerp(half3(0.48, 0.46, 0.74), sun.color, lit);
+                half3 c = v.color.rgb * _Tint.rgb * lerp(half3(0.48, 0.46, 0.74) * (1 - _WickNight.rgb), sun.color, lit);
                 o.color = half4(lerp(c, Heat(0.6 + 0.4 * saturate(glow)), smoothstep(0.35, 0.8, glow)), 1); // late, or gold turns teal into grey
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;

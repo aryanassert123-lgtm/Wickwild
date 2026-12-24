@@ -159,7 +159,18 @@ Shader "Wickwild/Toon World"
                         }
                     }
                     else UNITY_BRANCH if (id < 2.5 && id > 1.5) // stone
-                        albedo *= StonePattern(plane, noise, id - 2);
+                        {
+                        UNITY_BRANCH
+                        if (id > 2.43) // magma: dark crust over a slow glow
+                        {
+                            half a = abs(frac(plane.x * 0.55 + plane.y * 0.3 + noise * 2.1) - 0.5), b = abs(frac(plane.y * 0.6 - plane.x * 0.25 - noise * 1.7) - 0.5);
+                            half crust = smoothstep(0.07, 0.17, min(a, b)) * 0.8;
+                            half pulse = 0.85 + 0.25 * sin(_Time.y * 1.1 + noise * 9);
+                            glow += albedo * (1 - crust) * pulse * 0.95;
+                            albedo *= 1 - 0.75 * crust;
+                        }
+                        else albedo *= StonePattern(plane, noise, id - 2);
+                    }
                     else UNITY_BRANCH if (id < 3.5 && id > 2.5) // leaves
                     {
                         UNITY_BRANCH
@@ -196,8 +207,10 @@ Shader "Wickwild/Toon World"
                     aoStep *= lerp(0.6, 1.0, SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS)));
                 #endif
 
-                half3 light = lerp(_ShadowTint.rgb * (0.88 + 0.12 * n.y), _LightTint.rgb * sun.color, lit) * aoStep * lerp(0.3, 1, day);
-                light += LampLight(i.positionWS, n) * (2.2 - 1.2 * day); // a lamp means more in the dark
+                // Deep in a cave it is as dark by day as at night.
+                half outside = day * (1 - 0.75 * _WickNight.a);
+                half3 light = lerp(_ShadowTint.rgb * (1 - _WickNight.rgb * day) * (0.88 + 0.12 * n.y), _LightTint.rgb * sun.color, lit) * aoStep * lerp(0.3, 1, day);
+                light += LampLight(i.positionWS, n) * (2.2 - 1.2 * outside + 0.3 * _WickNight.a * day) * lerp(1, half3(1.05, 0.86, 0.66), _WickNight.a * day); // a lamp means more in the dark
                 light += half3(0.3, 0.85, 1) * (smoothstep(0.06, 0.12, crystal) * 0.22 + smoothstep(0.28, 0.34, crystal) * 0.25 + smoothstep(0.6, 0.66, crystal) * 0.3);
                 UNITY_BRANCH
                 if (_WickWater.y > 0.5) light += WaterLight(i.positionWS, n.y);
@@ -205,7 +218,7 @@ Shader "Wickwild/Toon World"
                 UNITY_BRANCH
                 if (_WickPulse.w > 0 && _BlockMode > 0.5) glow += PulseLight(i.positionWS, normalize(i.normalWS.xyz));
 
-                half3 color = albedo * (light + _RimColor.rgb * rim * (0.25 + 0.75 * lit)) + glow;
+                half3 color = albedo * (light + _RimColor.rgb * rim * (0.25 + 0.75 * lit) * (1 - 0.7 * _WickNight.a)) + glow;
                 return half4(MixFog(color, i.color.a), 1);
             }
             ENDHLSL

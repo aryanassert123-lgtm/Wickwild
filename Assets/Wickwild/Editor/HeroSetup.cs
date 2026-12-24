@@ -18,8 +18,7 @@ namespace Wickwild.EditorTools
         const float WalkSpeed = 4f, RunSpeed = 6f; // match WickController
 
         static readonly string[] Looping = { "Idle", "Walking_A", "Running_A", "Jump_Idle" };
-        // The last four are for upcoming gameplay: gathering, using, cheering and swinging a tool.
-        static readonly string[] Single = { "Jump_Start", "Jump_Land", "PickUp", "Interact", "Cheer", "1H_Melee_Attack_Chop" };
+        static readonly string[] Single = { "Jump_Start", "Jump_Land", "PickUp", "Interact", "Cheer", "1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "Spellcast_Shoot", "Spellcast_Raise", "Throw", "Hit_A", "Death_A" };
 
         public static GameObject ImportModel()
         {
@@ -47,9 +46,13 @@ namespace Wickwild.EditorTools
             AssetDatabase.DeleteAsset(ControllerPath);
             var controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            controller.AddParameter(new AnimatorControllerParameter { name = "Blow Rate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            controller.AddParameter(new AnimatorControllerParameter { name = "Stride", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
 
             AnimatorState move = controller.CreateBlendTreeInController("Move", out BlendTree tree);
+            move.speedParameter = "Stride"; // below zero to walk backwards
+            move.speedParameterActive = true;
             tree.blendParameter = "Speed";
             tree.useAutomaticThresholds = false;
             tree.AddChild(clips["Idle"], 0f);
@@ -80,8 +83,58 @@ namespace Wickwild.EditorTools
             Then(jump, air, 0.85f, 0.12f);
             Then(land, move, 0.6f, 0.15f);
 
+            // ---- fighting: the lantern on its chain, the fox, the hawk
+            foreach (var (name, clip, rate) in new[] { ("Blow 1", "1H_Melee_Attack_Slice_Diagonal", 1.45f), ("Blow 2", "2H_Melee_Attack_Slice", 1.45f), ("Blow 3", "2H_Melee_Attack_Spin", 1.9f), ("Cast", "Throw", 1.5f) })
+                Paced(AddState(machine, name, clips[clip], rate));
+            AnimatorState dive = AddState(machine, "Dive", clips["Spellcast_Raise"], 0.6f), diveEnd = AddState(machine, "Dive End", Part(clips["2H_Melee_Attack_Chop"], "Dive End", 0.48f, 1f), 1.25f);
+
+            // The same blows from the hips up, for walking and running.
+            var mask = new AvatarMask { name = "Upper Body" };
+            GameObject probe = Object.Instantiate(model);
+            Transform[] bones = probe.GetComponentsInChildren<Transform>();
+            mask.transformCount = bones.Length;
+            Transform spine = bones.First(b => b.name == "spine");
+            for (int i = 0; i < bones.Length; i++)
+            {
+                mask.SetTransformPath(i, AnimationUtility.CalculateTransformPath(bones[i], probe.transform));
+                mask.SetTransformActive(i, bones[i].IsChildOf(spine));
+            }
+            Object.DestroyImmediate(probe);
+            AssetDatabase.AddObjectToAsset(mask, controller);
+            controller.AddLayer("Upper Body");
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[1].avatarMask = mask;
+            layers[1].defaultWeight = 0f;
+            layers[1].blendingMode = AnimatorLayerBlendingMode.Override;
+            controller.layers = layers;
+            AnimatorStateMachine upper = controller.layers[1].stateMachine;
+            upper.defaultState = AddState(upper, "Nothing", clips["Idle"], 1f);
+            foreach (var (name, clip, rate) in new[] { ("Blow 1", "1H_Melee_Attack_Slice_Diagonal", 1.45f), ("Blow 2", "2H_Melee_Attack_Slice", 1.45f), ("Blow 3", "2H_Melee_Attack_Spin", 1.9f), ("Cast", "Throw", 1.5f) }) Paced(AddState(upper, name, clips[clip], rate));
+            AddState(upper, "Dive End", (AnimationClip)diveEnd.motion, 1.25f);
+
             EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        /// <summary>A piece of a clip as a clip of its own.</summary>
+        static AnimationClip Part(AnimationClip whole, string name, float from, float to)
+        {
+            string path = $"{Folder}/Slide/{name}.anim";
+            var piece = new AnimationClip { name = name, frameRate = 30f };
+            float a = whole.length * from, b = whole.length * to;
+            foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(whole))
+            {
+                AnimationCurve curve = AnimationUtility.GetEditorCurve(whole, binding);
+                var keys = new List<Keyframe>();
+                for (float t = a; t <= b + 0.001f; t += 1f / 30f) keys.Add(new Keyframe(t - a, curve.Evaluate(t)));
+                if (keys.All(k => Mathf.Abs(k.value - keys[0].value) < 0.0004f)) keys = new List<Keyframe> { keys[0], keys[keys.Count - 1] }; // does not move
+                var line = new AnimationCurve(keys.ToArray());
+                for (int i = 0; i < line.length; i++) line.SmoothTangents(i, 0f);
+                AnimationUtility.SetEditorCurve(piece, binding, line);
+            }
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(piece, path);
+            return piece;
         }
 
         static AnimationClip SlideClip(string name) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{Folder}/Slide/{name}.anim");
@@ -92,6 +145,13 @@ namespace Wickwild.EditorTools
             state.motion = clip;
             state.speed = speed;
             return state;
+        }
+
+        /// <summary>WickCombat speeds it up and slows it down.</summary>
+        static void Paced(AnimatorState state)
+        {
+            state.speedParameter = "Blow Rate";
+            state.speedParameterActive = true;
         }
 
         static void Then(AnimatorState from, AnimatorState to, float exitTime, float blend)

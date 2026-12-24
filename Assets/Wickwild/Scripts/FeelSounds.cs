@@ -8,8 +8,8 @@ namespace Wickwild
         const int Rate = 22050;
         readonly System.Random random = new System.Random(11);
 
-        public readonly AudioClip Moss, Sand, Stone, Wood, Chime, Splash, Jump, Land, Skid, Sail, Stroke, Pour, Scoop,
-            Tick, Burst, Place, Snip, Refuse, Creak, Thud, Warp, Arrive, Snow, Squeak, Low, Flutter, Call, Hiss, Douse;
+        public readonly AudioClip Moss, Sand, Stone, Wood, Chime, Splash, Jump, Land, Skid, Sail, Stroke,
+            Tick, Burst, Place, Snip, Refuse, Creak, Thud, Warp, Arrive, Snow, Squeak, Low, Flutter, Call, Hiss, Douse, Bleat, Yip, Growl, Howl, Roar, Rumble, Maw, Chirp, Mew, Screech, Click, Grumble, Hurt, Fade, Heal, Pant, Beat, Select, Accept, Swing;
 
         public FeelSounds()
         {
@@ -24,8 +24,6 @@ namespace Wickwild
             Land = Make("Land", 0.22f, 0.12f, 0.8f, 110, 48, 0.80f, 0.003f, 21);
             Sail = Make("Sail", 0.42f, 0.12f, 0.8f, 95, 210, 0.35f, 0.050f, 9);
             Stroke = Make("Swim Stroke", 0.34f, 0.24f, 0.8f, 260, 130, 0.14f, 0.070f, 11);
-            Pour = Make("Pour", 0.55f, 0.30f, 0.7f, 520, 240, 0.30f, 0.060f, 6, 1.5f);
-            Scoop = Make("Scoop", 0.32f, 0.26f, 0.6f, 200, 480, 0.35f, 0.030f, 9, 1.5f);
             Skid = Make("Skid", 0.30f, 0.34f, 0.8f, 100, 90, 0.05f, 0.040f, 11);
             Tick = Make("Unravel Tick", 0.07f, 0.55f, 0.25f, 880, 1040, 0.60f, 0.002f, 60, 2.76f);
             Burst = Make("Burst", 0.38f, 0.40f, 0.6f, 260, 780, 0.40f, 0.004f, 12, 1.5f);
@@ -37,11 +35,31 @@ namespace Wickwild
             Warp = Make("Portal", 1.30f, 0.14f, 0.6f, 180, 720, 0.55f, 0.350f, 2.2f, 1.5f);
             Arrive = Make("Arrive", 1.20f, 0.45f, 0.12f, 440, 880, 0.55f, 0.120f, 3.4f, 1.5f);
             Snow = Make("Snow Step", 0.16f, 0.62f, 0.8f, 120, 80, 0.08f, 0.020f, 26);
-            Squeak = Make("Puffling", 0.20f, 0.30f, 0.05f, 620, 1080, 0.70f, 0.012f, 14, 1.5f);
+            Squeak = Make("Hoplet", 0.20f, 0.30f, 0.05f, 620, 1080, 0.70f, 0.012f, 14, 1.5f);
             Low = Make("Mossback", 1.10f, 0.08f, 0.25f, 92, 64, 0.80f, 0.160f, 2.6f, 2.02f);
-            Flutter = Make("Glimmoth", 0.35f, 0.50f, 0.20f, 1480, 1960, 0.35f, 0.030f, 10, 2.76f);
+            Flutter = Make("Glimbat", 0.35f, 0.50f, 0.20f, 1480, 1960, 0.35f, 0.030f, 10, 2.76f);
             Call = Make("Frosthorn", 0.70f, 0.12f, 0.08f, 520, 390, 0.60f, 0.060f, 5, 3f);
             Hiss = Make("Snuffer", 0.60f, 0.45f, 0.9f, 210, 120, 0.25f, 0.080f, 6);
+            Bleat = Make("Dunewool", 0.62f, 0.16f, 0.12f, 300, 235, 0.65f, 0.050f, 4.5f, 2.02f);
+            Yip = Make("Emberfox", 0.24f, 0.30f, 0.18f, 720, 430, 0.65f, 0.008f, 13, 1.5f);
+            Growl = Make("Duskwolf", 0.85f, 0.14f, 0.9f, 96, 70, 0.55f, 0.090f, 3.2f, 3.1f);
+            Howl = Make("Howl", 2.30f, 0.10f, 0.10f, 300, 415, 0.75f, 0.500f, 1.1f, 2.01f);
+            Swing = Make("Lantern Swing", 0.24f, 0.34f, 0.9f, 420, 190, 0.22f, 0.050f, 13);
+            Hurt = Make("Hurt", 0.26f, 0.20f, 0.8f, 240, 95, 0.90f, 0.004f, 14, 1.5f);
+            Fade = Make("Flame Out", 2.20f, 0.10f, 0.35f, 330, 62, 0.75f, 0.020f, 1.8f, 1.5f);
+            Heal = Make("Flame Grows", 0.75f, 0.40f, 0.06f, 520, 1040, 0.55f, 0.060f, 5, 1.5f);
+            Pant = Make("Out Of Breath", 0.55f, 0.16f, 1.0f, 210, 130, 0.08f, 0.140f, 6);
+            Beat = Make("Heartbeat", 0.22f, 0.05f, 0.4f, 74, 46, 1.00f, 0.008f, 17);
+            Select = Make("Menu Move", 0.06f, 0.40f, 0.15f, 740, 820, 0.55f, 0.002f, 60, 1.5f);
+            Accept = Make("Menu Choose", 0.28f, 0.40f, 0.08f, 660, 990, 0.60f, 0.003f, 14, 1.5f);
+            Roar = Make("Cindrake", 2.10f, 0.16f, 1.0f, 118, 52, 0.70f, 0.160f, 1.5f, 1.52f);
+            Rumble = Make("Dunes Tremble", 1.70f, 0.05f, 1.0f, 46, 38, 0.60f, 0.300f, 0.9f, 1.5f);
+            Maw = Make("Dunemaw", 1.40f, 0.22f, 1.0f, 74, 150, 0.60f, 0.060f, 2.4f, 1.41f);
+            Chirp = Make("Chirrup", 0.16f, 0.30f, 0.04f, 1650, 2250, 0.60f, 0.010f, 16, 1.5f);
+            Mew = Make("Driftgull", 0.46f, 0.18f, 0.08f, 1180, 760, 0.60f, 0.040f, 6, 2.02f);
+            Screech = Make("Skyhawk", 0.80f, 0.36f, 0.22f, 1900, 1120, 0.55f, 0.030f, 4, 1.5f);
+            Click = Make("Stingtail", 0.09f, 0.70f, 0.7f, 620, 480, 0.35f, 0.002f, 48, 2.76f);
+            Grumble = Make("Dunestrider", 0.95f, 0.10f, 0.35f, 128, 84, 0.70f, 0.120f, 3f, 2.6f);
             Douse = Make("Lantern Out", 0.70f, 0.30f, 0.8f, 520, 90, 0.45f, 0.010f, 6, 1.5f);
         }
 

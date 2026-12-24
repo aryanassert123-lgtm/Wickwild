@@ -131,6 +131,28 @@ namespace Wickwild
         float nextLook;
 
         public bool Endless => endless;
+        public int Seed => seed;
+
+        /// <summary>True when there is ground in this column, even where nothing has been made yet.</summary>
+        public bool LandAt(float x, float z) => endless ? LandProbe.At(new Unity.Mathematics.float2(x, z), seed).Land > 0.8f : TopOf(Mathf.FloorToInt(x), Mathf.FloorToInt(z)) > 0;
+
+        /// <summary>Height of the open ground, also far away where no blocks exist yet. Very low over open sky.</summary>
+        public float GroundHeight(float x, float z)
+        {
+            int top = TopOf(Mathf.FloorToInt(x), Mathf.FloorToInt(z));
+            if (top > 0) return top;
+            if (!endless || PieceAt(Mathf.FloorToInt(x), Mathf.FloorToInt(z)) != null) return -999f;
+            LandShape.Column c = LandProbe.At(new Unity.Mathematics.float2(x, z), seed);
+            return c.Land < 0.02f ? -999f : c.Top;
+        }
+
+        /// <summary>The animals that are friends of Wick, as Creatures wrote them down.</summary>
+        public byte[] SavedAnimals { get; private set; }
+        public void KeepAnimals(byte[] data, bool saveSoon)
+        {
+            SavedAnimals = data;
+            changed |= saveSoon;
+        }
         /// <summary>How many pieces of land are there in full detail, for tests and tuning.</summary>
         public int ShownPieces { get { int n = 0; foreach (Piece p in pieces.Values) if (p.Shown) n++; return n; } }
         public int FarTilesShown { get { int n = 0; foreach (Tile t in tiles.Values) if (t.Done) n++; return n; } }
@@ -233,6 +255,8 @@ namespace Wickwild
         bool changed;
         float nextSave;
         Vector3? savedPlace;
+        /// <summary>The time in the saved world, in days; below zero when it is not known.</summary>
+        public double SavedDays { get; private set; } = -1.0;
 
         /// <summary>What Wick carries, one number per hotbar slot; null when nothing was saved. BlockTool shares its own list here.</summary>
         public int[] Pockets { get; set; }
@@ -243,9 +267,12 @@ namespace Wickwild
             {
                 // Automatic tests must never touch the player's own world.
                 string folder = Application.isBatchMode ? Path.Combine(Application.dataPath, "..", "Temp") : Application.persistentDataPath;
-                return Path.Combine(folder, $"Wickwild World {seed}.save");
+                return Path.Combine(folder, $"Wickwild World {seed}{MapName}.save");
             }
         }
+        /// <summary>The land was drawn anew once. Worlds from before keep their own file, because what was built there would not fit.</summary>
+        const string MapName = " Wide";
+        string OlderPath => SavePath.Replace(MapName + ".save", ".save");
 
         /// <summary>Notes what a cell holds now, so it comes back after the land was dropped or the game was closed.</summary>
         void Remember(Vector3Int c)
@@ -297,6 +324,9 @@ namespace Wickwild
                         file.Write(piece.Key.x); file.Write(piece.Key.y); file.Write(piece.Value.Count);
                         foreach (KeyValuePair<int, byte> change in piece.Value) { file.Write(change.Key); file.Write(change.Value); }
                     }
+                    file.Write(DayNight.Days);
+                    file.Write(SavedAnimals?.Length ?? 0);
+                    if (SavedAnimals != null) file.Write(SavedAnimals); // new things go at the end, so older worlds can still be read
                 }
                 // The old file stays until the new one is complete.
                 if (File.Exists(path)) File.Replace(fresh, path, path + ".old"); else File.Move(fresh, path);
@@ -308,11 +338,15 @@ namespace Wickwild
         {
             changes.Clear();
             savedPlace = null;
+            SavedDays = -1.0;
+            SavedAnimals = null;
             Pockets = null;
-            if (!Application.isPlaying || !File.Exists(SavePath)) return;
+            if (!Application.isPlaying) return;
+            bool older = !File.Exists(SavePath) && File.Exists(OlderPath);
+            if (!older && !File.Exists(SavePath)) return;
             try
             {
-                using var file = new BinaryReader(File.OpenRead(SavePath));
+                using var file = new BinaryReader(File.OpenRead(older ? OlderPath : SavePath));
                 if (file.ReadInt32() != SaveMark || file.ReadInt32() != SaveVersion) throw new IOException("unknown format");
                 var at = new Vector3(file.ReadSingle(), file.ReadSingle(), file.ReadSingle());
                 int[] pockets = new int[file.ReadInt32()];
@@ -324,13 +358,24 @@ namespace Wickwild
                     for (int k = file.ReadInt32(); k > 0; k--) { int i = file.ReadInt32(); list[i] = file.ReadByte(); }
                     changes[id] = list;
                 }
-                savedPlace = at;
+                if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(double)) SavedDays = file.ReadDouble();
+                if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(int)) { int size = file.ReadInt32(); if (size > 0 && size <= file.BaseStream.Length - file.BaseStream.Position) SavedAnimals = file.ReadBytes(size); }
                 Pockets = pockets;
+                if (older)
+                {
+                    // Only the bag comes along into the new land.
+                    changes.Clear();
+                    SavedAnimals = null;
+                    SavedDays = -1.0;
+                    return;
+                }
+                savedPlace = at;
             }
             catch (IOException e)
             {
                 // Keep the damaged file: starting fresh must not write over it.
                 changes.Clear();
+                if (older) return; // that file is left alone
                 string aside = SavePath + ".damaged";
                 if (!File.Exists(aside)) File.Move(SavePath, aside);
                 UnityEngine.Debug.LogWarning($"The saved world could not be read ({e.Message}). It was kept as {aside}.");
@@ -357,14 +402,18 @@ namespace Wickwild
                 {
                     if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) != ringNow) continue;
                     var p = new float2(x, z) * 24f;
-                    LandShape.Column c = LandShape.At(p, seed);
-                    if (c.Land < 0.99f || c.Mount > 0.02f) continue;
+                    LandShape.Column c = LandProbe.At(p, seed);
+                    if (c.Land < 0.99f || c.Mount > 0.02f || c.Hills > 0.15f || LandProbe.RegionAt(p, seed, 0) != Region.Puffwood) continue;
+                    bool deep = true;
+                    for (int i = 0; i < 8 && deep; i++) deep = LandProbe.RegionAt(p + 90f * new float2(math.cos(i * 0.785f), math.sin(i * 0.785f)), seed, 0) == Region.Puffwood;
+                    for (int i = 0; i < 12 && deep; i++) deep = LandProbe.RegionAt(p + 280f * new float2(math.cos(i * 0.524f), math.sin(i * 0.524f)), seed, 0) != Region.Cinderpeaks; // no dragons at the door
+                    if (!deep) continue;
                     float score = 0f;
                     for (int i = 0; i < 8; i++)
                     {
                         float2 d = new float2(math.cos(i * 0.785f), math.sin(i * 0.785f));
-                        score = math.max(score, LandShape.At(p + d * 130f, seed).Mount * 1.6f);
-                        score -= math.abs(LandShape.At(p + d * 10f, seed).Top - c.Top) * 0.03f;
+                        score = math.max(score, LandProbe.At(p + d * 210f, seed).Mount * 1.6f);
+                        score -= math.abs(LandProbe.At(p + d * 10f, seed).Top - c.Top) * 0.03f;
                     }
                     if (score > most) { most = score; best = new Vector2Int(x * 24, z * 24); }
                 }
@@ -396,6 +445,9 @@ namespace Wickwild
                 return c + new Vector3(0.5f, 0.1f, 0.5f);
             }
         }
+
+        /// <summary>True when the blocks here are known, even far away where nothing needs collision.</summary>
+        public bool KnownAt(Vector3 p) => !endless || PieceAt(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.z)) != null;
 
         /// <summary>False while the ground here is still being made. Wick waits then instead of falling through.</summary>
         public bool ReadyAt(Vector3 p)
@@ -1127,7 +1179,7 @@ namespace Wickwild
             for (int z = 0; z < 5; z++)
             {
                 var p = new float2((cell.x + (x + 0.5f) / 5f) * AirCell, (cell.y + (z + 0.5f) / 5f) * AirCell);
-                LandShape.Column c = LandShape.At(p, seed);
+                LandShape.Column c = LandProbe.At(p, seed);
                 if (c.Land > 0f || c.Edge >= best) continue;
                 best = c.Edge;
                 spot = new Vector2(p.x, p.y);

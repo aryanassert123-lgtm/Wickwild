@@ -146,6 +146,8 @@ TEXTURE2D(_WickNoise); SAMPLER(sampler_WickNoise);
 float4 _WickLamp;      // xyz position, w 1 / range (0 = off)
 half4 _WickLampColor;
 
+half4 _WickNight;      // rgb: how much darker the shadows are, a: 1 at night. All zero by day. Set by DayNight
+
 float4 _WickWater;     // x surface height, y 1 while the camera is under water (set by WaterView)
 
 float4 _WickPulse;     // a ring of light running over the ground: xyz centre, w radius (0 = off). Set by BlockEffects

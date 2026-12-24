@@ -85,43 +85,66 @@ namespace Wickwild
         const float VanishTime = 0.16f, ReturnTime = 0.4f;
         static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
 
-        readonly Dictionary<Material, Material> gearMaterials = new Dictionary<Material, Material>();
-        Renderer[] gear;
-        float gearGone = 1f; // forms once at the start, which also prepares the effect before it is needed
+        /// <summary>Things that dissolve together. They get their own materials, so the rest of Wick is left alone.</summary>
+        class Gear
+        {
+            readonly Renderer[] parts;
+            readonly Dictionary<Material, Material> materials = new Dictionary<Material, Material>();
+            public float Gone = 1f; // forms once at the start, which also prepares the effect before it is needed
 
-        /// <summary>The lantern and cape get their own materials, so dissolving them leaves the rest of Wick alone.</summary>
+            public Gear(Transform root)
+            {
+                parts = root.GetComponentsInChildren<Renderer>();
+                foreach (Renderer part in parts) part.sharedMaterials = part.sharedMaterials.Select(original =>
+                {
+                    if (!materials.TryGetValue(original, out Material copy)) materials[original] = copy = new Material(original);
+                    return copy;
+                }).ToArray();
+            }
+
+            public void Fade(bool hide, float dt)
+            {
+                float next = Mathf.MoveTowards(Gone, hide ? 1f : 0f, dt / (hide ? VanishTime : ReturnTime));
+                if (next == Gone) return;
+                Gone = next;
+                foreach (Material material in materials.Values)
+                {
+                    material.SetFloat(DissolveId, Gone);
+                    // The effect is only compiled in while it is playing.
+                    if (Gone > 0f) material.EnableKeyword("_DISSOLVE"); else material.DisableKeyword("_DISSOLVE");
+                }
+                foreach (Renderer part in parts) part.enabled = Gone < 1f;
+            }
+
+            public void Release()
+            {
+                foreach (Material copy in materials.Values) Destroy(copy);
+            }
+        }
+
+        Gear lanternGear, capeGear;
+        float lampLevel = 1f;
+
         void FindGear()
         {
-            gear = lantern.GetComponentsInChildren<Renderer>().Concat(cape.GetComponentsInChildren<Renderer>()).ToArray();
-            foreach (Renderer part in gear)
-            {
-                Material original = part.sharedMaterial;
-                if (!gearMaterials.TryGetValue(original, out Material copy))
-                    gearMaterials[original] = copy = new Material(original);
-                part.sharedMaterial = copy;
-            }
+            lanternGear = new Gear(lantern);
+            capeGear = new Gear(cape);
         }
 
         void OnDestroy()
         {
-            foreach (Material copy in gearMaterials.Values) Destroy(copy);
+            lanternGear?.Release();
+            capeGear?.Release();
         }
 
         /// <summary>Dissolves the lantern and cape during climbs, slides and rolls, and rebuilds them once Wick is upright.</summary>
         void UpdateGear(float dt)
         {
-            bool hide = (mode != Mode.Free && mode != Mode.Glide) || lowPose > 0.3f || armPose > 0.3f || tuckPose > 0.3f;
-            float next = Mathf.MoveTowards(gearGone, hide ? 1f : 0f, dt / (hide ? VanishTime : ReturnTime));
-            if (next == gearGone) return;
-
-            gearGone = next;
-            foreach (Material material in gearMaterials.Values)
-            {
-                material.SetFloat(DissolveId, gearGone);
-                // The effect is only compiled in while it is playing.
-                if (gearGone > 0f) material.EnableKeyword("_DISSOLVE"); else material.DisableKeyword("_DISSOLVE");
-            }
-            foreach (Renderer part in gear) part.enabled = gearGone < 1f;
+            bool busy = (mode != Mode.Free && mode != Mode.Glide) || lowPose > 0.3f || armPose > 0.3f || tuckPose > 0.3f;
+            capeGear.Fade(busy, dt);
+            // Under the glider the lantern is the flame that carries Wick, so it always comes along there.
+            lanternGear.Fade(busy || LanternBurns || LanternAway && mode != Mode.Glide, LanternBurns ? dt * 3f : dt);
+            lampLevel = Mathf.MoveTowards(lampLevel, LanternAway && mode != Mode.Glide ? 0f : 1f, dt * 3f);
         }
 
         void SetMode(Mode next)

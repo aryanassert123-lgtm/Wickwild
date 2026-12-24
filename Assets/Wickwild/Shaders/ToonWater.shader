@@ -82,6 +82,8 @@ Shader "Wickwild/Toon Water"
                 return o;
             }
 
+            half4 _WickNight; // set by DayNight
+
             half4 Frag(Varyings i) : SV_Target
             {
                 half4 color = lerp(_ShallowColor, _DeepColor, floor(i.cell.z * 4 + 0.5) * 0.25);
@@ -99,6 +101,7 @@ Shader "Wickwild/Toon Water"
                 color = lerp(color, _FoamColor, step(shore, i.foam.x) * 0.85 * (1 - i.foam.z));
 
                 color.a *= i.fade; // water that leaves the island turns to mist
+                color.rgb *= 1 - _WickNight.rgb * 0.9;
                 color.rgb = MixFog(color.rgb, i.cell.w);
                 return color;
             }

@@ -21,6 +21,7 @@ namespace Wickwild
             Block.PineWood, Block.EmberWood, Block.GlowStem, Block.PalmWood,
             Block.PineLeaf, Block.AmberLeaf, Block.GlowCap, Block.PalmLeaf, Block.LilacPuff,
             Block.TallGrass, Block.Flower, Block.EmberFern, Block.FrostReed, Block.GlowButton, Block.DryBrush,
+            Block.Ash, Block.CinderStone, Block.MagmaStone, Block.CharWood,
         };
         public static readonly string[] ItemNames =
         {
@@ -29,6 +30,7 @@ namespace Wickwild
             "Pine Trunk", "Ember Trunk", "Glowcap Stem", "Palm Trunk",
             "Pine Needles", "Amber Leaves", "Glowcap", "Palm Leaves", "Lilac Puff",
             "Tall Grass", "Wildflower", "Ember Fern", "Frost Reed", "Glow Button", "Dry Brush",
+            "Ash", "Cinder Stone", "Magma Stone", "Charred Trunk",
         };
         public const int BarSize = 9;
         const int Most = 999;
@@ -48,10 +50,12 @@ namespace Wickwild
         BlockEffects effects;
         Creatures creatures;
         OrbitCamera orbit;
+        WickCombat combat;
         Transform view;
         float progress, nextBreakTime, nextPlaceTime;
         Vector3Int breaking;
         bool breakHeld, placeHeld, ignoreMouse;
+        float breakAfter; // a click was for a creature; holding on goes through to the block
 
         public int Selected { get; private set; }
         public int Count(int item) => counts[item];
@@ -62,6 +66,19 @@ namespace Wickwild
         public static bool BagOpen { get; private set; }
         bool Planting => Held.IsPlant();
         int HeldCount => counts[ItemIn(Selected)];
+        public int HeldLeft => HeldCount;
+        /// <summary>Uses up one of what is in hand.</summary>
+        public bool TakeHeld()
+        {
+            if (HeldCount <= 0) return false;
+            counts[ItemIn(Selected)]--;
+            Changed?.Invoke();
+            return true;
+        }
+        /// <summary>Which item was picked up, and how many.</summary>
+        public event Action<int, int> Collected;
+        /// <summary>A plant is in hand, which some animals like very much.</summary>
+        public bool HoldsPlant => Planting && HeldCount > 0;
         public bool HasTarget { get; private set; }
         public BlockHit Target { get; private set; }
         /// <summary>The cell the next block would go into.</summary>
@@ -98,7 +115,7 @@ namespace Wickwild
             if (block.IsLeaf()) return 0.22f;
             if (block.IsWood()) return block == Block.GlowStem ? 0.5f : 0.95f;
             if (block.IsRock()) return block == Block.GloomStone ? 1.25f : 1f;
-            return block == Block.Crystal ? 1.3f : block == Block.Sand || block == Block.Frost ? 0.4f : 0.5f;
+            return block == Block.Crystal ? 1.3f : block == Block.Sand || block == Block.Frost || block == Block.Ash ? 0.4f : 0.5f;
         }
 
         static int ItemOf(Block block) => Array.IndexOf(Items, block);
@@ -109,6 +126,7 @@ namespace Wickwild
         {
             if (item < 0) return;
             counts[item] = Mathf.Min(counts[item] + amount, Most);
+            Collected?.Invoke(item, amount);
             // Something new goes into a hotbar slot that has run out.
             if (SlotWith(item) < 0)
                 for (int i = 0; i < BarSize; i++)
@@ -156,10 +174,21 @@ namespace Wickwild
         void Update()
         {
             if (Time.deltaTime <= 0f) return;
+            if (GameMenu.Open || wick.Vitals.Dead)
+            {
+                if (BagOpen) OpenBag(false);
+                ignoreMouse = true;
+                progress = 0f;
+                effects.ShowTarget(false, default, false, 0f, default);
+                effects.ShowNext(false, default, false);
+                HasTarget = CanPlace = false;
+                return;
+            }
             ReadInput(out bool placePressed);
             FindTarget();
             Break(Time.deltaTime);
-            if (placeHeld && (placePressed || Time.time >= nextPlaceTime)) Place(placePressed);
+            if (placePressed && TouchAnimal()) nextPlaceTime = Time.time + 0.5f;
+            else if (placeHeld && (placePressed || Time.time >= nextPlaceTime)) Place(placePressed);
             effects.ShowTarget(HasTarget, Target.Cell, HasTarget && Target.IsPlant, progress, Target.Point);
             effects.ShowNext(CanPlace && HeldCount > 0 && !breakHeld, PlaceCell, Planting);
         }
@@ -183,12 +212,12 @@ namespace Wickwild
                 else if (!mouse.leftButton.isPressed && !mouse.rightButton.isPressed) ignoreMouse = false;
                 if (!ignoreMouse)
                 {
-                    breakHeld = mouse.leftButton.isPressed;
+                    breakHeld = mouse.leftButton.isPressed && Time.time >= breakAfter;
                     placeHeld = mouse.rightButton.isPressed;
                     float scroll = mouse.scroll.ReadValue().y;
                     if (scroll != 0f && !OrbitCamera.ZoomKeyHeld) Select(Selected - Math.Sign(scroll));
                     if (mouse.middleButton.wasPressedThisFrame) PickSlot();
-                    if (mouse.leftButton.wasPressedThisFrame && StrikeCreature()) { ignoreMouse = true; breakHeld = false; }
+                    if (mouse.leftButton.wasPressedThisFrame && StrikeCreature()) { breakAfter = Time.time + 0.25f; breakHeld = false; }
                 }
             }
             Keyboard k = Keyboard.current;
@@ -224,8 +253,19 @@ namespace Wickwild
         {
             if (creatures == null) creatures = FindAnyObjectByType<Creatures>();
             if (creatures == null || !wick.HandsFree) return false;
+            if (combat == null) combat = WickCombat.Of(this);
+            return combat.Click(HasTarget);
+        }
+
+        /// <summary>The place button on an animal: gives it the plant in hand, or pets it.</summary>
+        bool TouchAnimal()
+        {
+            if (creatures == null) creatures = FindAnyObjectByType<Creatures>();
+            if (creatures == null || !wick.HandsFree) return false;
             float far = HasTarget ? Vector3.Distance(view.position, Target.Point) : Vector3.Distance(view.position, transform.position + Vector3.up) + reach;
-            return creatures.Strike(view.position, view.forward, far, reach);
+            if (!creatures.Touch(view.position, view.forward, far, reach, HoldsPlant, out bool eaten)) return false;
+            if (eaten) { counts[ItemIn(Selected)]--; Changed?.Invoke(); }
+            return true;
         }
 
         // ---------------------------------------------------------------- aiming

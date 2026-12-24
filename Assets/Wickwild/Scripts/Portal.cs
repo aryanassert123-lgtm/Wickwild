@@ -24,7 +24,7 @@ namespace Wickwild
         const float Inner = 3.6f, Outer = 5.2f, SwirlRadius = 1.95f;
         const int Sunk = 3;
         const float ArmDistance = 3f;
-        static readonly int OpenId = Shader.PropertyToID("_Open");
+        static readonly int OpenId = Shader.PropertyToID("_Open"), ViewId = Shader.PropertyToID("_View"), HasViewId = Shader.PropertyToID("_HasView");
 
         Mesh gateMesh, hardMesh, swirlMesh;
         GameObject gate, swirl;
@@ -129,6 +129,10 @@ namespace Wickwild
             swirlMesh = Swirl();
             swirlCopy = new Material(swirlMaterial) { hideFlags = HideFlags.DontSave };
             swirlCopy.SetFloat(OpenId, Application.isPlaying ? 0.3f : 1f);
+            // A look all around the world behind the gate, taken where one arrives.
+            var view = Resources.Load<Texture2D>("View " + System.IO.Path.GetFileNameWithoutExtension(scenePath));
+            if (view != null) swirlCopy.SetTexture(ViewId, view);
+            swirlCopy.SetFloat(HasViewId, view != null ? 1f : 0f);
             swirl = Child("Swirl", swirlMesh, swirlCopy, ShadowCastingMode.Off);
             swirl.transform.localPosition = Vector3.up * (MiddleY * Voxel);
 

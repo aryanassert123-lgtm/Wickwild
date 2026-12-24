@@ -8,6 +8,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Wickwild/Scenes/FirstIsland.unity
+    guid: f6dda5a3464b91a43985a7ec4e5d5055
+  - enabled: 1
+    path: Assets/Wickwild/Scenes/EndlessWorld.unity
+    guid: e5b19ad0957f01b4eb25b38b3a0672b3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

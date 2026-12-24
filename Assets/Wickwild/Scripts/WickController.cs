@@ -72,6 +72,16 @@ namespace Wickwild
         public event Action Spawned;
         public Transform Cape => cape;
         public event Action<float> Landed;
+        /// <summary>Fell out of the world and was brought back.</summary>
+        public event Action Rescued;
+        /// <summary>The run key is held while walking, whether or not there is breath for it.</summary>
+        public bool WantsToRun { get; private set; }
+        public WickVitals Vitals => vitals;
+        /// <summary>How many blocks a fall with this speed at the end was.</summary>
+        public float BlocksFallen(float speed) => speed * speed / (2f * FallGravity);
+        /// <summary>Appears at a place, woven together from light.</summary>
+        public void Return(Vector3 place) => PutAt(place);
+        WickVitals vitals;
 
         /// <summary>Real horizontal velocity; zero when pushing against a wall.</summary>
         public Vector3 Velocity { get; private set; }
@@ -103,6 +113,7 @@ namespace Wickwild
             capeRest = cape.localRotation;
             lastLanternPosition = lantern.position;
             FindGear();
+            vitals = WickVitals.Of(this);
         }
 
         void OnValidate()
@@ -149,7 +160,7 @@ namespace Wickwild
             verticalSpeed = 0f;
             jumping = false;
             visualY = transform.position.y;
-            gearGone = 1f; // the lantern and cape form again
+            lanternGear.Gone = capeGear.Gone = 1f; // the lantern and cape form again
             Spawned?.Invoke();
         }
 
@@ -157,14 +168,21 @@ namespace Wickwild
         {
             if (!world.ReadyAt(transform.position)) return; // the ground is still being made: wait instead of falling through
             ReadInput(out Vector2 move, out bool run, out bool jump, out bool crouch);
+            WantsToRun = run && move.sqrMagnitude > 0.01f;
+            if (vitals.Dead || GameMenu.Open) { move = Vector2.zero; run = jump = crouch = false; }
+            else if (!vitals.MayRun) run = false; // out of breath: Wick walks until there is enough again
             if (crouch && !crouchHeld) crouchPressedTime = Time.time;
             crouchHeld = crouch;
             Move(move, run, jump);
-            UpdatePour();
+            ReadLanternKey();
             Animate();
-            bool goBack = Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
+            bool goBack = !vitals.Dead && !GameMenu.Open && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
             if (goBack) Respawn();
-            else if (transform.position.y < fallLimit) PutAt(world.RescuePoint);
+            else if (transform.position.y < fallLimit)
+            {
+                PutAt(world.RescuePoint);
+                Rescued?.Invoke();
+            }
             else if (IsGrounded && actualSpeed < 8f) RememberGround();
         }
 
@@ -211,6 +229,7 @@ namespace Wickwild
             Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
             Vector3 right = Vector3.ProjectOnPlane(view.right, Vector3.up).normalized;
             Vector3 target = (forward * input.y + right * input.x) * (run ? runSpeed : walkSpeed);
+            wantedStep = target;
 
             if (OnLedge)
             {
@@ -223,7 +242,7 @@ namespace Wickwild
             if (UpdateSwim(ref target, ref jump, dt)) return;
             if (mode == Mode.Swim) grounded = false;
             SteerMoves(ref target, ref jump, grounded, dt);
-            planarVelocity = Vector3.MoveTowards(planarVelocity, target, (grounded ? groundAcceleration : airAcceleration) * dt);
+            planarVelocity = Vector3.MoveTowards(planarVelocity, target, (grounded ? groundAcceleration : Time.time < tossedUntil ? 5f : airAcceleration) * dt);
 
             if (target.sqrMagnitude > 0.01f)
             {
@@ -262,7 +281,9 @@ namespace Wickwild
             body.stepOffset = (grounded && mode == Mode.Free) || mode == Mode.Swim ? stepHeight : 0.05f;
             Vector3 before = transform.position;
             Vector3 carried = Drift(dt) * dt;
-            CollisionFlags hit = body.Move(planarVelocity * dt + carried + Vector3.up * rise);
+            // Animals are solid. This is zero when none is near, so it changes nothing about walking.
+            Vector3 kept = Creatures.Around != null ? Creatures.Around.KeepOut(transform.position, planarVelocity * dt + carried, playerRadius, playerHeight, dt) : Vector3.zero;
+            CollisionFlags hit = body.Move(planarVelocity * dt + carried + kept + Vector3.up * rise);
             verticalSpeed = grounded ? 0f : nextSpeed;
             if ((hit & CollisionFlags.Above) != 0 && verticalSpeed > 0f) verticalSpeed = 0f;
             if (verticalSpeed <= 0f) jumping = false;
@@ -309,7 +330,9 @@ namespace Wickwild
             animator.SetFloat(SpeedId, animatedSpeed);
 
             airTime = onGround ? 0f : airTime + dt;
+            EndMoves(dt);
             if (mode != Mode.Free) return; // special moves hold their own pose
+            if (InMove) { inAirPose = !onGround; return; }
             if (!inAirPose && airTime > 0.3f)
             {
                 // Fell off a ledge. Stepping down a single block is too short to count.
@@ -334,12 +357,13 @@ namespace Wickwild
             PoseGlide(dt);
             PoseSwim(dt);
             PoseReach(dt);
+            PoseFight(dt);
             UpdateGear(dt);
 
             float lift = Mathf.Clamp(animatedSpeed * 5f - verticalSpeed * (IsGrounded ? 0f : 2.5f), 0f, 55f);
             capeLift = Mathf.Lerp(capeLift, lift, 1f - Mathf.Exp(-7f * dt));
             float flutter = Mathf.Sin(Time.time * (3f + animatedSpeed)) * (1f + animatedSpeed * 0.5f);
-            cape.localRotation = Quaternion.Euler(capeLift + flutter, 0f, 0f) * capeRest;
+            cape.localRotation = Quaternion.Euler(capeLift + flutter + Mathf.Abs(capeSwirl) * 0.7f, 0f, capeSwirl) * capeRest;
 
             // The lantern hangs from the hand and swings like a small damped pendulum.
             Vector3 velocity = Vector3.ClampMagnitude((lantern.position - lastLanternPosition) / dt, 12f);
@@ -351,11 +375,11 @@ namespace Wickwild
             lanternSwing += lanternSwingSpeed * dt;
             lantern.rotation = transform.rotation * Quaternion.Euler(lanternSwing.x, 0f, lanternSwing.y);
 
-            Vector4 lamp = lampPoint.position;
+            Vector4 lamp = FlameAt ?? lampPoint.position; // a thrown flame takes the light with it
             lit = Mathf.MoveTowards(lit, Time.time < dousedUntil ? 0.12f : 1f, dt * (Time.time < dousedUntil ? 6f : 1.2f));
-            lamp.w = 1f / (lampRange * Mathf.Lerp(0.6f, 1f, lit));
+            lamp.w = lampLevel <= 0f ? 0f : 1f / (lampRange * Mathf.Lerp(0.6f, 1f, lit * lampLevel) * Mathf.Lerp(1f, 1.5f, DayNight.Night)); // it reaches further at night
             Shader.SetGlobalVector(LampId, lamp);
-            Shader.SetGlobalColor(LampColorId, lampColor * (lit * Mathf.Lerp(1f, 0.5f, gearGone))); // a soft glow stays, for tunnels
+            Shader.SetGlobalColor(LampColorId, lampColor * (lit * lampLevel * Mathf.Lerp(1f, 0.5f, capeGear.Gone))); // a soft glow stays, for tunnels
         }
     }
 }

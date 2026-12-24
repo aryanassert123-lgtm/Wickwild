@@ -15,7 +15,7 @@ namespace Wickwild
         public const byte SprigCode = (byte)Block.Sprig; // stored like a block, but it is a plant
         const byte Crystal = (byte)Block.Crystal;
 
-        const float LandSize = 720f;   // blocks from the middle of one land to the next
+        const float LandSize = 1700f;   // blocks from the middle of one land to the next
         const float SnowLine = 128f;   // bare stone above this
         const int TreeCell = 8, Rim = 4;
 
@@ -23,7 +23,7 @@ namespace Wickwild
         {
             public float Land;         // 0 open sky, 1 well inside a land
             public float Edge;         // blocks to the middle of the nearest sky channel
-            public float Top, Bottom, Mount;
+            public float Top, Bottom, Mount, Hills;
         }
 
         static float Fbm(float2 p) => noise.snoise(p) * 0.6f + noise.snoise(p * 2.1f + 17f) * 0.27f + noise.snoise(p * 4.3f + 51f) * 0.13f;
@@ -61,11 +61,16 @@ namespace Wickwild
 
             var c = new Column { Edge = edge * LandSize };
             c.Land = math.smoothstep(42f, 100f, c.Edge + 13f * noise.snoise(s / 85f));
-            float level = 62f + 20f * Unit(math.hash(new int3(nearest, seed + 5)));
-            c.Mount = math.smoothstep(0.02f, 0.45f, Fbm(s / 430f + 300f)) * math.smoothstep(0.5f, 1f, c.Land);
+            float level = 64f + 12f * Unit(math.hash(new int3(nearest, seed + 5)));
+            // Most of the land is a wide plain. Hills stand together, and mountains mostly in the regions made for them.
+            ZoneAt(p, seed, out float wild);
+            float lie = Fbm(s / 330f + 1100f);
+            c.Hills = math.smoothstep(0.02f, 0.5f, lie + wild - 0.52f) * c.Land;
+            float from = math.lerp(0.62f, -0.05f, wild);
+            c.Mount = math.smoothstep(from, from + 0.42f, Fbm(s / 520f + 300f)) * math.smoothstep(0.5f, 1f, c.Land);
             float ridge = 1f - math.abs(noise.snoise(s / 200f + 90f));
             float cliff = math.smoothstep(0.12f, 0.17f, noise.snoise(s / 210f + 40f));
-            c.Top = level + 8f * Fbm(s / 150f + 700f) + 11f * cliff * c.Land + c.Mount * (10f + 64f * ridge * ridge) - 6f * (1f - c.Land);
+            c.Top = level + (1.3f + 6f * c.Hills) * Fbm(s / 190f + 700f) + 9f * cliff * c.Hills + c.Mount * (8f + 62f * ridge * ridge) - 6f * (1f - c.Land);
             c.Bottom = math.max(6f, level - 3f - 56f * math.pow(c.Land, 0.8f) + 9f * noise.snoise(s / 34f + 33f) * c.Land);
             return c;
         }
@@ -73,7 +78,7 @@ namespace Wickwild
         /// <summary>Above zero is ground. Overhangs and lumps come from the 3D noise.</summary>
         static float Density(in Column c, float3 q)
         {
-            float amp = math.lerp(3f, 13f, c.Mount);
+            float amp = math.lerp(0.35f + 2.2f * c.Hills, 13f, c.Mount);
             float above = c.Top - q.y, below = q.y - c.Bottom;
             if (above < -amp * 1.5f || below < -4.5f || c.Land < 0.02f) return math.max(math.min(above, below), -20f) - (c.Land < 0.02f ? 20f : 0f);
             if (above > amp * 1.5f && below > 4.5f) return math.min(math.min(above, below), 20f);
@@ -83,18 +88,61 @@ namespace Wickwild
 
         // ---------------------------------------------------------------- regions
 
-        /// <summary>Which region a place belongs to. The start always lies in Puffwood.</summary>
-        public static Region RegionAt(float2 p, int seed, int2 clear)
+        const float ZoneSize = 640f; // blocks from the middle of one region to the next
+
+        /// <summary>How hilly a region is: 0 flat, 1 all mountains.</summary>
+        static float Wild(Region r) => r switch { Region.Sunflats => 0.12f, Region.Glowmere => 0.18f, Region.Puffwood => 0.24f, Region.Emberwood => 0.36f, Region.Frostfell => 0.62f, _ => 0.72f };
+
+        /// <summary>
+        /// Every region is one large area. Its neighbours follow the climate: snow is never next to the desert without
+        /// something between them, as far as the climate changes slowly.
+        /// </summary>
+        static Region ZoneAt(float2 p, int seed, out float wild)
         {
             float2 s = p + new float2(seed * 53.1f % 5000f, seed * 17.9f % 5000f);
-            s += 9f * new float2(noise.snoise(s / 27f), noise.snoise(s / 27f + 33f)); // ragged borders
-            float known = math.smoothstep(60f, 130f, math.distance(p, clear));
-            float warm = noise.snoise(s / 330f + 1300f) * known, wet = noise.snoise(s / 330f + 2100f) * known;
-            // Snow and desert are at opposite ends, so they never touch.
-            if (warm < -0.34f) return Region.Frostfell;
-            if (warm > 0.34f) return wet < 0f ? Region.Sunflats : Region.Emberwood;
-            return wet > 0.3f ? Region.Glowmere : wet < -0.55f ? Region.Emberwood : Region.Puffwood;
+            // Long, soft borders with a slightly ragged edge.
+            s += 85f * new float2(noise.snoise(s / 420f), noise.snoise(s / 420f + 33f)) + 4f * new float2(noise.snoise(s / 23f), noise.snoise(s / 23f + 33f));
+            float2 g = s / ZoneSize;
+            int2 home = (int2)math.floor(g);
+            float least = 99f;
+            Region best = Region.Puffwood;
+            var away = new float3x3();
+            var how = new float3x3();
+            for (int x = 0; x < 3; x++)
+            for (int y = 0; y < 3; y++)
+            {
+                int2 cell = home + new int2(x - 1, y - 1);
+                float d = math.distance(g, Middle(cell, seed + 31));
+                Region r = ZoneOf(cell, seed);
+                away[x][y] = d;
+                how[x][y] = Wild(r);
+                if (d >= least) continue;
+                least = d;
+                best = r;
+            }
+            // Heights change slowly from one region to the next.
+            float sum = 0f, all = 0f;
+            for (int x = 0; x < 3; x++)
+            for (int y = 0; y < 3; y++)
+            {
+                float w = math.exp((least - away[x][y]) * (ZoneSize / 38f));
+                sum += w * how[x][y];
+                all += w;
+            }
+            wild = sum / all;
+            return best;
         }
+
+        static Region ZoneOf(int2 cell, int seed)
+        {
+            float warm = noise.snoise((float2)cell * 0.31f + seed % 100 * 3.7f + 60f), luck = Unit(math.hash(new int3(cell, seed + 77)));
+            if (warm > 0.22f) return luck < 0.46f ? Region.Sunflats : luck < 0.72f ? Region.Emberwood : luck < 0.88f ? Region.Cinderpeaks : Region.Puffwood;
+            if (warm < -0.22f) return luck < 0.52f ? Region.Frostfell : luck < 0.80f ? Region.Glowmere : Region.Puffwood;
+            return luck < 0.44f ? Region.Puffwood : luck < 0.66f ? Region.Emberwood : luck < 0.84f ? Region.Glowmere : Region.Cinderpeaks;
+        }
+
+        /// <summary>Which region a place belongs to.</summary>
+        public static Region RegionAt(float2 p, int seed, int2 clear) => ZoneAt(p, seed, out _);
 
         /// <summary>What a region is made of: x the ground cover, y what lies under it, z the rock, w the wood.</summary>
         public static int4 Ground(Region r) => r switch
@@ -102,6 +150,7 @@ namespace Wickwild
             Region.Emberwood => new int4((int)Block.EmberMoss, (int)Block.Soil, (int)Block.RedStone, (int)Block.EmberWood),
             Region.Frostfell => new int4((int)Block.Frost, (int)Block.Soil, (int)Block.FrostStone, (int)Block.PineWood),
             Region.Glowmere => new int4((int)Block.GloomMoss, (int)Block.Soil, (int)Block.GloomStone, (int)Block.GlowStem),
+            Region.Cinderpeaks => new int4((int)Block.Ash, (int)Block.CinderStone, (int)Block.CinderStone, (int)Block.CharWood),
             Region.Sunflats => new int4((int)Block.Sand, (int)Block.Sand, (int)Block.SunStone, (int)Block.PalmWood),
             _ => new int4((int)Block.Moss, (int)Block.Soil, (int)Block.Stone, (int)Block.Trunk),
         };
@@ -113,6 +162,7 @@ namespace Wickwild
             switch (r)
             {
                 case Region.Sunflats: return (byte)Block.DryBrush;
+                case Region.Cinderpeaks: return own > 0f ? (byte)Block.EmberFern : (byte)Block.DryBrush;
                 case Region.Emberwood: if (own > -0.1f && luck < 0.6f) return (byte)Block.EmberFern; break;
                 case Region.Frostfell: if (own > 0f && luck < 0.6f) return (byte)Block.FrostReed; break;
                 case Region.Glowmere: if (own > -0.1f && luck < 0.55f) return (byte)Block.GlowButton; break;
@@ -123,7 +173,7 @@ namespace Wickwild
 
         // ---------------------------------------------------------------- trees
 
-        enum Shape : byte { Bush, Puff, Grand, Layers, Pine, Mushroom, Palm }
+        enum Shape : byte { Bush, Puff, Grand, Layers, Pine, Mushroom, Palm, Bare }
 
         struct Tree { public int X, Z, Tall, Ground; public byte Wood, Leaf; public Shape Shape; public uint Hash; }
 
@@ -137,6 +187,7 @@ namespace Wickwild
             Region region = RegionAt(p, seed, clear);
             float chance = 0.05f + 0.6f * math.smoothstep(-0.1f, 0.45f, Fbm(p / 170f + seed % 100 + 500f));
             if (region == Region.Sunflats) chance = 0.04f + chance * 0.16f;
+            if (region == Region.Cinderpeaks) chance *= 0.45f;
             if (Unit(math.hash(new int3(patch, seed + 12))) >= chance) return false;
 
             tree.Wood = (byte)Ground(region).w;
@@ -147,6 +198,7 @@ namespace Wickwild
                 case Region.Emberwood: tree.Shape = Shape.Layers; tree.Tall = 6 + more; tree.Leaf = (byte)Block.AmberLeaf; break;
                 case Region.Frostfell: tree.Shape = Shape.Pine; tree.Tall = 7 + more + (int)(h >> 30); tree.Leaf = (byte)Block.PineLeaf; break;
                 case Region.Glowmere: tree.Shape = Shape.Mushroom; tree.Tall = 4 + more + (int)(h >> 31); tree.Leaf = (byte)Block.GlowCap; break;
+                case Region.Cinderpeaks: tree.Shape = Shape.Bare; tree.Tall = 4 + more; tree.Leaf = tree.Wood; break;
                 case Region.Sunflats: tree.Shape = Shape.Palm; tree.Tall = 5 + more % 3; tree.Leaf = (byte)Block.PalmLeaf; break;
                 default:
                     tree.Shape = kind < 0.25f ? Shape.Bush : kind < 0.75f ? Shape.Puff : Shape.Grand;
@@ -238,7 +290,7 @@ namespace Wickwild
                         bool open = top == 0;
                         if (open) top = y + 1;
                         green = (open || (air >= 10 && y > top - 26)) && y < SnowLine + 6f * Unit(h);
-                        if (green && y + 1 < Height && Unit(h) < (region == Region.Sunflats ? 0.025f : 0.06f + 0.24f * math.smoothstep(0f, 0.5f, noise.snoise((float2)at / 23f))))
+                        if (green && y + 1 < Height && Unit(h) < (region == Region.Sunflats ? 0.025f : region == Region.Cinderpeaks ? 0.05f : 0.06f + 0.24f * math.smoothstep(0f, 0.5f, noise.snoise((float2)at / 23f))))
                             Blocks[start + y + 1] = PlantFor(region, at, Unit(h >> 16));
                         if (!open && !green && air >= 3)
                         {
@@ -251,7 +303,19 @@ namespace Wickwild
                     }
                     // Snow lies on the peaks, and far down all rock turns dark.
                     int rock = y < top - 30 + (int)(h >> 29) ? (int)Block.GloomStone : made.z;
-                    Blocks[start + y] = (byte)(green ? deep == 1 ? made.x : deep < 4 ? made.y : rock : deep == 1 && y + 1 == top && y >= SnowLine ? (int)Block.Frost : rock);
+                    if (region == Region.Cinderpeaks)
+                    {
+                        // Cracks full of fire run over the black land and down its cliffs.
+                        rock = made.z;
+                        if (deep < 7 && math.abs(noise.snoise(new float3(at.x, y * 0.6f, at.y) / 26f + 310f)) < 0.045f)
+                        {
+                            Blocks[start + y] = (byte)Block.MagmaStone;
+                            if (deep == 1 && y + 1 < Height && Kinds.IsPlant(Blocks[start + y + 1])) Blocks[start + y + 1] = 0;
+                            bottom = y;
+                            continue;
+                        }
+                    }
+                    Blocks[start + y] = (byte)(green ? deep == 1 ? made.x : deep < 4 ? made.y : rock : deep == 1 && y + 1 == top && y >= SnowLine && region != Region.Cinderpeaks ? (int)Block.Frost : rock);
                     bottom = y;
                 }
                 Top[x * Size + z] = (short)top;
@@ -297,6 +361,17 @@ namespace Wickwild
                 {
                     if (y <= bend) Set(t.X, t.Ground + y, t.Z, t.Wood, true);
                     if (y >= bend) Set(t.X + lean.x, t.Ground + y, t.Z + lean.y, t.Wood, true);
+                }
+                if (t.Shape != Shape.Bare) return;
+                // Burnt trees: two bent arms and no leaves.
+                for (int arm = 0; arm < 2; arm++)
+                {
+                    int way = (int)(t.Hash >> 20 & 1) * 2 - 1, y = t.Ground + t.Tall - 2 - arm;
+                    int2 side = (t.Hash >> 22 & 1) == (uint)arm ? new int2(way, 0) : new int2(0, way);
+                    if (arm == 1) side = -side;
+                    Set(t.X + side.x, y, t.Z + side.y, t.Wood, true);
+                    Set(t.X + side.x * 2, y, t.Z + side.y * 2, t.Wood, true);
+                    Set(t.X + side.x * 2, y + 1, t.Z + side.y * 2, t.Wood, true);
                 }
             }
 
@@ -431,7 +506,8 @@ namespace Wickwild
                     int i = (x * P + z) * Levels, top = ground[x * P + z];
                     if (top < 0) continue;
                     int4 made = Ground(RegionAt(Origin + (new float2(x, z) - 0.5f) * Step, Seed, Clear));
-                    float3 cover = Look[made.x].xyz, under = Look[made.y].xyz, rock = Look[made.z].xyz, snow = Look[(int)Block.Frost].xyz, dark = Look[(int)Block.GloomStone].xyz;
+                    float3 cover = Look[made.x].xyz, under = Look[made.y].xyz, rock = Look[made.z].xyz, snow = Look[(int)Block.Frost].xyz, dark = made.x == (int)Block.Ash ? rock : Look[(int)Block.GloomStone].xyz;
+                    if (made.x == (int)Block.Ash) snow = rock;
                     for (int y = 0; y <= top; y++)
                     {
                         if (!solid[i + y]) continue;
@@ -477,6 +553,7 @@ namespace Wickwild
                         case Shape.Palm:
                             Box(foot + new float3(-2f, up, -2f), new float3(5f, 1f, 5f), leaf, false);
                             break;
+                        case Shape.Bare: break;
                         case Shape.Bush:
                             Box(foot + new float3(-1.5f, up - 1f, -1.5f), new float3(4f, 3f, 4f), leaf, false);
                             break;

@@ -40,7 +40,7 @@ namespace Wickwild
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             bool show = orbit.FirstPerson;
-            foreach (Renderer part in parts) part.enabled = show;
+            foreach (Renderer part in parts) part.enabled = show && wick.LanternShown;
             wick.SeenLamp = show ? lamp : null;
             if (!show || dt <= 0f) return;
 

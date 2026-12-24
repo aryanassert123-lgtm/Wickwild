@@ -78,19 +78,21 @@ namespace Wickwild.EditorTools
                 AddUpdraft(world, 55, 51, 17f, false);
             }
 
+            Assign(new GameObject("Day and Night").AddComponent<DayNight>(), ("sun", sun));
+
             WickController wick = BuildWick();
             wick.transform.position = world.SpawnPoint;
             if (endless) Set(wick, "lampRange", p => p.floatValue = 9f); // caves are dark
             AddPortal(world, wick, endless ? ScenePath : WorldPath);
             var creatures = new GameObject("Creatures").AddComponent<Creatures>();
-            Assign(creatures, ("world", world), ("wick", wick),
+            Assign(creatures, ("world", world), ("wick", wick), ("book", AnimalSetup.Book()),
                 ("look", Mat("Creature", "Wickwild/Toon World", m => m.SetFloat("_OutlineWidth", 0.016f))),
                 ("glow", Mat("Creature Glow", "Wickwild/Toon World", m =>
                 {
                     m.SetFloat("_OutlineWidth", 0.01f);
-                    m.SetColor("_EmissionColor", new Color(0.12f, 0.5f, 0.55f));
+                    m.SetColor("_EmissionColor", new Color(0.28f, 0.46f, 0.44f));
                 })));
-            if (!endless) Set(creatures, "most", p => p.intValue = 7);
+            if (!endless) Set(creatures, "most", p => p.intValue = 14);
 
             var cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)) { tag = "MainCamera" };
             var camera = cameraObject.GetComponent<Camera>();

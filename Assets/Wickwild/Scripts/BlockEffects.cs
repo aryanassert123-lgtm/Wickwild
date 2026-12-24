@@ -203,10 +203,10 @@ namespace Wickwild
         }
 
         /// <summary>A small cloud of light cubes, for creatures.</summary>
-        public void Scatter(Vector3 centre, Color color, float size)
+        public void Scatter(Vector3 centre, Color color, float size, bool silent = false)
         {
             Place(NextBurst(), centre - Vector3.one * 0.5f, color, 0.6f, size, 0.7f, 0.8f, true);
-            feel.PlaySound(feel.Sounds.Burst, 0.5f);
+            if (!silent) feel.PlaySound(feel.Sounds.Burst, 0.5f);
         }
 
         public void OnRefused() => feel.PlaySound(feel.Sounds.Refuse, 0.45f);

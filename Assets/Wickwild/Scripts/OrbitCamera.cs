@@ -56,7 +56,7 @@ namespace Wickwild
         }
 
         /// <summary>Shakes the view: 0.2 is a nudge, 1 is a crash.</summary>
-        public void Shake(float amount) => trauma = Mathf.Clamp01(Mathf.Max(trauma, amount));
+        public void Shake(float amount) => trauma = Mathf.Clamp01(Mathf.Max(trauma, amount * GameOptions.Part(GameOptions.Kind.Shake)));
 
         void Start()
         {
@@ -153,13 +153,12 @@ namespace Wickwild
         void LateUpdate()
         {
             Mouse mouse = Mouse.current;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !BlockTool.BagOpen) SetCursor(false);
             if (mouse != null)
             {
-                if (mouse.leftButton.wasPressedThisFrame && !BlockTool.BagOpen) SetCursor(true);
+                if (mouse.leftButton.wasPressedThisFrame && !BlockTool.BagOpen && !GameMenu.Open) SetCursor(true);
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
-                    Vector2 delta = mouse.delta.ReadValue() * mouseSensitivity;
+                    Vector2 delta = mouse.delta.ReadValue() * (mouseSensitivity * GameOptions.Part(GameOptions.Kind.Mouse));
                     yaw += delta.x;
                     pitch -= delta.y;
                     float scroll = mouse.scroll.ReadValue().y;
@@ -174,7 +173,7 @@ namespace Wickwild
             }
             bool switched = (Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame)
                 || (Gamepad.current != null && Gamepad.current.rightStickButton.wasPressedThisFrame);
-            if (switched) Switch();
+            if (switched && !GameMenu.Open) Switch();
             target.FirstPerson = firstPerson;
             pitch = firstPerson ? Mathf.Clamp(pitch, -88f, 88f) : Mathf.Clamp(pitch, -45f, 75f);
             distance = Mathf.Clamp(distance, minDistance, maxDistance);
@@ -230,7 +229,7 @@ namespace Wickwild
             diving = false;
             lens.cullingMask &= ~(1 << target.gameObject.layer);
             float running = Mathf.InverseLerp(target.WalkSpeed, target.RunSpeed, target.Velocity.magnitude);
-            float wide = firstPersonFieldOfView + running * runFieldOfView * motionAmount;
+            float wide = firstPersonFieldOfView + GameOptions.Get(GameOptions.Kind.View) - 70f + running * runFieldOfView * motionAmount;
             lens.fieldOfView = Mathf.Lerp(lens.fieldOfView, wide, 1f - Mathf.Exp(-5f * dt));
             transform.SetPositionAndRotation(eye, Quaternion.Euler(pitch, yaw, 0f) * Trembling());
             currentDistance = 0.95f; // switching back swings out from here

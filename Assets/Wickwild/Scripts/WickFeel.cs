@@ -52,7 +52,6 @@ namespace Wickwild
             wick.Glided += OnGlided;
             wick.GlideEnded += OnGlideEnded;
             wick.Stroked += OnStroked;
-            wick.Poured += OnPoured;
         }
 
         void OnDisable()
@@ -66,7 +65,6 @@ namespace Wickwild
             wick.Glided -= OnGlided;
             wick.GlideEnded -= OnGlideEnded;
             wick.Stroked -= OnStroked;
-            wick.Poured -= OnPoured;
         }
 
         void Update()
@@ -107,6 +105,9 @@ namespace Wickwild
             float s = Mathf.Clamp(stretch.Step(dt, 260f, 20f), -0.28f, 0.2f) * squash;
             visual.localScale = new Vector3(1f - s * 0.5f, 1f + s, 1f - s * 0.5f);
         }
+
+        /// <summary>Squashes (below zero) or stretches the body for a moment.</summary>
+        public void Bounce(float speed) => stretch.Kick(speed);
 
         void OnGrabbed()
         {
@@ -155,12 +156,6 @@ namespace Wickwild
             p.y = SurfaceY;
             Ripple(p, 1.5f);
             if (speed > 2f) Emit(drops, p - transform.forward * 0.55f, Vector3.up * 0.9f, 3, 0.5f, 0.08f, Foam); // kicking feet
-        }
-
-        void OnPoured(Vector3 position, bool poured)
-        {
-            Emit(drops, position, Vector3.up * (poured ? 1f : 2.2f), 12, 1.3f, 0.09f, Foam);
-            Play(poured ? sounds.Pour : sounds.Scoop, 0.8f);
         }
 
         /// <summary>Breath rises from Wick's mouth in little groups and pops at the surface.</summary>
@@ -319,7 +314,8 @@ namespace Wickwild
             AnimatorStateInfo state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
             if (state.shortNameHash != MoveState) return;
             float phase = Mathf.Repeat(state.normalizedTime, 1f);
-            bool step = Crossed(lastPhase, phase, LeftPlant) || Crossed(lastPhase, phase, RightPlant);
+            float from = wick.StepsBack ? phase : lastPhase, to = wick.StepsBack ? lastPhase : phase; // backwards the cycle runs the other way
+            bool step = Crossed(from, to, LeftPlant) || Crossed(from, to, RightPlant);
             lastPhase = phase;
             if (!step || !grounded || speed < 1f) return;
 
@@ -355,7 +351,7 @@ namespace Wickwild
         {
             switch (block)
             {
-                case Block.Sand: return sounds.Sand;
+                case Block.Sand: case Block.Ash: return sounds.Sand;
                 case Block.Frost: return sounds.Snow;
                 case Block.Crystal: return sounds.Chime;
                 default: return block.IsRock() ? sounds.Stone : block.IsWood() ? sounds.Wood : sounds.Moss;

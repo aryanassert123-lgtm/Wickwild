@@ -1,0 +1,24 @@
+1. Free to use, change and share without conditions (CC0 1.0, public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Alpaca, Bull, Cow, Deer, Fox, Stag, Wolf: "Ultimate Animated Animal Pack" by Quaternius, https://quaternius.com/packs/ultimateanimatedanimals.html
+Cat: "Animal Pack Vol.2" by Quaternius, https://opengameart.org/content/animated-animales-low-poly
+Bat: "LowPoly Animated Monsters" by Quaternius, https://opengameart.org/content/lowpoly-animated-monsters
+Rabbit: by Cestmir Dammer (www.kelgar.org), idea by Rick Hoppmann and Keppu, https://opengameart.org/content/rabbit-0
+
+Changed for Wickwild: joined into one mesh, soft normals, new colours, fewer bones and clips.
+
+2. Free to use, change and share as long as the makers are named (Creative Commons Attribution 3.0):
+https://creativecommons.org/licenses/by/3.0/
+Keep this list when you share the game, and name the makers in its credits.
+
+Camel: "Camel" by Poly by Google, https://poly.pizza/m/7XeLogrxLad
+Scorpion: "Scorpion" by Poly by Google, https://poly.pizza/m/6Bu7d_Pkm5o
+Butterfly: "Butterfly" by Poly by Google, https://poly.pizza/m/814CINpG3H1
+Parrot: "Parrot" by Poly by Google, https://poly.pizza/m/dpl7B31PqWX
+Gull: "Flying gull" by Poly by Google, https://poly.pizza/m/eMNhHDZakYp
+Hawk: "Bird" by Poly by Google, https://poly.pizza/m/8Ph79kHbt9s
+Worm: "Earthworm" by Poly by Google, https://poly.pizza/m/5qpRFOLShAQ
+Dragon: "Dragon Rigged" by na3ee1, https://poly.pizza/m/WIOTISRjeX
+
+Changed for Wickwild: bones (except the dragon, which had them) and motions added, soft normals, new colours, the worm straightened and made thicker.

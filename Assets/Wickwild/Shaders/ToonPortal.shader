@@ -13,6 +13,8 @@ Shader "Wickwild/Toon Portal"
         _LandBelow ("Land Below", Color) = (0.40,0.32,0.62,1)
         _Radius ("Radius", Float) = 1.95
         _Open ("Open", Range(0,1)) = 1
+        [NoScaleOffset] _View ("World behind (all around)", 2D) = "black" {}
+        _HasView ("Has a view", Float) = 0
     }
     SubShader
     {
@@ -29,9 +31,11 @@ Shader "Wickwild/Toon Portal"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BandA, _BandB, _EdgeColor, _SkyLow, _SkyHigh, _LandTop, _LandBelow;
-                float _Radius, _Open;
+                float _Radius, _Open, _HasView;
             CBUFFER_END
             TEXTURE2D(_WickNoise); SAMPLER(sampler_WickNoise);
+            TEXTURE2D(_View); SAMPLER(sampler_View);
+            float4 _WickNight;
 
             struct Attributes { float4 positionOS : POSITION; float4 data : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 place : TEXCOORD0; float4 look : TEXCOORD1; };
@@ -82,11 +86,27 @@ Shader "Wickwild/Toon Portal"
                 float turn = a / 6.28318;
                 half n = SAMPLE_TEXTURE2D_LOD(_WickNoise, sampler_WickNoise, float2(turn * 2 + r * 0.9 - t * 0.09, r * 0.55 + t * 0.05), 0).r;
                 half arms = 0.5 + 0.5 * sin(a * 4 + r * 7 - t * 2.2);
-                half paint = r + (n - 0.5) * 0.9 + arms * 0.16;
+                // With a world to look at, the paint stays nearer to the edge.
+                half paint = r + (n - 0.5) * lerp(0.9, 0.42, _HasView) + arms * lerp(0.16, 0.10, _HasView);
                 half3 band = lerp(_BandA.rgb, _BandB.rgb, step(0.5, frac(n * 3 + arms * 0.5 + t * 0.1)));
                 half3 c = band;
                 UNITY_BRANCH
-                if (paint < 0.8) // only where no paint covers it
+                if (paint < 0.8 && _HasView > 0.5)
+                {
+                    // A window: what is seen depends on where one looks through it, and the surface ripples like water.
+                    float3 d = normalize(i.look.xyz);
+                    d.z = max(abs(d.z), 0.02);
+                    float wave = sin(length(p) * 9 - t * 2.6) * 0.012 + (n - 0.5) * 0.05 * r;
+                    d.xy += p / max(length(p), 0.05) * wave + p * 0.10;
+                    d = normalize(d);
+                    float2 uv = float2(atan2(d.x, d.z) / 6.28318 + 0.5, asin(clamp(d.y, -1, 1)) / 3.14159 + 0.5);
+                    c = SAMPLE_TEXTURE2D_LOD(_View, sampler_View, uv, 0).rgb;
+                    c *= lerp(1, half3(0.42, 0.46, 0.72), _WickNight.a);
+                    // A soft shine where the paint begins, and thin rings of light moving outwards.
+                    c += _BandA.rgb * smoothstep(0.45, 0.8, paint) * 0.35;
+                    c += _EdgeColor.rgb * step(0.985, sin(length(p) * 5 - t * 1.7)) * 0.16;
+                }
+                else if (paint < 0.8) // only where no paint covers it
                 {
                     // The picture behind lies deeper than the gate, so it shifts as you walk past.
                     float3 d = i.look.xyz;

@@ -24,6 +24,13 @@ namespace Wickwild
         readonly List<Vector2Int> urgentChunks = new List<Vector2Int>();
 
         public bool InBounds(Vector3Int c) => Inside(c.x, c.y, c.z);
+/// <summary>No block stands between two places.</summary>
+        public bool Free(Vector3 from, Vector3 to)
+        {
+            float far = Vector3.Distance(from, to);
+            for (float t = 0.4f; t < far - 0.4f; t += 0.4f) if (Solid(CellAt(Vector3.Lerp(from, to, t / far)))) return false;
+            return true;
+        }
         public Block BlockIn(Vector3Int c) => Get(c.x, c.y, c.z);
         public bool PlantAt(Vector3Int c) => Inside(c.x, c.y, c.z) && PlantIn(c) != NoPlant;
         public Vector3 CellCenter(Vector3Int c) => transform.TransformPoint(c + Vector3.one * 0.5f);
@@ -50,7 +57,7 @@ namespace Wickwild
         public bool CanPlant(Vector3Int c, Block plant = Block.Sprig)
         {
             Block ground = Get(c.x, c.y - 1, c.z);
-            return Inside(c.x, c.y, c.z) && BlockIn(c) == Block.Air && !PlantAt(c) && (ground.IsMossy() || ground == Block.Soil || ground == Block.Sand && plant == Block.DryBrush);
+            return Inside(c.x, c.y, c.z) && BlockIn(c) == Block.Air && !PlantAt(c) && (ground.IsMossy() || ground == Block.Soil || ground == Block.Ash || ground == Block.Sand && plant == Block.DryBrush);
         }
 
         public bool PlacePlant(Vector3Int c, Block plant)

@@ -67,7 +67,18 @@ namespace Wickwild
         class Land { public Mesh Drawn, Solid; }
         readonly Dictionary<Vector2Int, Land> land = new Dictionary<Vector2Int, Land>();
 
-        /// <summary>World-space point on the ground where the player starts.</summary>
+        /// <summary>Where the player starts, seen from above. Costs nothing, unlike SpawnPoint.</summary>
+        public Vector2 StartColumn
+        {
+            get
+            {
+                if (endless) return new Vector2(Home.x, Home.y);
+                Vector3 p = transform.TransformPoint(new Vector3(SpawnColumn.x, 0f, SpawnColumn.y));
+                return new Vector2(p.x, p.z);
+            }
+        }
+
+        /// <summary>World-space point on the ground where the player starts. Makes the land there if it is far away, so ask rarely.</summary>
         public Vector3 SpawnPoint
         {
             get
@@ -306,7 +317,7 @@ namespace Wickwild
         {
             Vector3 p = transform.InverseTransformPoint(position);
             if (!endless) return IslandRegion(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.z));
-            return LandShape.RegionAt(new Unity.Mathematics.float2(p.x, p.z), seed, new Unity.Mathematics.int2(Home.x, Home.y));
+            return LandProbe.RegionAt(new Unity.Mathematics.float2(p.x, p.z), seed, new Unity.Mathematics.int2(Home.x, Home.y));
         }
 
         void TryPlaceCrystal(int x, int z, System.Random random)
@@ -702,6 +713,8 @@ namespace Wickwild
                 case Block.GloomStone: return IdStone + 0.2f;
                 case Block.SunStone: return IdStone + 0.3f;
                 case Block.RedStone: return IdStone + 0.4f;
+                case Block.CinderStone: return IdStone + 0.1f;
+                case Block.MagmaStone: return IdStone + 0.46f;
                 case Block.PineWood: return 0.2f;
                 case Block.GlowStem: return 0.3f;
                 case Block.PalmWood: return 0.4f;
@@ -749,6 +762,10 @@ namespace Wickwild
                 case Block.AmberLeaf: c = new Color(0.97f, 0.56f, 0.22f); break;
                 case Block.GlowCap: c = new Color(0.22f, 0.82f, 0.80f); break;
                 case Block.PalmLeaf: c = new Color(0.44f, 0.76f, 0.44f); break;
+                case Block.Ash: c = new Color(0.36f, 0.30f, 0.38f); break;
+                case Block.CinderStone: c = new Color(0.25f, 0.21f, 0.30f); break;
+                case Block.MagmaStone: c = new Color(1.00f, 0.45f, 0.20f); break;
+                case Block.CharWood: c = new Color(0.20f, 0.16f, 0.22f); break;
                 case Block.LilacPuff: c = new Color(0.74f, 0.58f, 0.96f); break;
                 case Block.Sprig: case Block.TallGrass: c = moss * 1.15f; break;
                 case Block.Flower: c = new Color(1f, 0.62f, 0.62f); break;

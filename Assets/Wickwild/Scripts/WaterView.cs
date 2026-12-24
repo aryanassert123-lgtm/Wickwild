@@ -66,7 +66,11 @@ namespace Wickwild
             float depth = world.WaterDepthAt(eye);
             if (depth > 0.02f && !under) Submerge();
             else if (depth <= 0.02f && under) Surface();
-            if (under) Shader.SetGlobalVector(WaterId, new Vector4(eye.y + depth, 1f, 0f, 0f));
+            if (under)
+            {
+                Shader.SetGlobalVector(WaterId, new Vector4(eye.y + depth, 1f, 0f, 0f));
+                RenderSettings.fogColor = lens.backgroundColor = Color.Lerp(deepColor, new Color(deepColor.r * 0.4f, deepColor.g * 0.4f, deepColor.b * 0.55f), DayNight.Night);
+            }
 
             FindFalls(eye);
             float dt = Time.deltaTime;
@@ -75,14 +79,16 @@ namespace Wickwild
             hum.volume = Mathf.MoveTowards(hum.volume, under ? volume : 0f, dt * 1.5f);
         }
 
+        /// <summary>The camera is under water, where the mist belongs to the water.</summary>
+        public static bool Under { get; private set; }
+
         void Submerge()
         {
-            under = true;
+            under = Under = true;
             dryFog = RenderSettings.fogColor;
             dryStart = RenderSettings.fogStartDistance;
             dryEnd = RenderSettings.fogEndDistance;
             dryFlags = lens.clearFlags;
-            RenderSettings.fogColor = lens.backgroundColor = deepColor;
             RenderSettings.fogStartDistance = -4f; // a little blue even right in front of the eyes
             RenderSettings.fogEndDistance = sight;
             lens.clearFlags = CameraClearFlags.SolidColor;
@@ -91,7 +97,7 @@ namespace Wickwild
 
         void Surface()
         {
-            under = false;
+            under = Under = false;
             RenderSettings.fogColor = dryFog;
             RenderSettings.fogStartDistance = dryStart;
             RenderSettings.fogEndDistance = dryEnd;

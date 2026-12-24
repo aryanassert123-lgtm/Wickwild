@@ -1,0 +1,1999 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!74 &-7164414238966754347
+AnimationClip:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Fly
+  serializedVersion: 7
+  m_Legacy: 0
+  m_Compressed: 0
+  m_UseHighQualityCurve: 1
+  m_RotationCurves:
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: 0.81576926, y: 0, z: 0, w: 0.05653822}
+        outSlope: {x: 0.81576926, y: 0, z: 0, w: 0.05653822}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.018571427
+        value: {x: -0.0546, y: 0, z: 0, w: 0.9985}
+        inSlope: {x: 0.73499995, y: 0, z: 0, w: 0.0403849}
+        outSlope: {x: 0.73499995, y: 0, z: 0, w: 0.0403849}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.037142854
+        value: {x: -0.0425, y: 0, z: 0, w: 0.9991}
+        inSlope: {x: 0.50615394, y: 0, z: 0, w: 0.024231583}
+        outSlope: {x: 0.50615394, y: 0, z: 0, w: 0.024231583}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.05571428
+        value: {x: -0.0358, y: 0, z: 0, w: 0.9994}
+        inSlope: {x: 0.18038468, y: 0, z: 0, w: 0.008076659}
+        outSlope: {x: 0.18038468, y: 0, z: 0, w: 0.008076659}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.07428571
+        value: {x: -0.0358, y: 0, z: 0, w: 0.9994}
+        inSlope: {x: -0.18038468, y: 0, z: 0, w: -0.008076659}
+        outSlope: {x: -0.18038468, y: 0, z: 0, w: -0.008076659}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.09285714
+        value: {x: -0.0425, y: 0, z: 0, w: 0.9991}
+        inSlope: {x: -0.50615394, y: 0, z: 0, w: -0.024231583}
+        outSlope: {x: -0.50615394, y: 0, z: 0, w: -0.024231583}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.11142856
+        value: {x: -0.0546, y: 0, z: 0, w: 0.9985}
+        inSlope: {x: -0.73499995, y: 0, z: 0, w: -0.0403849}
+        outSlope: {x: -0.73499995, y: 0, z: 0, w: -0.0403849}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.13
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: -0.81576926, y: 0, z: 0, w: -0.05653822}
+        outSlope: {x: -0.81576926, y: 0, z: 0, w: -0.05653822}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.14857142
+        value: {x: -0.0849, y: 0, z: 0, w: 0.9964}
+        inSlope: {x: -0.7323079, y: 0, z: 0, w: -0.061923727}
+        outSlope: {x: -0.7323079, y: 0, z: 0, w: -0.061923727}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.16714284
+        value: {x: -0.097, y: 0, z: 0, w: 0.9953}
+        inSlope: {x: -0.5061538, y: 0, z: 0, w: -0.04846156}
+        outSlope: {x: -0.5061538, y: 0, z: 0, w: -0.04846156}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.18571427
+        value: {x: -0.1037, y: 0, z: 0, w: 0.9946}
+        inSlope: {x: -0.18038447, y: 0, z: 0, w: -0.018846072}
+        outSlope: {x: -0.18038447, y: 0, z: 0, w: -0.018846072}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.2042857
+        value: {x: -0.1037, y: 0, z: 0, w: 0.9946}
+        inSlope: {x: 0.18038447, y: 0, z: 0, w: 0.018846072}
+        outSlope: {x: 0.18038447, y: 0, z: 0, w: 0.018846072}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.22285712
+        value: {x: -0.097, y: 0, z: 0, w: 0.9953}
+        inSlope: {x: 0.5061538, y: 0, z: 0, w: 0.04846156}
+        outSlope: {x: 0.5061538, y: 0, z: 0, w: 0.04846156}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.24142855
+        value: {x: -0.0849, y: 0, z: 0, w: 0.9964}
+        inSlope: {x: 0.7323079, y: 0, z: 0, w: 0.061923727}
+        outSlope: {x: 0.7323079, y: 0, z: 0, w: 0.061923727}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.26
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: 0.81576926, y: 0, z: 0, w: 0.05653822}
+        outSlope: {x: 0.81576926, y: 0, z: 0, w: 0.05653822}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: -0.1908, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: -10.338462, w: -2.011154}
+        outSlope: {x: 0, y: 0, z: -10.338462, w: -2.011154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.018571427
+        value: {x: 0, y: 0, z: -0.3791, w: 0.9253}
+        inSlope: {x: 0, y: 0, z: -8.860386, w: -3.4299998}
+        outSlope: {x: 0, y: 0, z: -8.860386, w: -3.4299998}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.037142854
+        value: {x: 0, y: 0, z: -0.5199, w: 0.8542}
+        inSlope: {x: 0, y: 0, z: -5.75077, w: -3.228077}
+        outSlope: {x: 0, y: 0, z: -5.75077, w: -3.228077}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.05571428
+        value: {x: 0, y: 0, z: -0.5927, w: 0.8054}
+        inSlope: {x: 0, y: 0, z: -1.9599997, w: -1.313846}
+        outSlope: {x: 0, y: 0, z: -1.9599997, w: -1.313846}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.07428571
+        value: {x: 0, y: 0, z: -0.5927, w: 0.8054}
+        inSlope: {x: 0, y: 0, z: 1.9599997, w: 1.313846}
+        outSlope: {x: 0, y: 0, z: 1.9599997, w: 1.313846}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.09285714
+        value: {x: 0, y: 0, z: -0.5199, w: 0.8542}
+        inSlope: {x: 0, y: 0, z: 5.75077, w: 3.228077}
+        outSlope: {x: 0, y: 0, z: 5.75077, w: 3.228077}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.11142856
+        value: {x: 0, y: 0, z: -0.3791, w: 0.9253}
+        inSlope: {x: 0, y: 0, z: 8.860386, w: 3.4299998}
+        outSlope: {x: 0, y: 0, z: 8.860386, w: 3.4299998}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.13
+        value: {x: 0, y: 0, z: -0.1908, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: 10.338462, w: 2.011154}
+        outSlope: {x: 0, y: 0, z: 10.338462, w: 2.011154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.14857142
+        value: {x: 0, y: 0, z: 0.0049, w: 1}
+        inSlope: {x: 0, y: 0, z: 9.501155, w: 0.14000078}
+        outSlope: {x: 0, y: 0, z: 9.501155, w: 0.14000078}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.16714284
+        value: {x: 0, y: 0, z: 0.1621, w: 0.9868}
+        inSlope: {x: 0, y: 0, z: 6.5396156, w: -0.83999985}
+        outSlope: {x: 0, y: 0, z: 6.5396156, w: -0.83999985}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.18571427
+        value: {x: 0, y: 0, z: 0.2478, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: 2.3073077, w: -0.4846156}
+        outSlope: {x: 0, y: 0, z: 2.3073077, w: -0.4846156}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.2042857
+        value: {x: 0, y: 0, z: 0.2478, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: -2.3073077, w: 0.4846156}
+        outSlope: {x: 0, y: 0, z: -2.3073077, w: 0.4846156}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.22285712
+        value: {x: 0, y: 0, z: 0.1621, w: 0.9868}
+        inSlope: {x: 0, y: 0, z: -6.5396156, w: 0.83999985}
+        outSlope: {x: 0, y: 0, z: -6.5396156, w: 0.83999985}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.24142855
+        value: {x: 0, y: 0, z: 0.0049, w: 1}
+        inSlope: {x: 0, y: 0, z: -9.501155, w: -0.14000078}
+        outSlope: {x: 0, y: 0, z: -9.501155, w: -0.14000078}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.26
+        value: {x: 0, y: 0, z: -0.1908, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: -10.338462, w: -2.011154}
+        outSlope: {x: 0, y: 0, z: -10.338462, w: -2.011154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body/Wing1.L
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: 0.1908, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: 10.338462, w: -2.011154}
+        outSlope: {x: 0, y: 0, z: 10.338462, w: -2.011154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.018571427
+        value: {x: 0, y: 0, z: 0.3791, w: 0.9253}
+        inSlope: {x: 0, y: 0, z: 8.860386, w: -3.4299998}
+        outSlope: {x: 0, y: 0, z: 8.860386, w: -3.4299998}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.037142854
+        value: {x: 0, y: 0, z: 0.5199, w: 0.8542}
+        inSlope: {x: 0, y: 0, z: 5.75077, w: -3.228077}
+        outSlope: {x: 0, y: 0, z: 5.75077, w: -3.228077}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.05571428
+        value: {x: 0, y: 0, z: 0.5927, w: 0.8054}
+        inSlope: {x: 0, y: 0, z: 1.9599997, w: -1.313846}
+        outSlope: {x: 0, y: 0, z: 1.9599997, w: -1.313846}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.07428571
+        value: {x: 0, y: 0, z: 0.5927, w: 0.8054}
+        inSlope: {x: 0, y: 0, z: -1.9599997, w: 1.313846}
+        outSlope: {x: 0, y: 0, z: -1.9599997, w: 1.313846}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.09285714
+        value: {x: 0, y: 0, z: 0.5199, w: 0.8542}
+        inSlope: {x: 0, y: 0, z: -5.75077, w: 3.228077}
+        outSlope: {x: 0, y: 0, z: -5.75077, w: 3.228077}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.11142856
+        value: {x: 0, y: 0, z: 0.3791, w: 0.9253}
+        inSlope: {x: 0, y: 0, z: -8.860386, w: 3.4299998}
+        outSlope: {x: 0, y: 0, z: -8.860386, w: 3.4299998}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.13
+        value: {x: 0, y: 0, z: 0.1908, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: -10.338462, w: 2.011154}
+        outSlope: {x: 0, y: 0, z: -10.338462, w: 2.011154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.14857142
+        value: {x: 0, y: 0, z: -0.0049, w: 1}
+        inSlope: {x: 0, y: 0, z: -9.501155, w: 0.14000078}
+        outSlope: {x: 0, y: 0, z: -9.501155, w: 0.14000078}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.16714284
+        value: {x: 0, y: 0, z: -0.1621, w: 0.9868}
+        inSlope: {x: 0, y: 0, z: -6.5396156, w: -0.83999985}
+        outSlope: {x: 0, y: 0, z: -6.5396156, w: -0.83999985}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.18571427
+        value: {x: 0, y: 0, z: -0.2478, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: -2.3073077, w: -0.4846156}
+        outSlope: {x: 0, y: 0, z: -2.3073077, w: -0.4846156}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.2042857
+        value: {x: 0, y: 0, z: -0.2478, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: 2.3073077, w: 0.4846156}
+        outSlope: {x: 0, y: 0, z: 2.3073077, w: 0.4846156}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.22285712
+        value: {x: 0, y: 0, z: -0.1621, w: 0.9868}
+        inSlope: {x: 0, y: 0, z: 6.5396156, w: 0.83999985}
+        outSlope: {x: 0, y: 0, z: 6.5396156, w: 0.83999985}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.24142855
+        value: {x: 0, y: 0, z: -0.0049, w: 1}
+        inSlope: {x: 0, y: 0, z: 9.501155, w: -0.14000078}
+        outSlope: {x: 0, y: 0, z: 9.501155, w: -0.14000078}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.26
+        value: {x: 0, y: 0, z: 0.1908, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: 10.338462, w: -2.011154}
+        outSlope: {x: 0, y: 0, z: 10.338462, w: -2.011154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body/Wing1.R
+  m_CompressedRotationCurves: []
+  m_EulerCurves: []
+  m_PositionCurves:
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: 0}
+        inSlope: {x: 0, y: -1.1684617, z: 0}
+        outSlope: {x: 0, y: -1.1684617, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.018571427
+        value: {x: 0, y: -0.0217, z: 0}
+        inSlope: {x: 0, y: -1.0526924, z: 0}
+        outSlope: {x: 0, y: -1.0526924, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.037142854
+        value: {x: 0, y: -0.0391, z: 0}
+        inSlope: {x: 0, y: -0.72692317, z: 0}
+        outSlope: {x: 0, y: -0.72692317, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.05571428
+        value: {x: 0, y: -0.0487, z: 0}
+        inSlope: {x: 0, y: -0.25846162, z: 0}
+        outSlope: {x: 0, y: -0.25846162, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.07428571
+        value: {x: 0, y: -0.0487, z: 0}
+        inSlope: {x: 0, y: 0.25846162, z: 0}
+        outSlope: {x: 0, y: 0.25846162, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.09285714
+        value: {x: 0, y: -0.0391, z: 0}
+        inSlope: {x: 0, y: 0.72692317, z: 0}
+        outSlope: {x: 0, y: 0.72692317, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.11142856
+        value: {x: 0, y: -0.0217, z: 0}
+        inSlope: {x: 0, y: 1.0526924, z: 0}
+        outSlope: {x: 0, y: 1.0526924, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.13
+        value: {x: 0, y: 0, z: 0}
+        inSlope: {x: 0, y: 1.1684617, z: 0}
+        outSlope: {x: 0, y: 1.1684617, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.14857142
+        value: {x: 0, y: 0.0217, z: 0}
+        inSlope: {x: 0, y: 1.0526924, z: 0}
+        outSlope: {x: 0, y: 1.0526924, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.16714284
+        value: {x: 0, y: 0.0391, z: 0}
+        inSlope: {x: 0, y: 0.72692317, z: 0}
+        outSlope: {x: 0, y: 0.72692317, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.18571427
+        value: {x: 0, y: 0.0487, z: 0}
+        inSlope: {x: 0, y: 0.25846162, z: 0}
+        outSlope: {x: 0, y: 0.25846162, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.2042857
+        value: {x: 0, y: 0.0487, z: 0}
+        inSlope: {x: 0, y: -0.25846162, z: 0}
+        outSlope: {x: 0, y: -0.25846162, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.22285712
+        value: {x: 0, y: 0.0391, z: 0}
+        inSlope: {x: 0, y: -0.72692317, z: 0}
+        outSlope: {x: 0, y: -0.72692317, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.24142855
+        value: {x: 0, y: 0.0217, z: 0}
+        inSlope: {x: 0, y: -1.0526924, z: 0}
+        outSlope: {x: 0, y: -1.0526924, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.26
+        value: {x: 0, y: 0, z: 0}
+        inSlope: {x: 0, y: -1.1684617, z: 0}
+        outSlope: {x: 0, y: -1.1684617, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body
+  m_ScaleCurves: []
+  m_FloatCurves: []
+  m_PPtrCurves: []
+  m_SampleRate: 53.846157
+  m_WrapMode: 0
+  m_Bounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_ClipBindingConstant:
+    genericBindings:
+    - serializedVersion: 2
+      path: 2073732236
+      attribute: 1
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 2073732236
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 3628411021
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 575280622
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    pptrCurveMapping: []
+  m_AnimationClipSettings:
+    serializedVersion: 2
+    m_AdditiveReferencePoseClip: {fileID: 0}
+    m_AdditiveReferencePoseTime: 0
+    m_StartTime: 0
+    m_StopTime: 0.26
+    m_OrientationOffsetY: 0
+    m_Level: 0
+    m_CycleOffset: 0
+    m_HasAdditiveReferencePose: 0
+    m_LoopTime: 1
+    m_LoopBlend: 0
+    m_LoopBlendOrientation: 0
+    m_LoopBlendPositionY: 0
+    m_LoopBlendPositionXZ: 0
+    m_KeepOriginalOrientation: 0
+    m_KeepOriginalPositionY: 1
+    m_KeepOriginalPositionXZ: 0
+    m_HeightFromFeet: 0
+    m_Mirror: 0
+  m_EditorCurves: []
+  m_EulerEditorCurves: []
+  m_HasGenericRootTransform: 0
+  m_HasMotionFloatCurves: 0
+  m_Events: []
+--- !u!43 &4300000
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Butterfly
+  serializedVersion: 11
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 2454
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 589
+    localAABB:
+      m_Center: {x: 0, y: 0.014965, z: 0}
+      m_Extent: {x: 0.5, y: 0.034965, z: 0.30282}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose:
+  - e00: 1
+    e01: 0
+    e02: 0
+    e03: -0
+    e10: 0
+    e11: 1
+    e12: 0
+    e13: -0
+    e20: 0
+    e21: 0
+    e22: 1
+    e23: -0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: 0
+    e02: 0
+    e03: 0.01
+    e10: 0
+    e11: 1
+    e12: 0
+    e13: -0.015
+    e20: 0
+    e21: 0
+    e22: 1
+    e23: -0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: 0
+    e02: 0
+    e03: -0.01
+    e10: 0
+    e11: 1
+    e12: 0
+    e13: -0.015
+    e20: 0
+    e21: 0
+    e22: 1
+    e23: -0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB:
+  - m_Min: {x: -0.07584, y: -0.02, z: -0.30282}
+    m_Max: {x: 0.07677, y: 0.0269, z: 0.2342}
+  - m_Min: {x: -0.49, y: -0.01021, z: -0.30282}
+    m_Max: {x: -0.0076800007, y: 0.03493, z: 0.30282}
+  - m_Min: {x: 0.0076800007, y: -0.01021, z: -0.30282}
+    m_Max: {x: 0.49, y: 0.03493, z: 0.30282}
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 0
+  m_KeepIndices: 0
+  m_IndexFormat: 0
+  m_IndexBuffer: 000001000200010003000200010004000300010005000400010000000500050000000600060000000700000002000700080009000a00030008000a0003000400080004000b0008000b00090008000b000600090006000700090007000a0009000a000700020003000a00020005000b000400050006000b000c000d000e000d000f000e000d0010000f000d00110010000d000c00110011000c00120012000c0013000c000e0013001400150016000f00140016000f0010001400100017001400170015001400170012001500120013001500130016001500160013000e000f0016000e00110017001000110012001700180019001a001b001c001d001e001d001c001f00200021002200230024002500260027001c0028001e0029001e00280028001a002900190029001a002a002b0021002c0021002b002b002d002c002e002c002d002d0025002e0027002e0025001d001e002f0030002f001e001e0029003000310030002900290019003100320031001900180032001900210020002a0033002a00200021002c001f0034001f002c002c002e003400350034002e002e002700350036003500270027002600360037003600260023003800240039003a003b003c003d003e003f003e003d00400041004200220043004400450046004700480049003c003d003c0049003b003a004800490048003a004a004b0041004c0041004b004d004e004a004b004a004e00460045004d004e004d0045004f003c0050003e0050003c00510048004f003c004f00480052003b005100480051003b0039003b005200530042004c0041004c00420054004a004000410040004a0055004d0054004a0054004d005600460055004d005500460057004700560046005600470044004300580059005a005b005b005a005c005c005d005b005d005c005e005e005f005d005f005e006000600061005f0061006000620062006300610063006200640064006500630065006400660066006700650066006800670059005b00690069005b005d005d006a0069006a005d005f005f006b006a006b005f00610061006c006b006c006100630063006d006c006d006300650065006e006d006e006500670067006f006e00670068006f00590069007000700069006a006a007100700071006a006b006b007200710072006b006c006c007300720073006c006d006d007400730074006d006e006e007500740075006e006f006f00760075006f0068007600590070007700770070007800710078007000780071007900720079007100790072007a0073007a0072007a0073007b0074007b0073007b0074007c0075007c0074007c0075007d0076007d007500760068007d00590077007e007e0077007f0078007f0077007f00780080007900800078008000790081007a008100790081007a0082007b0082007a0082007b0083007c0083007b0083007c0084007d0084007c007d006800840059007e00850085007e0086007f0086007e0086007f008700800087007f00870080008800810088008000880081008900820089008100890082008a0083008a0082008a0083008b0084008b008300840068008b00590085008c008c0085008d0086008d0085008d0086008e0087008e0086008e0087008f0088008f0087008f00880090008900900088009000890091008a009100890091008a0092008b0092008a008b006800920059008c00930093008c0094008d0094008c0094008d0095008e0095008d0095008e0096008f0096008e0096008f009700900097008f00970090009800910098009000980091009900920099009100920068009900590093005a005a009300940094005c005a005c009400950095005e005c005e0095009600960060005e006000960097009700620060006200970098009800640062006400980099009900660064009900680066009a009b009c009c009b009d009e009d009b009d009e009f009f00a0009d00a0009f00a100a200a1009f00a100a200a300a400a300a200a300a400a500a600a500a400a500a600a700a800a700a600a800a900a700aa009c00ab00ab009c009d009d00ac00ab00ac009d00a000a000ad00ac00ad00a000a100a100ae00ad00ae00a100a300a300af00ae00af00a300a500a500b000af00b000a500a700a700b100b000a700b200b100b300ab00b400b400ab00ac00ac00b500b400b500ac00ad00ad00b600b500b600ad00ae00ae00b700b600b700ae00af00af00b800b700b800af00b000b000b900b800b900b000b100b100ba00b900b100bb00ba00bc00b400bd00bd00b400b500b500be00bd00be00b500bf00b600bf00b500bf00b600c000b700c000b600c000b700b800b800c100c000c100b800b900b900c200c100c200b900ba00ba00c300c200ba00bb00c300c400bd00c500c500bd00be00be00c600c500c600be00c700bf00c700be00c700bf00c800c000c800bf00c800c000c100c100c900c800c900c100c200c200ca00c900ca00c200c300c300cb00ca00c300cc00cb00cd00c500ce00ce00c500c600c600cf00ce00cf00c600d000c700d000c600d000c700d100c800d100c700d100c800c900c900d200d100d200c900ca00ca00d300d200d300ca00cb00cb00d400d300cb00d500d400d600ce00d700d700ce00d800cf00d800ce00d800cf00d900d000d900cf00d900d000da00d100da00d000da00d100db00d200db00d100db00d200dc00d300dc00d200dc00d300dd00d400dd00d300d400d500dd00de00d700df00df00d700e000d800e000d700e000d800e100d900e100d800e100d900e200da00e200d900e200da00e300db00e300da00e300db00e400dc00e400db00e400dc00e500dd00e500dc00dd00e600e500e700df009b009b00df009e00e0009e00df009e00e000e100e1009f009e009f00e100a200e200a200e100a200e200a400e300a400e200a400e300a600e400a600e300a600e400a800e500a800e400e500a900a800e800e900ea00ea00e900eb00eb00ec00ea00ec00eb00ed00ed00ee00ec00ee00ed00ef00ef00f000ee00f000ef00f100f100f200f000f200f100f300f300f400f200f400f300f500f500f600f400f500f700f600f800ea00f900f900ea00fa00ec00fa00ea00fa00ec00fb00ee00fb00ec00fb00ee00fc00f000fc00ee00fc00f000fd00f200fd00f000fd00f200fe00f400fe00f200fe00f400ff00f600ff00f400f6000001ff000101f90002010201f9000301fa000301f9000301fa000401fb000401fa000401fb000501fc000501fb000501fc000601fd000601fc000601fd000701fe000701fd000701fe000801ff000801fe00ff00090108010a0102010b010b0102010c0103010c0102010c0103010d0104010d0103010d0104010e0105010e0104010e0105010f0106010f0105010f010601100107011001060110010701110108011101070108010901110112010b01130113010b0114010c0114010b0114010c0115010d0115010c0115010d0116010e0116010d0116010e0117010f0117010e0117010f011801100118010f0118011001190111011901100111011a0119011b0113011c011c0113011d0114011d0113011d0114011e0115011e0114011e0115011f0116011f0115011f011601200117012001160120011701210118012101170121011801220119012201180119012301220124011c01250125011c011d011d012601250126011d011e011e012701260127011e011f011f012801270128011f01200120012901280129012001210121012a0129012a012101220122012b012a01220123012b012c0125012d012d012501260126012e012d012e012601270127012f012e012f0127012801280130012f01300128012901290131013001310129012a012a013201310132012a012b012b01330132012b013401330135012d01e900e9002d012e012e01eb00e900eb002e012f012f01ed00eb00ed002f0130013001ef00ed00ef00300131013101f100ef00f100310132013201f300f100f300320133013301f500f3003301f700f50036013701380139013a013b013c013d013e013f013e013d013701400141013f0142013e014301440145014601450144014701480149014a014b014c0149014c014b01360138014d014e014d01380138014f014e0150014e014f014f01510150015201500151015101460152015301520146013701410138014f0138014101450154014301550143015401540148015501470155014801490148014c0156014c0148015601480154015701420158014a014c015901580159014c015a015b015c013b015c015b015d015a013c015c013c015a01570156015e015701580156014c015601580139013b0140015b0140013b015c013b015f013a015f013b013c015c013d015f013d015c013c013e015d015e015d013e013e0142015e0157015e014201410140015b01600161016201630164013a013f013d016501660165013d016201670168013f016501420169016a016b016c016b016a016d016e016f016e01700171017201710170017301610174016001740161017501760173016101730176017701780175017601750178017901690177017801770169017601670161016201610167017a017b016c016b016c017b016d016f017a017b017a016f017c016f0171016e0171016f017c017b016f017d015801420158017101590172015901710164017e017f0180017f017e017f01800166018101660180017d0182017c01710158017c017d017c0158017e01640168016301680164013a0164015f017f015f0164015f017f013d0166013d017f018201650181016601810165017d014201820165018201420167017e0168018301840185018601850184018701880184018901840188018a0189018b0188018b0189018401890186018c01860189018d018701830184018301870183018e018d018f018d018e018c0189018a018501900183018e018301900191018e0190018f018e0191019201930194019501940193019601970193019801930197019701960199019a01990196019b01960192019301920196019301980195019c01950198019d019e019c0195019c019e019b019a0196019e019f019501940195019f01a0019f019e019d01a0019e01a101a201a301a401a501a601a501a401a701a801a901aa01ab01ac01ad01ae01af01b001a701b101a501b101a701b201b201a101b101a101b201a201a801b301b401b301a801b501b501b601b301b601b501b701b701b001b601b001b701ae01b801a701a401a701b801b901b901b201a701b201b901ba01ba01a201b201a201ba01bb01a201bb01a301b401a901a801a901b401bc01aa01b501a801b501aa01bd01bd01b701b501b701bd01be01be01ae01b701ae01be01bf01bf01af01ae01af01bf01c001ab01c101ac01c201c301c401c501c601c701c601c501c801c901ca01cb01cc01cd01ad01ce01cf01d001c701d101d201d101c701c601d201c301c201c301d201d101ca01d301d401d301ca01d501d401d601d701d601d401d301d701d001cf01d001d701d601d801c701d901c701d801c501d901d201da01d201d901c701da01c201db01c201da01d201db01c201c401d501c901dc01c901d501ca01cb01d401dd01d401cb01ca01dd01d701de01d701dd01d401de01cf01df01cf01de01d701df01ce01e001ce01df01cf01e101cd01cc01e201e301e401e501e601e701e801e901ea01e901e801eb01ec01ed01e301e801ee01eb01ef01f001f101f001ef01f201f301f401f501f601f701f801f701f601f301f901e201e401e201f901fa01fa01fb01e201fb01fa01fc01fc01fd01fb01fd01fc01fe01fe01f201fd01f201fe01ff01e201ec01e301ec01e201fb01f1010002ef010002f10101020102f4010002f4010102f501f601f401f301f401f60102020002f40102020302ee0104020502f601f801f6010502030206020702080207020602e501ea01080209020802ea0106020a020202040202020302040203020202f601ed01e501e701e501ed0107020b02e5010602e5010b02e601e9010602ea010602e9010b020902e801ea01e80109020a020a02ee01e801ee010a0204020702ed01ec010c020d020e02e6010f0210021102e901eb01e90111021202130214020c02ee011102eb0115021602170216021502180219021a021b021c021d021a021d021c021e021f020d0220020d021f020e02200221022202210220020d022202230224022302220221022402170225021702240223020d021402210214020d020c02180226022702260218021502270219021b021902270226021c021902280219021c021a02190226022802ee010302290205021c0203021c0205021e022a022b020f022b022a022c0212022c022a022c0212022d0228022e022902280203021c0203022802290213020f022b020f02130210020b020f02e6010f020b022a02e9012a020b022a02e90112022d0211022e0211022d0212022e02ee012902ee012e02110213022b0214022f023002310230022f02320230023302340233023002350236023502370235023602330232023502300235023202380231023402390234023102300239023a0231023a0239023b0237023502380231023c022f023c0231023a023c023a023d023d023a023b023e023f0240023f023e0241023f024202430242023f024402450243024202430245024602400243024702430240023f02410244023f02440241024802480249024a0249024802410243024602470241024b0249024b0241023e0249024b024c0249024c024a02
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 589
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 1
+      offset: 0
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 2
+      offset: 0
+      format: 0
+      dimension: 4
+    - stream: 2
+      offset: 16
+      format: 10
+      dimension: 4
+    m_DataSize: 37712
+    _typelessdata: 94136d3c79758e3c2ac6193ef0a706bf23db593f00000000d74cbe3c79758e3c2ac6193ef0a7063f23db593f00000000516b9a3c6284703c9083123e00000080f0a7063f23db59bf1f80d43c55c1283cf949153e23db593f00000000f0a706bf1f80d43c55c1283c5b421e3e23db593f00000000f0a7063f516b9a3c6284703cc408213e00000000f0a7063f23db593f04ad403c55c1283c5b421e3e23db59bf00000080f0a7063f04ad403c55c1283cf949153e23db59bf00000000f0a706bfd74cbe3cdd5e523b2ac6193ef0a7063f23db59bf0000000094136d3cdd5e523b2ac6193ef0a706bf23db59bf00000000516b9a3c8ffcc13b9083123e00000080f0a706bf23db59bf516b9a3c8ffcc13bc408213e00000000f0a706bf23db593f639cbfbc79758e3c2ac6193ef0a706bf23db593f00000000abb26fbc79758e3c2ac6193ef0a7063f23db593f00000000dcba9bbc6284703c9083123e00000080f0a7063f23db59bf1b4c43bc55c1283cf949153e23db593f00000000f0a706bf1b4c43bc55c1283c5b421e3e23db593f00000000f0a7063fdcba9bbc6284703cc408213e00000000f0a7063f23db593fabcfd5bc55c1283c5b421e3e23db59bf00000000f0a7063fabcfd5bc55c1283cf949153e23db59bf00000000f0a706bfabb26fbcdd5e523b2ac6193ef0a7063f23db59bf00000000639cbfbcdd5e523b2ac6193ef0a706bf23db59bf00000000dcba9bbc8ffcc13b9083123e00000080f0a706bf23db59bfdcba9bbc8ffcc13bc408213e00000000f0a706bf23db593fa29c88be8750253d2d3e053da01a2fbef6287c3fa69b443b59349dbe446e063d3659233de92631bef6287c3fbc74933c94138dbe2d211f3dd044583d819543bed1227b3f6f1283bc4f3bbcbe25e99a3c390b9b3e1283c0bd52b87e3f426065bc2e56c4be5a2f863c1557853e355ebabd52b87e3fa69b443d9ca7dabe04ad403cebe2963ef853e3bdc9767e3fe3a59bbcbededdbee71d273c085a813e96430bbe2db27d3fa69bc43b923f98be2670eb3c98c02dbd8fc275bec74b773f7f6abcbd8fc285be183e223d1101073b986e92be7d3f753f4260e5bc001d86be5ef4153de99ac9bca24536bebe9f7a3f83c0cabd000000806519623b1f9d5abe000000000000803fa69b44bca6d590bcf0a2af3b390b9bbedf4f0d3ea4707d3f3108acbc2cf100bdbc74133cb13365bebc74133e1b2f7d3f022b07bd36cdbbbd7f87a23c426025be54e3a53db6f37d3f5c8fc2bd43c5f8bd9c50883cdd416cbe508d973da4707d3f6de7fbbd94bc1abe0c76c33c4dd648bef4fd543cdbf97e3f355ebabd9a99a9be8a93fb3c73f4183edf4f0dbea4707d3fe3a51b3de0bebebe84d8993c4a98093e560e2dbe7f6a7c3fbc7413bc274e6ebe66834c3da4fc24bccdccccbd91ed7c3fd9cef7bdbff155bef437213d9ace4ebd5839b4bc1b2f7d3f2b8716beef1b7fbec7d71e3d155795bd4260e5bd6de77b3f295c0fbe6dca35be5beb0b3d5873c0bd7f6abc3c08ac7c3fc1ca21bea6d059bed8f0f43cf662e8bdcdccccbc1b2f7d3fe17a14bec87bf5be2849d73bc45f933e0e2db2bddbf97e3f583934bc000000bf6ff59c3bdbdc783ef0a7c6bd52b87e3f6f12033c78b4d1bea83a643c529bf83d2b8716be1b2f7d3f4260e53b42ecacbea67ede3c643bdf3c355e3abee3a57b3f6f12833a3bdf6fbed7dd3c3db43c0f3dd9cef7bdb6f37d3fbc74133d3fe392beca54c13cf129c0bd14ae47bef4fd743f1b2f5dbe85257ebe2159c03ca29c08bea69bc4bd08ac7c3fb81e05be0b5e34be62dba23c43c558be7f6a3cbda4707d3f96430bbed6ad1ebed157903c6b7d71bee3a51b3d643b7f3f8fc275bdb9c752bda4fc243cca1a75be8716d93d3f357e3f871659bda29c883e8750253d2d3e053da01a2f3ef6287c3fa69b443b94138d3e2d211f3dd044583d8195433ed1227b3f6f1283bc09339d3e446e063d3659233de926313ef6287c3fbc74933cbededd3ee71d273c085a813e96430b3e2db27d3fa69bc43b2e56c43e5a2f863c1557853e355eba3d52b87e3fa69b443d4ca6da3e04ad403cebe2963ef853e33dc9767e3fe3a59bbc4f3bbc3e25e99a3c390b9b3e1283c03d52b87e3f426065bc923f983e2670eb3c98c02dbd8fc2753ec74b773f7f6abcbd001d863e5ef4153de99ac9bca245363ebe9f7a3f83c0cabd8fc2853e183e223d1101073b986e923e7d3f753f4260e5bcb0e6003dbc74133cb13365bebc7413be1b2f7d3f022b07bda6d5903cf0a2af3b390b9bbedf4f0dbea4707d3f3108acbc36cdbb3d7f87a23c426025be54e3a5bdb6f37d3f5c8fc2bd94bc1a3e0c76c33c4dd648bef4fd54bcdbf97e3f355ebabd43c5f83d9c50883cdd416cbe508d97bda4707d3f6de7fbbde0bebe3e84d8993c4a98093e560e2d3e7f6a7c3fbc7413bc9a99a93e8a93fb3c73f4183edf4f0d3ea4707d3fe3a51b3def1b7f3ec7d71e3d155795bd4260e53d6de77b3f295c0fbebff1553ef437213d9ace4ebd5839b43c1b2f7d3f2b8716be274e6e3e66834c3da4fc24bccdcccc3d91ed7c3fd9cef7bda6d0593ed8f0f43cf662e8bdcdcccc3c1b2f7d3fe17a14be6dca353e5beb0b3d5873c0bd7f6abcbc08ac7c3fc1ca21be0000003f6ff59c3bdbdc783ef0a7c63d52b87e3f6f12033c787af53e2849d73bc45f933e0e2db23ddbf97e3f583934bc78b4d13ea83a643c529bf83d2b87163e1b2f7d3f4260e53b42ecac3ea67ede3c643bdf3c355e3a3ee3a57b3f6f12833a3bdf6f3ed7dd3c3db43c0f3dd9cef73db6f37d3fbc74133d3fe3923eca54c13cf129c0bd14ae473ef4fd743f1b2f5dbe85257e3e2159c03ca29c08bea69bc43d08ac7c3fb81e05be0b5e343e62dba23c43c558be7f6a3c3da4707d3f96430bbed6ad1e3ed157903c6b7d71bee3a51bbd643b7f3f8fc275bdb9c7523da4fc243cca1a75be8716d9bd3f357e3f871659bd000000806519623b978b78be0000000000000000000080bfd23a2a3c6519623b06f56dbec74b573fc1caa13dc3f508bf4390033cbd3a47bb06f56dbe0e2d323fa245f6beb07208bf02b76e3c6519623b5e9d63be1b2f7d3f0000003ec1caa1bd09fe373cb9c2bbbb5e9d63be2b87563f713d0abfc1caa1bd59349d3c6519623b1bbb04be77be7f3f3108ac3c508d17bd0a80713cef0310bc1bbb04be8b6c473f894120bfe3a51bbdc520b03c6519623b962625bd0000803f0ad7233c0ad7a3bc0916873c293f29bc962625bd54e3453f5c8f22bf0ad7a3bc4434ba3c6519623bc494483d0000803fa69bc43bf4fd54bc63b48e3c8c8436bcc494483db81e453ff85323bff4fd54bc300dc33c6519623b08940d3edbf97e3f77be9fbde3a51b3d0d6c953c725042bc08940d3e2b87363f333333bfe3a51b3dff95953c6519623bb402233eee7c5f3f0e2db2bd8fc2f53e5f0c653cab2608bcb402233e91ed1c3f9cc420bf7d3ff53e000000806519623b19c5323e00000080000000000000803f85b1053bf4fdd4bb06f56dbe6666663e736851bf8b6c07bfe388353b82ff2dbc5e9d63be2b87963e46b673bf0ad7a3bd6519623bcbd67abc1bbb04bef0a7463e48e17abfe3a51bbda661783bb4ab90bc962625bd7f6a3c3ee3a57bbf0ad7a3bcc616823b2cd49abcc494483dec51383e6de77bbff4fd54bcf354873b0ad7a3bc08940d3ea69bc43d52b87ebf508d173db0204d3b02b76ebcb402233e022b873d000060bf7d3ff53ec6f99bbb9fabadbb06f56dbe2db2ddbe000040bf000000bfdac9e0bb312512bc5e9d63beee7cffbe1b2f5dbf96438bbd92ae19bcabcf55bc1bbb04be000000bfa4705dbf295c0fbd65532ebcef8f77bc962625bd000000bf2db25dbfe3a59bbc944d39bcddb584bcc494483d000000bf2db25dbff4fd54bc292243bc1aa88cbc08940d3eee7cffbe1b2f5dbf96438b3d99bb16bc5f294bbcb402233e1904d6be105839bfba490c3f8ae516bcacc527b706f56dbe333353bff6285cbecba105bf284957bc62bebcba5e9d63befed478bfd34d62be54e3a5bd6b7d91bc0e3249bb1bbb04be0e2d72bf2fdda4be0ad723bdd769a4bc99477ebb962625bd736871bfe7fba9be3108acbc5e68aebce73a8dbbc494483de92671bf3108acbe426065bc4356b7bc92ae99bb08940d3ec3f568bfcff7d3bebc74133de73a8dbcfa2738bbb402233efa7e4abf5c8fc2be7d3ff53e8ae516bc486de23b06f56dbeb81e45bf5a64bb3ecba105bf284957bc7fa4083c5e9d63be6f1263bfc3f5e83e54e3a5bd6b7d91bc3659233c1bbb04be8d976ebffed4b83e0ad723bdd769a4bc999e303c962625bdb29d6fbf5839b43e3108acbc5e68aebc26aa373cc494483d3bdf6fbf0e2db23e426065bc4356b7bcfce33d3c08940d3e2b8776bf4c37893ebc74133de73a8dbcb1161f3cb402233e23db59bf3f355e3e7d3ff53ec6f99bbb82e2473c06f56dbe7d3fb5bedd24463f666606bfdac9e0bbf298813c5e9d63bedd24c6be96436b3f54e3a5bd92ae19bc2f6ea33c1bbb04bea245f6be8941603f77be1fbd65532ebc514eb43c962625bd5a64fbbedbf95e3f3108acbc944d39bc363cbd3cc494483d91edfcbec9765e3f426065bc292243bc732ec53c08940d3e60e510bfaaf1523f508d173d99bb16bc091b9e3cb402233e6f1203bf2b87363f7d3ff53e85b1053bac8b5b3c06f56dbe6666663e7368513f8b6c07bfe388353b1a868f3c5e9d63be2b87963e46b6733f0ad7a3bd6519623bbff1b53c1bbb04bef0a7463e48e17a3fe3a51bbda661783b151dc93c962625bd7f6a3c3ee3a57b3f0ad7a3bcc616823b865ad33cc494483dec51383e6de77b3ff4fd54bcf354873b645ddc3c08940d3ea69bc43d52b87e3f508d173db0204d3bdae1af3cb402233e022b873d0000603f7d3ff53e4390033c62db223c06f56dbe0000203fdd24063f583914bf09fe373c0fee4e3c5e9d63be6f12433f8195233fd122dbbd0a80713c5188803c1bbb04be0ad7433f1d5a243f31082cbd0916873cf5108d3c962625bd9318443fa69b243f5839b4bc63b48e3c9fc8933cc494483d9318443fa69b243ff4fd54bc0d6c953c92ae993c08940d3e9318443fa69b243f96438b3c5f0c653c5d33793cb402233ec520303fcff7133f9cc4e03e00529bbd6519623b20d26f3e986e72bf77be9fbe2db29dbd5fd298bd6519623b0c026b3e295c6fbf7f6abcbda01aafbe0e4a98bdda032d3b5f296b3e643b3fbf378921bf3d0a57bef05094bd5e63173bdae6663ed9cef7be128300bf508d37bfae0d95bd6519623bcdaf663e96430bbfb6f3fd3de17a54bf255d33bd6519623b13b8553efed418bff4fdd4bd1f854bbfd46531bd0ef8fc3a7901563ed34de2be9eef27bf08ac1cbfe0d6ddbcb610e43a0ce5443ed9ce17bf6f1223bf5a64fbbe5743e2bc6519623bc993443e0c024bbfa69b443b6de71bbfff9595bc45f5d63a9300353e0c022bbfa69b24bf1283c0be5f419abc6519623b11aa343e52b85ebfa69bc4bb7f6afcbe672c1abc5f29cb3a191c253eb07228bfa69b24bf39b4c8beed2a24bc6519623bf8c2243e23db59bf77be9f3d2fdd04bfdac9e0bba96a023b4bab213e355efabea4701dbf3f351ebf9cdcefbb6519623b2367213e14ae27bfc976be3d000040bff7587abb6519623b0fd61f3ee926313e6de7fbbdac1c7abf00529bbd6519623b20d26f3e871619bf83c04abfd9cef73d83fa96bda6d5103b5d8a6b3e643b9fbe333373bf6f12833cd67392bd89d2de3a2a6f673ec74b37beaaf172bfcba185be90662cbdf7cc923afab8563e96430bbe5a647bbfb81e05bec0b2d2bc45f5563a24b4453e508d17bef6287cbfe7fba9bd20b589bcf0a22f3ac6dc353e0ad723be6de77bbfe7fba9bd0f4501bcb3ef0a3ac902263ebc7493bd52b87ebf96438bbd2e73babbdd989e3a8d5d223e83c0ca3dfca971bf9cc4a0bef7587abb6519623b0fd61f3e52b89e3e77be9fbe54e365bf00529bbd6519623b20d26f3eb6f37dbd79e966bfac1cda3ec87b95bd3baa1a3b77f86b3e96438b3e426065bf3333b33e935290bdf758fa3a740c683eba498c3e333353bfa470fd3e87bf26bd3480b73ab18a573e0ad7a33efed458bf8716d93e31ebc5bc0d6c953a12a0463ed7a3b03e426065bf295c8f3ea66178bc6f12833ad0d5363e8716d93ec9765ebf5c8f823eb62dcabbcdaf663aee08273e8941003faaf152bff0a7863e38328fbb8ffcc13a6727233e8195233f2fdd44bf6f1203bbf7587abb6519623b0fd61f3e4260053f8fc2b5be79e946bf00529bbd6519623b20d26f3e986ed23e3d0a17bf85eb313f1f8094bd31eb453bdd416c3e4e62303f7593d8beb4c8163f4df38ebd4b1f3a3bb072683edbf9fe3e355e3abe8716593fd00f23bdda032d3b0113583ef2d20d3f1b2f9dbedd24463f12a5bdbc2176263bbd3a473e986e323f1d5ae4be3bdf0f3fcdaf66bc7f87223b5778373e17d94e3f0e2db2be46b6f33e9626a5bb68e81f3b53b3273eec51583f4c3789be448bec3e426065bb2bfb2e3b7aaa233ee17a743fb29d6fbe1058393e00529bbd6519623b20d26f3e8716193f00000000df4f4d3f1f8094bd99477e3bdd416c3e3f353e3fdbf97e3edbf91e3f4df38ebdc009853bb072683e0c02eb3e2b87d63eb072483fd00f23bd78978b3b0113583e83c00a3f1d5aa43e79e9463f12a5bdbc55de8e3bbd3a473e5c8f423fb072683ef6281c3fcdaf66bca6d5903b5778373eb29d4f3f3108ac3e6abcf43e9626a5bb3125923b53b3273e448b4c3fcff7d33e52b8de3e426065bbd09b8a3b7aaa233e6666663f85ebd13e508d173ef7587abb6519623b0fd61f3e022b473f000000009cc420bf00529bbd6519623b20d26f3e986ed23e3d0a173f85eb313fc87b95bd48c4943b77f86b3e21b0b23e48e15a3f9318c43e935290bd2783a33b740c683ef4fd543e6666663f8195c33e87bf26bd5839b43bb18a573ef4fd943e6210583f6666e63e31ebc5bc62bebc3b12a0463ed122db3e1904563fc520b03ea66178bce700c13bd0d5363ee3a5db3e2db25d3f8195833eb62dcabb6c43c53bee08273eb072e83ea4705d3fac1c5a3e38328fbb419ab13b6727233e3d0a173fdf4f4d3fa69bc4bdf7587abb6519623b0fd61f3ee17a343f68916d3e1f852bbf00529bbd6519623b20d26f3eb6f37dbd79e9663fac1cda3e83fa96bd92ae993b5d8a6b3e643b9fbe3333733f6f12833cd67392bdc364aa3b2a6f673ec74b37beaaf1723fcba185be90662cbd2766bd3bfab8563e96430bbe5a647b3fb81e05bec0b2d2bcbd3ac73b24b4453e508d17bef6287c3fe7fba9bd20b589bc0725cc3bc6dc353e0ad723be6de77b3fe7fba9bd0f4501bc6fbbd03bc902263ebc7493bd52b87e3f96438bbd2e73babb2e73ba3b8d5d223e83c0ca3dfca9713f9cc4a0be00529bbd6519623b20d26f3e871619bf83c04a3fd9cef73d0e4a98bd78978b3b5f296b3e5eba49bf295c0f3f931884bef05094bdb667963bdae6663ed578e9be52b81e3f819523bfd46531bd62dba23b7901563e5a64fbbe7368113f4c3729bfe0d6ddbc3815a93b0ce5443ea4701dbfa69b243fd578e9beff9595bc145cac3b9300353ea8c62bbff853233f3789c1be672c1abc0e4faf3b191c253ed1221bbf3333333f2506c1bedac9e0bb11e4a03b4bab213eaaf1d2bedf4f2d3f6de71bbff7587abb6519623b0fd61f3e52b89e3e77be9f3e54e365bf00529bbd6519623b20d26f3e986e72bf77be9f3e2db29dbd97399d3d6519623b20d26f3e986e723f77be9f3e2db29dbdb7b49a3d6519623b0c026b3e295c6f3f7f6abcbda01aafbea5319a3d78978b3b5f296b3ef6283c3f5c8f223f8fc275be45f5963d6519623bcdaf663e1f850b3f3d0ad7bdf4fd54bf8638963db667963bdae6663eac1cda3eec51183f04562ebf522c373d6519623b13b8553e23db193f6f1203bc448b4cbf0135353d62dba23b7901563e1283003f3f351e3f48e11abfb1e1e93c6519623bc993443e0c024b3fa69b443b6de71bbf3a75e53c3815a93b0ce5443e2506213f9318243f9cc4e0bec1caa13c6519623b11aa343e52b85e3fa69bc4bb7f6afcbe601f9d3c145cac3b9300353e83c02a3fa69b243f1283c0beb03d333c6519623bf8c2243e23db593f77be9f3d2fdd04bf1a69293c0e4faf3b191c253e9318243f1d5a243f3d0ad7be022b073c6519623b2367213e14ae273fc976be3d000040bf4243ff3b11e4a03b4bab213e9a99d93eec51183f8d972ebf00529b3b6519623b0fd61f3ee92631be6de7fb3dac1c7abf97399d3d6519623b20d26f3e8716193f83c04a3fd9cef73ddbdc983d92ae993b5d8a6b3e08ac1c3e5a647b3fd122db3d6c5b943dc364aa3b2a6f673ed578693dee7c7f3f6f1283bcbd35303d2766bd3bfab8563e3d0ad73d6de77b3f2b8716be213cda3cbd3ac73b24b4453e04560e3e6de77b3fd578e9bd813e913c0725cc3bc6dc353e7593183e7f6a7c3f2db29dbdc381103c6fbbd03bc902263e85eb513ed9ce773fe17a14be96ecd83b2e73ba3b8d5d223e23db793dd578693f3bdfcfbe00529b3b6519623b0fd61f3e52b89ebe77be9f3e54e365bf97399d3d6519623b20d26f3eb6f37d3d022b673fac1cda3e205e973d48c4943b77f86b3e986ed2bef2d24d3ff628dc3e2a3a923d2783a33b740c683ec1caa1be9cc4403f46b6133fb48e2a3d5839b43bb18a573ef853a3be3d0a573f8941e03e8b89cd3c62bebc3b12a0463e713dcabe2db25d3f1b2f9d3e34ba833ce700c13bd0d5363e3f35debe91ed5c3fb81e853e3b53e83b6c43c53bee08273eb81ec5be79e9663f39b4483ebc57ad3b419ab13b6727233eee7cffbe91ed5c3fe7fba9bd00529b3b6519623b0fd61f3e426005bf8fc2b53e79e946bf97399d3d6519623b20d26f3e986ed2be3d0a173f85eb313f7862963d99477e3bdd416c3e3f353ebfdbf97e3edbf91e3fa6d5903dc009853bb072683e7f6afcbecdcc4c3e7593583f80d4263d78978b3b0113583ef2d20dbf1b2f9d3edd24463f732ec53c55de8e3bbd3a473e7f6a3cbfa01aaf3e8fc2153f81ec753ca6d5903b5778373eb29d4fbf3108ac3e6abcf43e1b4cc33b3125923b53b3273e448b4cbfcff7d33e52b8de3ea6d5903bd09b8a3b7aaa233e666666bf85ebd13e508d173e97399d3d6519623b20d26f3e871619bf00000000df4f4d3f7862963d31eb453bdd416c3e4e6230bf7593d8beb4c8163fa6d5903d4b1f3a3bb072683e8d97eebef2d2cdbe5eba493f80d4263dda032d3b0113583e83c00abf1d5aa4be79e9463f732ec53c2176263bbd3a473ed1223bbf1f85abbe6210183f81ec753c7f87223b5778373e17d94ebf0e2db2be46b6f33e1b4cc33b68e81f3b53b3273eec5158bf4c3789be448bec3ea6d5903b2bfb2e3b7aaa233ee17a74bfb29d6fbe1058393e00529b3b6519623b0fd61f3e022b47bf000000809cc420bf97399d3d6519623b20d26f3e986ed2be3d0a17bf85eb313f205e973d3baa1a3b77f86b3ee7fba9be23db59bf4e62d03e2a3a923df758fa3a740c683e60e590be068155bf0e2df23eb48e2a3d3480b73ab18a573ecff793bea24556bf7b14ee3e8b89cd3c0d6c953a12a0463e4a0cc2be7f6a5cbf6891ad3e34ba833c6f12833ad0d5363ee3a5dbbe2db25dbf8195833e3b53e83bcdaf663aee08273e8941e0be2db25dbfb4c8763ebc57ad3b8ffcc13a6727233ea01a0fbf583954bfa69b44bc00529b3b6519623b0fd61f3ee17a34bf68916dbe1f852bbf97399d3d6519623b20d26f3eb6f37d3d022b67bfac1cda3edbdc983da6d5103b5d8a6b3e08ac1c3e5a647bbfd122db3d6c5b943d89d2de3a2a6f673ed578693dee7c7fbf6f1283bcbd35303df7cc923afab8563e3d0ad73d6de77bbf2b8716be213cda3c45f5563a24b4453e04560e3e6de77bbfd578e9bd813e913cf0a22f3ac6dc353e7593183e7f6a7cbf2db29dbdc381103cb3ef0a3ac902263e85eb513ed9ce77bfe17a14be96ecd83bdd989e3a8d5d223e23db793dd57869bf3bdfcfbe97399d3d6519623b20d26f3e8716193f83c04abfd9cef73da5319a3dda032d3b5f296b3e295c2f3fbc7433bf83c04abe8638963d5e63173bdae6663e7368d13ee92631bf621018bf0135353d0ef8fc3a7901563ea01aef3eb6f31dbfd34d22bf3a75e53cb610e43a0ce5443e5a641b3fe5d022bf3333f3be601f9d3c45f5d63a9300353ee7fb293f54e325bfee7cbfbe1a69293c5f29cb3a191c253e7368313f6abc14bfbe9fdabe4243ff3ba96a023b4bab213e9318043f39b408bf1f852bbf00529b3b6519623b0fd61f3e52b89ebe77be9fbe54e365bf97399d3d6519623b20d26f3e986e723f77be9fbe2db29dbd946a9fbeb1f9b83ce162953e3108acbc0000803f6f12833ba88c7fbee9b7af3c4f928e3e7f6a3c3d52b87e3f7f6abc3de223a2bec7bab83c855f8a3e9eef27bdee7c7f3f39b4483dc4ce94bdb48eaa3ca6b82a3e3d0a573ed9ce773fba490c3e000000806519623b3a06e43d00000000b6f37d3fb6f3fd3d707796bdb610e43c21b0f23d60e5503e3d0a773f9eef273ed39f7dbdf4e0ee3cf8c2643d6210983ee17a743f4260e53c000000806519623bc2348c3d000000000000803f7f6abc3ccec735bd0569c63c232d953cc3f5a83e7368713f96430bbd000000806519623be527d53c000000000000803f00000000ca6c10be452fa33c6210583eec51b83de3a57b3f0ad7233e4a2968be7923f33c00913e3ebc74133d1b2f7d3f986e123e000000806519623bfd87f4bc0000000077be7f3f96430bbd274e6ebe66834c3da4fc24bccdccccbd91ed7c3fd9cef7bd3bdf6fbed7dd3c3db43c0f3dd9cef7bdb6f37d3fbc74133d7aa54cbe72bf433dc364aa3b508d173dee7c7f3fd57869bd97ad55beaf424a3de0d65d3d7f6a3cbd77be7f3f6f12833b6dca35be5beb0b3d5873c0bd7f6abc3c08ac7c3fc1ca21beea9512be3f1d0f3d55879cbd2506813d91ed7c3f736811be36cdbbbd7f87a23c426025be54e3a53db6f37d3f5c8fc2bd2cf100bdbc74133cb13365bebc74133e1b2f7d3f022b07bdb9c752bda4fc243cca1a75be8716d93d3f357e3f871659bd73f478bda4198b3c52ed13be31082c3ee3a57b3f77be9fbd4f3bbcbe25e99a3c390b9b3e1283c0bd52b87e3f426065bc2e56c4be5a2f863c1557853e355ebabd52b87e3fa69b443ddf4f8dbe9f76f83ca7962d3ecdcc4cbd3f357e3f8716d93d9a99a9be8a93fb3c73f4183edf4f0dbea4707d3fe3a51b3de2af69be62be3c3d1bf5903de7fba9bd3f357e3f7b14ae3d94138dbe2d211f3dd044583d819543bed1227b3f6f1283bca29c88be8750253d2d3e053da01a2fbef6287c3fa69b443b4ed131bef88d2f3d3ca503bdae47613d2db27d3fb6f3fdbdbff155bef437213d9ace4ebd5839b4bc1b2f7d3f2b8716be14aec7bd130a113d346868bdc74b373e48e17a3f5839b4bd24b97cbdb62dca3c07b133bd8941a03e3333733f6f1203bc000000806519623b2b35fbbd0000008077be7f3f96430bbd000000806519623b1f9d5abe000000000000803fa69b44bcf1d7e4bdab09223d19e7af3dcba1453ebe9f7a3fbc74933d36cdfbbd11e4203d4b02d43df4fdd43dac1c7a3f3789413e032670bd3012da3c56bcd13df6289c3e3333733f6f12833d0708e6bd05a8293d8d7f1f3d3d0a573e355e7a3f4260e5bb5917b7bd9d2e0b3d488a483b2506813ec74b773fae4761bd000000806519623b7593d83d00000080643b7f3fe3a59b3d44699f3eb1f9b83ce162953e3108ac3c0000803f6f12833be223a23ec7bab83c855f8a3e9eef273dee7c7f3f39b4483da88c7f3ee9b7af3c4f928e3e7f6a3cbd52b87e3f7f6abc3dc4ce943db48eaa3ca6b82a3e3d0a57bed9ce773fba490c3e3272963db610e43c21b0f23d60e550be3d0a773f9eef273ecec7353d0569c63c232d953cc3f5a8be7368713f96430bbd57957d3df4e0ee3cf8c2643d621098bee17a743f4260e53cab26683e7923f33c00913e3ebc7413bd1b2f7d3f986e123eca6c103e452fa33c6210583eec51b8bde3a57b3f0ad7233e97ad553eaf424a3de0d65d3d7f6a3c3d77be7f3f6f12833b3bdf6f3ed7dd3c3db43c0f3dd9cef73db6f37d3fbc74133d7aa54c3e72bf433dc364aa3b508d17bdee7c7f3fd57869bd274e6e3e66834c3da4fc24bccdcccc3d91ed7c3fd9cef7bd6dca353e5beb0b3d5873c0bd7f6abcbc08ac7c3fc1ca21be36cdbb3d7f87a23c426025be54e3a5bdb6f37d3f5c8fc2bdea95123e3f1d0f3d55879cbd250681bd91ed7c3f736811beb9c7523da4fc243cca1a75be8716d9bd3f357e3f871659bd73f4783da4198b3c52ed13be31082cbee3a57b3f77be9fbdb0e6003dbc74133cb13365bebc7413be1b2f7d3f022b07bd2e56c43e5a2f863c1557853e355eba3d52b87e3fa69b443d4f3bbc3e25e99a3c390b9b3e1283c03d52b87e3f426065bc9a99a93e8a93fb3c73f4183edf4f0d3ea4707d3fe3a51b3ddf4f8d3e9f76f83ca7962d3ecdcc4c3d3f357e3f8716d93d94138d3e2d211f3dd044583d8195433ed1227b3f6f1283bce2af693e62be3c3d1bf5903de7fba93d3f357e3f7b14ae3da29c883e8750253d2d3e053da01a2f3ef6287c3fa69b443bbff1553ef437213d9ace4ebd5839b43c1b2f7d3f2b8716be4ed1313ef88d2f3d3ca503bdae4761bd2db27d3fb6f3fdbdd6a8c73d130a113d346868bdc74b37be48e17a3f5839b4bd24b97c3db62dca3c07b133bd8941a0be3333733f6f1203bc36cdfb3d11e4203d4b02d43df4fdd4bdac1c7a3f3789413e861b703d3012da3c56bcd13df6289cbe3333733f6f12833df1d7e43dab09223d19e7af3dcba145bebe9f7a3fbc74933d0708e63d05a8293d8d7f1f3d3d0a57be355e7a3f4260e5bb1b12b73d9d2e0b3d488a483b250681bec74b773fae4761bdc7ba18beefc9433d4a24d13c5c8fc23dc9767e3f426065bd39b91fbefe7d463d7e00923d54e3a53d52b87e3fcdcc4c3d0708e6bd05a8293d8d7f1f3d3d0a573e355e7a3f4260e5bbf1d7e4bdab09223d19e7af3dcba1453ebe9f7a3fbc74933d97ad55beaf424a3de0d65d3d7f6a3cbd77be7f3f6f12833be2af69be62be3c3d1bf5903de7fba9bd3f357e3f7b14ae3d9e2934be300d433de3aab23da69bc43b08ac7c3fe5d0223e4a2968be7923f33c00913e3ebc74133d1b2f7d3f986e123edf4f8dbe9f76f83ca7962d3ecdcc4cbd3f357e3f8716d93d36cdfbbd11e4203d4b02d43df4fdd43dac1c7a3f3789413e7aa54cbe72bf433dc364aa3b508d173dee7c7f3fd57869bd4fe900bee6ae253d6d1c31bc4260e53d2db27d3f508d97bd4ed131bef88d2f3d3ca503bdae47613d2db27d3fb6f3fdbd5917b7bd9d2e0b3d488a483b2506813ec74b773fae4761bd14aec7bd130a113d346868bdc74b373e48e17a3f5839b4bdf1d7e43dab09223d19e7af3dcba145bebe9f7a3fbc74933d39b91f3efe7d463d7e00923d54e3a5bd52b87e3fcdcc4c3d0708e63d05a8293d8d7f1f3d3d0a57be355e7a3f4260e5bb28b8183eefc9433d4a24d13c5c8fc2bdc9767e3f426065bd9e29343e300d433de3aab23da69bc4bb08ac7c3fe5d0223ee2af693e62be3c3d1bf5903de7fba93d3f357e3f7b14ae3d97ad553eaf424a3de0d65d3d7f6a3c3d77be7f3f6f12833bdf4f8d3e9f76f83ca7962d3ecdcc4c3d3f357e3f8716d93dab26683e7923f33c00913e3ebc7413bd1b2f7d3f986e123e36cdfb3d11e4203d4b02d43df4fdd4bdac1c7a3f3789413e7aa54c3e72bf433dc364aa3b508d17bdee7c7f3fd57869bd4ed1313ef88d2f3d3ca503bdae4761bd2db27d3fb6f3fdbd4fe9003ee6ae253d6d1c31bc4260e5bd2db27d3f508d97bd1b12b73d9d2e0b3d488a483b250681bec74b773fae4761bdd6a8c73d130a113d346868bdc74b37be48e17a3f5839b4bd94138dbe2d211f3dd044583d8195433ed1227bbf6f12833c59349dbe446e063d3659233de926313ef6287cbfbc7493bca29c88be8750253d2d3e053da01a2f3ef6287cbfa69b44bb9ca7dabe04ad403cebe2963ef853e33dc9767ebfe3a59b3c2e56c4be5a2f863c1557853e355eba3d52b87ebfa69b44bd4f3bbcbe25e99a3c390b9b3e1283c03d52b87ebf4260653cbededdbee71d273c085a813e96430b3e2db27dbfa69bc4bb001d86be5ef4153de99ac9bca245363ebe9f7abf83c0ca3d8fc285be183e223d1101073b986e923e7d3f75bf4260e53c923f98be2670eb3c98c02dbd8fc2753ec74b77bf7f6abc3d2cf100bdbc74133cb13365bebc7413be1b2f7dbf022b073da6d590bcf0a2af3b390b9bbedf4f0dbea4707dbf3108ac3c000000806519623b1f9d5abe00000000000080bfa69b443c94bc1abe0c76c33c4dd648bef4fd54bcdbf97ebf355eba3d43c5f8bd9c50883cdd416cbe508d97bda4707dbf6de7fb3d36cdbbbd7f87a23c426025be54e3a5bdb6f37dbf5c8fc23d9a99a9be8a93fb3c73f4183edf4f0d3ea4707dbfe3a51bbde0bebebe84d8993c4a98093e560e2d3e7f6a7cbfbc74133cbff155bef437213d9ace4ebd5839b43c1b2f7dbf2b87163e274e6ebe66834c3da4fc24bccdcccc3d91ed7cbfd9cef73def1b7fbec7d71e3d155795bd4260e53d6de77bbf295c0f3e6dca35be5beb0b3d5873c0bd7f6abcbc08ac7cbfc1ca213ea6d059bed8f0f43cf662e8bdcdcccc3c1b2f7dbfe17a143ec87bf5be2849d73bc45f933e0e2db23ddbf97ebf5839343c000000bf6ff59c3bdbdc783ef0a7c63d52b87ebf6f1203bc78b4d1bea83a643c529bf83d2b87163e1b2f7dbf4260e5bb42ecacbea67ede3c643bdf3c355e3a3ee3a57bbf6f1283ba3bdf6fbed7dd3c3db43c0f3dd9cef73db6f37dbfbc7413bd3fe392beca54c13cf129c0bd14ae473ef4fd74bf1b2f5d3e85257ebe2159c03ca29c08bea69bc43d08ac7cbfb81e053e0b5e34be62dba23c43c558be7f6a3c3da4707dbf96430b3ed6ad1ebed157903c6b7d71bee3a51bbd643b7fbf8fc2753db9c752bda4fc243cca1a75be8716d9bd3f357ebf8716593d09339d3e446e063d3659233de92631bef6287cbfbc7493bc94138d3e2d211f3dd044583d819543bed1227bbf6f12833ca29c883e8750253d2d3e053da01a2fbef6287cbfa69b44bb4ca6da3e04ad403cebe2963ef853e3bdc9767ebfe3a59b3c2e56c43e5a2f863c1557853e355ebabd52b87ebfa69b44bdbededd3ee71d273c085a813e96430bbe2db27dbfa69bc4bb4f3bbc3e25e99a3c390b9b3e1283c0bd52b87ebf4260653c8fc2853e183e223d1101073b986e92be7d3f75bf4260e53c001d863e5ef4153de99ac9bca24536bebe9f7abf83c0ca3d923f983e2670eb3c98c02dbd8fc275bec74b77bf7f6abc3da6d5903cf0a2af3b390b9bbedf4f0d3ea4707dbf3108ac3cb0e6003dbc74133cb13365bebc74133e1b2f7dbf022b073d43c5f83d9c50883cdd416cbe508d973da4707dbf6de7fb3d94bc1a3e0c76c33c4dd648bef4fd543cdbf97ebf355eba3d36cdbb3d7f87a23c426025be54e3a53db6f37dbf5c8fc23d9a99a93e8a93fb3c73f4183edf4f0dbea4707dbfe3a51bbde0bebe3e84d8993c4a98093e560e2dbe7f6a7cbfbc74133cbff1553ef437213d9ace4ebd5839b4bc1b2f7dbf2b87163eef1b7f3ec7d71e3d155795bd4260e5bd6de77bbf295c0f3e274e6e3e66834c3da4fc24bccdccccbd91ed7cbfd9cef73d6dca353e5beb0b3d5873c0bd7f6abc3c08ac7cbfc1ca213ea6d0593ed8f0f43cf662e8bdcdccccbc1b2f7dbfe17a143e787af53e2849d73bc45f933e0e2db2bddbf97ebf5839343c0000003f6ff59c3bdbdc783ef0a7c6bd52b87ebf6f1203bc78b4d13ea83a643c529bf83d2b8716be1b2f7dbf4260e5bb42ecac3ea67ede3c643bdf3c355e3abee3a57bbf6f1283ba3bdf6f3ed7dd3c3db43c0f3dd9cef7bdb6f37dbfbc7413bd3fe3923eca54c13cf129c0bd14ae47bef4fd74bf1b2f5d3e85257e3e2159c03ca29c08bea69bc4bd08ac7cbfb81e053e0b5e343e62dba23c43c558be7f6a3cbda4707dbf96430b3ed6ad1e3ed157903c6b7d71bee3a51b3d643b7fbf8fc2753db9c7523da4fc243cca1a75be8716d93d3f357ebf8716593de223a2bec7bab83c855f8a3e9eef273dee7c7fbf39b448bda88c7fbee9b7af3c4f928e3e7f6a3cbd52b87ebf7f6abcbd946a9fbeb1f9b83ce162953e3108ac3c000080bf6f1283bb707796bdb610e43c21b0f23d60e550be3d0a77bf9eef27be000000806519623b3a06e43d00000080b6f37dbfb6f3fdbdc4ce94bdb48eaa3ca6b82a3e3d0a57bed9ce77bfba490cbecec735bd0569c63c232d953cc3f5a8be736871bf96430b3d000000806519623bc2348c3d00000080000080bf7f6abcbcd39f7dbdf4e0ee3cf8c2643d621098bee17a74bf4260e5bc000000806519623be527d53c00000000000080bf000000004a2968be7923f33c00913e3ebc7413bd1b2f7dbf986e12beca6c10be452fa33c6210583eec51b8bde3a57bbf0ad723be000000806519623bfd87f4bc0000000077be7fbf96430b3d7aa54cbe72bf433dc364aa3b508d17bdee7c7fbfd578693d3bdf6fbed7dd3c3db43c0f3dd9cef73db6f37dbfbc7413bd274e6ebe66834c3da4fc24bccdcccc3d91ed7cbfd9cef73d97ad55beaf424a3de0d65d3d7f6a3c3d77be7fbf6f1283bb36cdbbbd7f87a23c426025be54e3a5bdb6f37dbf5c8fc23dea9512be3f1d0f3d55879cbd250681bd91ed7cbf7368113e6dca35be5beb0b3d5873c0bd7f6abcbc08ac7cbfc1ca213e73f478bda4198b3c52ed13be31082cbee3a57bbf77be9f3db9c752bda4fc243cca1a75be8716d9bd3f357ebf8716593d2cf100bdbc74133cb13365bebc7413be1b2f7dbf022b073d4f3bbcbe25e99a3c390b9b3e1283c03d52b87ebf4260653c2e56c4be5a2f863c1557853e355eba3d52b87ebfa69b44bddf4f8dbe9f76f83ca7962d3ecdcc4c3d3f357ebf8716d9bd9a99a9be8a93fb3c73f4183edf4f0d3ea4707dbfe3a51bbde2af69be62be3c3d1bf5903de7fba93d3f357ebf7b14aebd94138dbe2d211f3dd044583d8195433ed1227bbf6f12833ca29c88be8750253d2d3e053da01a2f3ef6287cbfa69b44bb4ed131bef88d2f3d3ca503bdae4761bd2db27dbfb6f3fd3dbff155bef437213d9ace4ebd5839b43c1b2f7dbf2b87163e14aec7bd130a113d346868bdc74b37be48e17abf5839b43d000000806519623b2b35fbbd0000000077be7fbf96430b3d24b97cbdb62dca3c07b133bd8941a0be333373bf6f12033c000000806519623b1f9d5abe00000000000080bfa69b443c032670bd3012da3c56bcd13df6289cbe333373bf6f1283bd36cdfbbd11e4203d4b02d43df4fdd4bdac1c7abf378941bef1d7e4bdab09223d19e7af3dcba145bebe9f7abfbc7493bd0708e6bd05a8293d8d7f1f3d3d0a57be355e7abf4260e53b5917b7bd9d2e0b3d488a483b250681bec74b77bfae47613d000000806519623b7593d83d00000000643b7fbfe3a59bbda88c7f3ee9b7af3c4f928e3e7f6a3c3d52b87ebf7f6abcbde223a23ec7bab83c855f8a3e9eef27bdee7c7fbf39b448bd44699f3eb1f9b83ce162953e3108acbc000080bf6f1283bb3272963db610e43c21b0f23d60e5503e3d0a77bf9eef27bec4ce943db48eaa3ca6b82a3e3d0a573ed9ce77bfba490cbecec7353d0569c63c232d953cc3f5a83e736871bf96430b3d57957d3df4e0ee3cf8c2643d6210983ee17a74bf4260e5bcca6c103e452fa33c6210583eec51b83de3a57bbf0ad723beab26683e7923f33c00913e3ebc74133d1b2f7dbf986e12be7aa54c3e72bf433dc364aa3b508d173dee7c7fbfd578693d3bdf6f3ed7dd3c3db43c0f3dd9cef7bdb6f37dbfbc7413bd97ad553eaf424a3de0d65d3d7f6a3cbd77be7fbf6f1283bb274e6e3e66834c3da4fc24bccdccccbd91ed7cbfd9cef73dea95123e3f1d0f3d55879cbd2506813d91ed7cbf7368113e36cdbb3d7f87a23c426025be54e3a53db6f37dbf5c8fc23d6dca353e5beb0b3d5873c0bd7f6abc3c08ac7cbfc1ca213e73f4783da4198b3c52ed13be31082c3ee3a57bbf77be9f3db9c7523da4fc243cca1a75be8716d93d3f357ebf8716593db0e6003dbc74133cb13365bebc74133e1b2f7dbf022b073d4f3bbc3e25e99a3c390b9b3e1283c0bd52b87ebf4260653c2e56c43e5a2f863c1557853e355ebabd52b87ebfa69b44bddf4f8d3e9f76f83ca7962d3ecdcc4cbd3f357ebf8716d9bd9a99a93e8a93fb3c73f4183edf4f0dbea4707dbfe3a51bbde2af693e62be3c3d1bf5903de7fba9bd3f357ebf7b14aebd94138d3e2d211f3dd044583d819543bed1227bbf6f12833ca29c883e8750253d2d3e053da01a2fbef6287cbfa69b44bb4ed1313ef88d2f3d3ca503bdae47613d2db27dbfb6f3fd3dbff1553ef437213d9ace4ebd5839b4bc1b2f7dbf2b87163ed6a8c73d130a113d346868bdc74b373e48e17abf5839b43d24b97c3db62dca3c07b133bd8941a03e333373bf6f12033c861b703d3012da3c56bcd13df6289c3e333373bf6f1283bd36cdfb3d11e4203d4b02d43df4fdd43dac1c7abf378941bef1d7e43dab09223d19e7af3dcba1453ebe9f7abfbc7493bd0708e63d05a8293d8d7f1f3d3d0a573e355e7abf4260e53b1b12b73d9d2e0b3d488a483b2506813ec74b77bfae47613d0708e6bd05a8293d8d7f1f3d3d0a57be355e7abf4260e53b39b91fbefe7d463d7e00923d54e3a5bd52b87ebfcdcc4cbdc7ba18beefc9433d4a24d13c5c8fc2bdc9767ebf4260653df1d7e4bdab09223d19e7af3dcba145bebe9f7abfbc7493bde2af69be62be3c3d1bf5903de7fba93d3f357ebf7b14aebd97ad55beaf424a3de0d65d3d7f6a3c3d77be7fbf6f1283bb9e2934be300d433de3aab23da69bc4bb08ac7cbfe5d022bedf4f8dbe9f76f83ca7962d3ecdcc4c3d3f357ebf8716d9bd4a2968be7923f33c00913e3ebc7413bd1b2f7dbf986e12be36cdfbbd11e4203d4b02d43df4fdd4bdac1c7abf378941be7aa54cbe72bf433dc364aa3b508d17bdee7c7fbfd578693d4fe900bee6ae253d6d1c31bc4260e5bd2db27dbf508d973d4ed131bef88d2f3d3ca503bdae4761bd2db27dbfb6f3fd3d5917b7bd9d2e0b3d488a483b250681bec74b77bfae47613d14aec7bd130a113d346868bdc74b37be48e17abf5839b43d0708e63d05a8293d8d7f1f3d3d0a573e355e7abf4260e53b39b91f3efe7d463d7e00923d54e3a53d52b87ebfcdcc4cbdf1d7e43dab09223d19e7af3dcba1453ebe9f7abfbc7493bd28b8183eefc9433d4a24d13c5c8fc23dc9767ebf4260653de2af693e62be3c3d1bf5903de7fba9bd3f357ebf7b14aebd9e29343e300d433de3aab23da69bc43b08ac7cbfe5d022be97ad553eaf424a3de0d65d3d7f6a3cbd77be7fbf6f1283bbdf4f8d3e9f76f83ca7962d3ecdcc4cbd3f357ebf8716d9bdab26683e7923f33c00913e3ebc74133d1b2f7dbf986e12be36cdfb3d11e4203d4b02d43df4fdd43dac1c7abf378941be7aa54c3e72bf433dc364aa3b508d173dee7c7fbfd578693d4fe9003ee6ae253d6d1c31bc4260e53d2db27dbf508d973d4ed1313ef88d2f3d3ca503bdae47613d2db27dbfb6f3fd3d1b12b73d9d2e0b3d488a483b2506813ec74b77bfae47613dd6a8c73d130a113d346868bdc74b373e48e17abf5839b43d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f00000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f000000000000803f0000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f00000000000000000000000000000000010000000000000000000000fed4583f08ac1c3e0000000000000000000000000100000000000000000000003bdf6f3f2506813d0000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000003bdf6f3f2506813d000000000000000002000000000000000000000000000000fed4583f08ac1c3e0000000000000000000000000200000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000003bdf6f3f2506813d0000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000003bdf6f3f2506813d0000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000003bdf6f3f2506813d000000000000000001000000000000000000000000000000fed4583f08ac1c3e0000000000000000000000000100000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f00000000000000000000000002000000000000000000000000000000fed4583f08ac1c3e0000000000000000000000000200000000000000000000003bdf6f3f2506813d0000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000003bdf6f3f2506813d0000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000000000000100000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000003bdf6f3f2506813d0000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000010000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f000000000000000000000000020000000000000000000000000000000000803f00000000000000000000000002000000000000000000000000000000
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: 0, y: 0.014965, z: 0}
+    m_Extent: {x: 0.5, y: 0.034965, z: 0.30282}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+--- !u!74 &3279307227760045304
+AnimationClip:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Sit
+  serializedVersion: 7
+  m_Legacy: 0
+  m_Compressed: 0
+  m_UseHighQualityCurve: 1
+  m_RotationCurves:
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: 0.07682143, y: 0, z: 0, w: 0.0051429444}
+        outSlope: {x: 0.07682143, y: 0, z: 0, w: 0.0051429444}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.15555555
+        value: {x: -0.0578, y: 0, z: 0, w: 0.9983}
+        inSlope: {x: 0.07199999, y: 0, z: 0, w: 0.004178499}
+        outSlope: {x: 0.07199999, y: 0, z: 0, w: 0.004178499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.3111111
+        value: {x: -0.0474, y: 0, z: 0, w: 0.9989}
+        inSlope: {x: 0.0585, y: 0, z: 0, w: 0.0028927627}
+        outSlope: {x: 0.0585, y: 0, z: 0, w: 0.0028927627}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.46666664
+        value: {x: -0.0396, y: 0, z: 0, w: 0.9992}
+        inSlope: {x: 0.038571436, y: 0, z: 0, w: 0.0016072181}
+        outSlope: {x: 0.038571436, y: 0, z: 0, w: 0.0016072181}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.6222222
+        value: {x: -0.0354, y: 0, z: 0, w: 0.9994}
+        inSlope: {x: 0.013500002, y: 0, z: 0, w: 0.00064296386}
+        outSlope: {x: 0.013500002, y: 0, z: 0, w: 0.00064296386}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.77777773
+        value: {x: -0.0354, y: 0, z: 0, w: 0.9994}
+        inSlope: {x: -0.013500002, y: 0, z: 0, w: -0.00064296386}
+        outSlope: {x: -0.013500002, y: 0, z: 0, w: -0.00064296386}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.9333333
+        value: {x: -0.0396, y: 0, z: 0, w: 0.9992}
+        inSlope: {x: -0.038571436, y: 0, z: 0, w: -0.0016072181}
+        outSlope: {x: -0.038571436, y: 0, z: 0, w: -0.0016072181}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.0888889
+        value: {x: -0.0474, y: 0, z: 0, w: 0.9989}
+        inSlope: {x: -0.0585, y: 0, z: 0, w: -0.0028927627}
+        outSlope: {x: -0.0585, y: 0, z: 0, w: -0.0028927627}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.2444444
+        value: {x: -0.0578, y: 0, z: 0, w: 0.9983}
+        inSlope: {x: -0.07199999, y: 0, z: 0, w: -0.004178499}
+        outSlope: {x: -0.07199999, y: 0, z: 0, w: -0.004178499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.3999999
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: -0.07682143, y: 0, z: 0, w: -0.0051429444}
+        outSlope: {x: -0.07682143, y: 0, z: 0, w: -0.0051429444}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.5555555
+        value: {x: -0.0817, y: 0, z: 0, w: 0.9967}
+        inSlope: {x: -0.071678594, y: 0, z: 0, w: -0.0061071985}
+        outSlope: {x: -0.071678594, y: 0, z: 0, w: -0.0061071985}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.7111111
+        value: {x: -0.0921, y: 0, z: 0, w: 0.9957}
+        inSlope: {x: -0.05850001, y: 0, z: 0, w: -0.005464235}
+        outSlope: {x: -0.05850001, y: 0, z: 0, w: -0.005464235}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.8666666
+        value: {x: -0.0999, y: 0, z: 0, w: 0.995}
+        inSlope: {x: -0.038250003, y: 0, z: 0, w: -0.0035357263}
+        outSlope: {x: -0.038250003, y: 0, z: 0, w: -0.0035357263}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 2.022222
+        value: {x: -0.104, y: 0, z: 0, w: 0.9946}
+        inSlope: {x: -0.0131785795, y: 0, z: 0, w: -0.0012857361}
+        outSlope: {x: -0.0131785795, y: 0, z: 0, w: -0.0012857361}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 2.1777778
+        value: {x: -0.104, y: 0, z: 0, w: 0.9946}
+        inSlope: {x: 0.0131785795, y: 0, z: 0, w: 0.0012857361}
+        outSlope: {x: 0.0131785795, y: 0, z: 0, w: 0.0012857361}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 2.3333333
+        value: {x: -0.0999, y: 0, z: 0, w: 0.995}
+        inSlope: {x: 0.038250003, y: 0, z: 0, w: 0.0035357263}
+        outSlope: {x: 0.038250003, y: 0, z: 0, w: 0.0035357263}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 2.4888887
+        value: {x: -0.0921, y: 0, z: 0, w: 0.9957}
+        inSlope: {x: 0.05850001, y: 0, z: 0, w: 0.005464235}
+        outSlope: {x: 0.05850001, y: 0, z: 0, w: 0.005464235}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 2.6444442
+        value: {x: -0.0817, y: 0, z: 0, w: 0.9967}
+        inSlope: {x: 0.071678594, y: 0, z: 0, w: 0.0061071985}
+        outSlope: {x: 0.071678594, y: 0, z: 0, w: 0.0061071985}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 2.7999997
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: 0.07682143, y: 0, z: 0, w: 0.0051429444}
+        outSlope: {x: 0, y: 0, z: 0, w: 0.0051429444}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: -0.4067, w: 0.9135}
+        inSlope: {x: 0, y: 0, z: -0.5252143, w: -0.23400015}
+        outSlope: {x: 0, y: 0, z: -0.5252143, w: -0.23400015}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.15555555
+        value: {x: 0, y: 0, z: -0.4868, w: 0.8735}
+        inSlope: {x: 0, y: 0, z: -0.47346443, w: -0.26035726}
+        outSlope: {x: 0, y: 0, z: -0.47346443, w: -0.26035726}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.3111111
+        value: {x: 0, y: 0, z: -0.554, w: 0.8325}
+        inSlope: {x: 0, y: 0, z: -0.36932153, w: -0.24042863}
+        outSlope: {x: 0, y: 0, z: -0.36932153, w: -0.24042863}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.46666664
+        value: {x: 0, y: 0, z: -0.6017, w: 0.7987}
+        inSlope: {x: 0, y: 0, z: -0.23207144, w: -0.17003559}
+        outSlope: {x: 0, y: 0, z: -0.23207144, w: -0.17003559}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.6222222
+        value: {x: 0, y: 0, z: -0.6262, w: 0.7796}
+        inSlope: {x: 0, y: 0, z: -0.078750044, w: -0.061392702}
+        outSlope: {x: 0, y: 0, z: -0.078750044, w: -0.061392702}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.77777773
+        value: {x: 0, y: 0, z: -0.6262, w: 0.7796}
+        inSlope: {x: 0, y: 0, z: 0.078750044, w: 0.061392702}
+        outSlope: {x: 0, y: 0, z: 0.078750044, w: 0.061392702}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.9333333
+        value: {x: 0, y: 0, z: -0.6017, w: 0.7987}
+        inSlope: {x: 0, y: 0, z: 0.23207144, w: 0.17003559}
+        outSlope: {x: 0, y: 0, z: 0.23207144, w: 0.17003559}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.0888889
+        value: {x: 0, y: 0, z: -0.554, w: 0.8325}
+        inSlope: {x: 0, y: 0, z: 0.36932153, w: 0.24042863}
+        outSlope: {x: 0, y: 0, z: 0.36932153, w: 0.24042863}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.2444444
+        value: {x: 0, y: 0, z: -0.4868, w: 0.8735}
+        inSlope: {x: 0, y: 0, z: 0.47346443, w: 0.26035726}
+        outSlope: {x: 0, y: 0, z: 0.47346443, w: 0.26035726}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.3999999
+        value: {x: 0, y: 0, z: -0.4067, w: 0.9135}
+        inSlope: {x: 0, y: 0, z: 0.5252143, w: 0.23400015}
+        outSlope: {x: 0, y: 0, z: 0.5252143, w: 0.23400015}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.5555555
+        value: {x: 0, y: 0, z: -0.3234, w: 0.9463}
+        inSlope: {x: 0, y: 0, z: 0.51010716, w: 0.17775}
+        outSlope: {x: 0, y: 0, z: 0.51010716, w: 0.17775}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.7111111
+        value: {x: 0, y: 0, z: -0.248, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: 0.4255714, w: 0.113464154}
+        outSlope: {x: 0, y: 0, z: 0.4255714, w: 0.113464154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.8666666
+        value: {x: 0, y: 0, z: -0.191, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: 0.28157142, w: 0.05882142}
+        outSlope: {x: 0, y: 0, z: 0.28157142, w: 0.05882142}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.022222
+        value: {x: 0, y: 0, z: -0.1604, w: 0.9871}
+        inSlope: {x: 0, y: 0, z: 0.09835714, w: 0.017678631}
+        outSlope: {x: 0, y: 0, z: 0.09835714, w: 0.017678631}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.1777778
+        value: {x: 0, y: 0, z: -0.1604, w: 0.9871}
+        inSlope: {x: 0, y: 0, z: -0.09835714, w: -0.017678631}
+        outSlope: {x: 0, y: 0, z: -0.09835714, w: -0.017678631}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.3333333
+        value: {x: 0, y: 0, z: -0.191, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: -0.28157142, w: -0.05882142}
+        outSlope: {x: 0, y: 0, z: -0.28157142, w: -0.05882142}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.4888887
+        value: {x: 0, y: 0, z: -0.248, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: -0.4255714, w: -0.113464154}
+        outSlope: {x: 0, y: 0, z: -0.4255714, w: -0.113464154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.6444442
+        value: {x: 0, y: 0, z: -0.3234, w: 0.9463}
+        inSlope: {x: 0, y: 0, z: -0.51010716, w: -0.17775}
+        outSlope: {x: 0, y: 0, z: -0.51010716, w: -0.17775}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.8
+        value: {x: 0, y: 0, z: -0.4067, w: 0.9135}
+        inSlope: {x: 0, y: 0, z: -0.5252143, w: -0.23400015}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body/Wing1.L
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: 0.4067, w: 0.9135}
+        inSlope: {x: 0, y: 0, z: 0.5252143, w: -0.23400015}
+        outSlope: {x: 0, y: 0, z: 0.5252143, w: -0.23400015}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.15555555
+        value: {x: 0, y: 0, z: 0.4868, w: 0.8735}
+        inSlope: {x: 0, y: 0, z: 0.47346443, w: -0.26035726}
+        outSlope: {x: 0, y: 0, z: 0.47346443, w: -0.26035726}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.3111111
+        value: {x: 0, y: 0, z: 0.554, w: 0.8325}
+        inSlope: {x: 0, y: 0, z: 0.36932153, w: -0.24042863}
+        outSlope: {x: 0, y: 0, z: 0.36932153, w: -0.24042863}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.46666664
+        value: {x: 0, y: 0, z: 0.6017, w: 0.7987}
+        inSlope: {x: 0, y: 0, z: 0.23207144, w: -0.17003559}
+        outSlope: {x: 0, y: 0, z: 0.23207144, w: -0.17003559}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.6222222
+        value: {x: 0, y: 0, z: 0.6262, w: 0.7796}
+        inSlope: {x: 0, y: 0, z: 0.078750044, w: -0.061392702}
+        outSlope: {x: 0, y: 0, z: 0.078750044, w: -0.061392702}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.77777773
+        value: {x: 0, y: 0, z: 0.6262, w: 0.7796}
+        inSlope: {x: 0, y: 0, z: -0.078750044, w: 0.061392702}
+        outSlope: {x: 0, y: 0, z: -0.078750044, w: 0.061392702}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.9333333
+        value: {x: 0, y: 0, z: 0.6017, w: 0.7987}
+        inSlope: {x: 0, y: 0, z: -0.23207144, w: 0.17003559}
+        outSlope: {x: 0, y: 0, z: -0.23207144, w: 0.17003559}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.0888889
+        value: {x: 0, y: 0, z: 0.554, w: 0.8325}
+        inSlope: {x: 0, y: 0, z: -0.36932153, w: 0.24042863}
+        outSlope: {x: 0, y: 0, z: -0.36932153, w: 0.24042863}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.2444444
+        value: {x: 0, y: 0, z: 0.4868, w: 0.8735}
+        inSlope: {x: 0, y: 0, z: -0.47346443, w: 0.26035726}
+        outSlope: {x: 0, y: 0, z: -0.47346443, w: 0.26035726}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.3999999
+        value: {x: 0, y: 0, z: 0.4067, w: 0.9135}
+        inSlope: {x: 0, y: 0, z: -0.5252143, w: 0.23400015}
+        outSlope: {x: 0, y: 0, z: -0.5252143, w: 0.23400015}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.5555555
+        value: {x: 0, y: 0, z: 0.3234, w: 0.9463}
+        inSlope: {x: 0, y: 0, z: -0.51010716, w: 0.17775}
+        outSlope: {x: 0, y: 0, z: -0.51010716, w: 0.17775}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.7111111
+        value: {x: 0, y: 0, z: 0.248, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: -0.4255714, w: 0.113464154}
+        outSlope: {x: 0, y: 0, z: -0.4255714, w: 0.113464154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.8666666
+        value: {x: 0, y: 0, z: 0.191, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: -0.28157142, w: 0.05882142}
+        outSlope: {x: 0, y: 0, z: -0.28157142, w: 0.05882142}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.022222
+        value: {x: 0, y: 0, z: 0.1604, w: 0.9871}
+        inSlope: {x: 0, y: 0, z: -0.09835714, w: 0.017678631}
+        outSlope: {x: 0, y: 0, z: -0.09835714, w: 0.017678631}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.1777778
+        value: {x: 0, y: 0, z: 0.1604, w: 0.9871}
+        inSlope: {x: 0, y: 0, z: 0.09835714, w: -0.017678631}
+        outSlope: {x: 0, y: 0, z: 0.09835714, w: -0.017678631}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.3333333
+        value: {x: 0, y: 0, z: 0.191, w: 0.9816}
+        inSlope: {x: 0, y: 0, z: 0.28157142, w: -0.05882142}
+        outSlope: {x: 0, y: 0, z: 0.28157142, w: -0.05882142}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.4888887
+        value: {x: 0, y: 0, z: 0.248, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: 0.4255714, w: -0.113464154}
+        outSlope: {x: 0, y: 0, z: 0.4255714, w: -0.113464154}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.6444442
+        value: {x: 0, y: 0, z: 0.3234, w: 0.9463}
+        inSlope: {x: 0, y: 0, z: 0.51010716, w: -0.17775}
+        outSlope: {x: 0, y: 0, z: 0.51010716, w: -0.17775}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 2.8
+        value: {x: 0, y: 0, z: 0.4067, w: 0.9135}
+        inSlope: {x: 0, y: 0, z: 0.5252143, w: -0.23400015}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body/Wing1.R
+  m_CompressedRotationCurves: []
+  m_EulerCurves: []
+  m_PositionCurves: []
+  m_ScaleCurves: []
+  m_FloatCurves: []
+  m_PPtrCurves: []
+  m_SampleRate: 10
+  m_WrapMode: 0
+  m_Bounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_ClipBindingConstant:
+    genericBindings:
+    - serializedVersion: 2
+      path: 2073732236
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 3628411021
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 575280622
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    pptrCurveMapping: []
+  m_AnimationClipSettings:
+    serializedVersion: 2
+    m_AdditiveReferencePoseClip: {fileID: 0}
+    m_AdditiveReferencePoseTime: 0
+    m_StartTime: 0
+    m_StopTime: 2.8
+    m_OrientationOffsetY: 0
+    m_Level: 0
+    m_CycleOffset: 0
+    m_HasAdditiveReferencePose: 0
+    m_LoopTime: 1
+    m_LoopBlend: 0
+    m_LoopBlendOrientation: 0
+    m_LoopBlendPositionY: 0
+    m_LoopBlendPositionXZ: 0
+    m_KeepOriginalOrientation: 0
+    m_KeepOriginalPositionY: 1
+    m_KeepOriginalPositionXZ: 0
+    m_HeightFromFeet: 0
+    m_Mirror: 0
+  m_EditorCurves: []
+  m_EulerEditorCurves: []
+  m_HasGenericRootTransform: 0
+  m_HasMotionFloatCurves: 0
+  m_Events: []
+--- !u!74 &9041951066928959277
+AnimationClip:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Glide
+  serializedVersion: 7
+  m_Legacy: 0
+  m_Compressed: 0
+  m_UseHighQualityCurve: 1
+  m_RotationCurves:
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: 0.17041665, y: 0, z: 0, w: 0.012083351}
+        outSlope: {x: 0.17041665, y: 0, z: 0, w: 0.012083351}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.120000005
+        value: {x: -0.0493, y: 0, z: 0, w: 0.9988}
+        inSlope: {x: 0.1383333, y: 0, z: 0, w: 0.0070832665}
+        outSlope: {x: 0.1383333, y: 0, z: 0, w: 0.0070832665}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.24000001
+        value: {x: -0.0366, y: 0, z: 0, w: 0.9993}
+        inSlope: {x: 0.05291666, y: 0, z: 0, w: 0.0020834305}
+        outSlope: {x: 0.05291666, y: 0, z: 0, w: 0.0020834305}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.36
+        value: {x: -0.0366, y: 0, z: 0, w: 0.9993}
+        inSlope: {x: -0.05291666, y: 0, z: 0, w: -0.0020834305}
+        outSlope: {x: -0.05291666, y: 0, z: 0, w: -0.0020834305}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.48000002
+        value: {x: -0.0493, y: 0, z: 0, w: 0.9988}
+        inSlope: {x: -0.1383333, y: 0, z: 0, w: -0.0070832665}
+        outSlope: {x: -0.1383333, y: 0, z: 0, w: -0.0070832665}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.6
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: -0.17041665, y: 0, z: 0, w: -0.012083351}
+        outSlope: {x: -0.17041665, y: 0, z: 0, w: -0.012083351}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.72
+        value: {x: -0.0902, y: 0, z: 0, w: 0.9959}
+        inSlope: {x: -0.13749999, y: 0, z: 0, w: -0.012083351}
+        outSlope: {x: -0.13749999, y: 0, z: 0, w: -0.012083351}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.84000003
+        value: {x: -0.1028, y: 0, z: 0, w: 0.9947}
+        inSlope: {x: -0.052499987, y: 0, z: 0, w: -0.004999836}
+        outSlope: {x: -0.052499987, y: 0, z: 0, w: -0.004999836}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 0.96000004
+        value: {x: -0.1028, y: 0, z: 0, w: 0.9947}
+        inSlope: {x: 0.052499987, y: 0, z: 0, w: 0.004999836}
+        outSlope: {x: 0.052499987, y: 0, z: 0, w: 0.004999836}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.08
+        value: {x: -0.0902, y: 0, z: 0, w: 0.9959}
+        inSlope: {x: 0.13749999, y: 0, z: 0, w: 0.012083351}
+        outSlope: {x: 0.13749999, y: 0, z: 0, w: 0.012083351}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+        outWeight: {x: 0, y: 0.33333334, z: 0.33333334, w: 0}
+      - serializedVersion: 3
+        time: 1.2
+        value: {x: -0.0698, y: 0, z: 0, w: 0.9976}
+        inSlope: {x: 0.17041665, y: 0, z: 0, w: 0.012083351}
+        outSlope: {x: 0.17041665, y: 0, z: 0, w: 0.012083351}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: -0.2079, w: 0.9781}
+        inSlope: {x: 0, y: 0, z: -0.33458328, w: -0.0712499}
+        outSlope: {x: 0, y: 0, z: -0.33458328, w: -0.0712499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.120000005
+        value: {x: 0, y: 0, z: -0.2479, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: -0.26874995, w: -0.06625006}
+        outSlope: {x: 0, y: 0, z: -0.26874995, w: -0.06625006}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.24000001
+        value: {x: 0, y: 0, z: -0.2724, w: 0.9622}
+        inSlope: {x: 0, y: 0, z: -0.10208332, w: -0.027500091}
+        outSlope: {x: 0, y: 0, z: -0.10208332, w: -0.027500091}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.36
+        value: {x: 0, y: 0, z: -0.2724, w: 0.9622}
+        inSlope: {x: 0, y: 0, z: 0.10208332, w: 0.027500091}
+        outSlope: {x: 0, y: 0, z: 0.10208332, w: 0.027500091}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.48000002
+        value: {x: 0, y: 0, z: -0.2479, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: 0.26874995, w: 0.06625006}
+        outSlope: {x: 0, y: 0, z: 0.26874995, w: 0.06625006}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.6
+        value: {x: 0, y: 0, z: -0.2079, w: 0.9781}
+        inSlope: {x: 0, y: 0, z: 0.33458328, w: 0.0712499}
+        outSlope: {x: 0, y: 0, z: 0.33458328, w: 0.0712499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.72
+        value: {x: 0, y: 0, z: -0.1676, w: 0.9859}
+        inSlope: {x: 0, y: 0, z: 0.27208334, w: 0.04874989}
+        outSlope: {x: 0, y: 0, z: 0.27208334, w: 0.04874989}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.84000003
+        value: {x: 0, y: 0, z: -0.1426, w: 0.9898}
+        inSlope: {x: 0, y: 0, z: 0.10416669, w: 0.016249964}
+        outSlope: {x: 0, y: 0, z: 0.10416669, w: 0.016249964}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.96000004
+        value: {x: 0, y: 0, z: -0.1426, w: 0.9898}
+        inSlope: {x: 0, y: 0, z: -0.10416669, w: -0.016249964}
+        outSlope: {x: 0, y: 0, z: -0.10416669, w: -0.016249964}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.08
+        value: {x: 0, y: 0, z: -0.1676, w: 0.9859}
+        inSlope: {x: 0, y: 0, z: -0.27208334, w: -0.04874989}
+        outSlope: {x: 0, y: 0, z: -0.27208334, w: -0.04874989}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.2
+        value: {x: 0, y: 0, z: -0.2079, w: 0.9781}
+        inSlope: {x: 0, y: 0, z: -0.33458328, w: -0.0712499}
+        outSlope: {x: 0, y: 0, z: -0.33458328, w: -0.0712499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body/Wing1.L
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: 0.2079, w: 0.9781}
+        inSlope: {x: 0, y: 0, z: 0.33458328, w: -0.0712499}
+        outSlope: {x: 0, y: 0, z: 0.33458328, w: -0.0712499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.120000005
+        value: {x: 0, y: 0, z: 0.2479, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: 0.26874995, w: -0.06625006}
+        outSlope: {x: 0, y: 0, z: 0.26874995, w: -0.06625006}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.24000001
+        value: {x: 0, y: 0, z: 0.2724, w: 0.9622}
+        inSlope: {x: 0, y: 0, z: 0.10208332, w: -0.027500091}
+        outSlope: {x: 0, y: 0, z: 0.10208332, w: -0.027500091}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.36
+        value: {x: 0, y: 0, z: 0.2724, w: 0.9622}
+        inSlope: {x: 0, y: 0, z: -0.10208332, w: 0.027500091}
+        outSlope: {x: 0, y: 0, z: -0.10208332, w: 0.027500091}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.48000002
+        value: {x: 0, y: 0, z: 0.2479, w: 0.9688}
+        inSlope: {x: 0, y: 0, z: -0.26874995, w: 0.06625006}
+        outSlope: {x: 0, y: 0, z: -0.26874995, w: 0.06625006}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.6
+        value: {x: 0, y: 0, z: 0.2079, w: 0.9781}
+        inSlope: {x: 0, y: 0, z: -0.33458328, w: 0.0712499}
+        outSlope: {x: 0, y: 0, z: -0.33458328, w: 0.0712499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.72
+        value: {x: 0, y: 0, z: 0.1676, w: 0.9859}
+        inSlope: {x: 0, y: 0, z: -0.27208334, w: 0.04874989}
+        outSlope: {x: 0, y: 0, z: -0.27208334, w: 0.04874989}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.84000003
+        value: {x: 0, y: 0, z: 0.1426, w: 0.9898}
+        inSlope: {x: 0, y: 0, z: -0.10416669, w: 0.016249964}
+        outSlope: {x: 0, y: 0, z: -0.10416669, w: 0.016249964}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.96000004
+        value: {x: 0, y: 0, z: 0.1426, w: 0.9898}
+        inSlope: {x: 0, y: 0, z: 0.10416669, w: -0.016249964}
+        outSlope: {x: 0, y: 0, z: 0.10416669, w: -0.016249964}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.08
+        value: {x: 0, y: 0, z: 0.1676, w: 0.9859}
+        inSlope: {x: 0, y: 0, z: 0.27208334, w: -0.04874989}
+        outSlope: {x: 0, y: 0, z: 0.27208334, w: -0.04874989}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.2
+        value: {x: 0, y: 0, z: 0.2079, w: 0.9781}
+        inSlope: {x: 0, y: 0, z: 0.33458328, w: -0.0712499}
+        outSlope: {x: 0, y: 0, z: 0.33458328, w: -0.0712499}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body/Wing1.R
+  m_CompressedRotationCurves: []
+  m_EulerCurves: []
+  m_PositionCurves:
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: 0, z: 0}
+        inSlope: {x: 0, y: -0.04916667, z: 0}
+        outSlope: {x: 0, y: -0.04916667, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.120000005
+        value: {x: 0, y: -0.0059, z: 0}
+        inSlope: {x: 0, y: -0.03958333, z: 0}
+        outSlope: {x: 0, y: -0.03958333, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.24000001
+        value: {x: 0, y: -0.0095, z: 0}
+        inSlope: {x: 0, y: -0.014999997, z: 0}
+        outSlope: {x: 0, y: -0.014999997, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.36
+        value: {x: 0, y: -0.0095, z: 0}
+        inSlope: {x: 0, y: 0.014999997, z: 0}
+        outSlope: {x: 0, y: 0.014999997, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.48000002
+        value: {x: 0, y: -0.0059, z: 0}
+        inSlope: {x: 0, y: 0.03958333, z: 0}
+        outSlope: {x: 0, y: 0.03958333, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.6
+        value: {x: 0, y: 0, z: 0}
+        inSlope: {x: 0, y: 0.04916667, z: 0}
+        outSlope: {x: 0, y: 0.04916667, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.72
+        value: {x: 0, y: 0.0059, z: 0}
+        inSlope: {x: 0, y: 0.03958333, z: 0}
+        outSlope: {x: 0, y: 0.03958333, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.84000003
+        value: {x: 0, y: 0.0095, z: 0}
+        inSlope: {x: 0, y: 0.014999997, z: 0}
+        outSlope: {x: 0, y: 0.014999997, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.96000004
+        value: {x: 0, y: 0.0095, z: 0}
+        inSlope: {x: 0, y: -0.014999997, z: 0}
+        outSlope: {x: 0, y: -0.014999997, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 1.08
+        value: {x: 0, y: 0.0059, z: 0}
+        inSlope: {x: 0, y: -0.03958333, z: 0}
+        outSlope: {x: 0, y: -0.03958333, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0, z: 0.33333334}
+      - serializedVersion: 3
+        time: 1.2
+        value: {x: 0, y: 0, z: 0}
+        inSlope: {x: 0, y: -0.04916667, z: 0}
+        outSlope: {x: 0, y: -0.04916667, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: Body
+  m_ScaleCurves: []
+  m_FloatCurves: []
+  m_PPtrCurves: []
+  m_SampleRate: 10
+  m_WrapMode: 0
+  m_Bounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_ClipBindingConstant:
+    genericBindings:
+    - serializedVersion: 2
+      path: 2073732236
+      attribute: 1
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 2073732236
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 3628411021
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 575280622
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    pptrCurveMapping: []
+  m_AnimationClipSettings:
+    serializedVersion: 2
+    m_AdditiveReferencePoseClip: {fileID: 0}
+    m_AdditiveReferencePoseTime: 0
+    m_StartTime: 0
+    m_StopTime: 1.2
+    m_OrientationOffsetY: 0
+    m_Level: 0
+    m_CycleOffset: 0
+    m_HasAdditiveReferencePose: 0
+    m_LoopTime: 1
+    m_LoopBlend: 0
+    m_LoopBlendOrientation: 0
+    m_LoopBlendPositionY: 0
+    m_LoopBlendPositionXZ: 0
+    m_KeepOriginalOrientation: 0
+    m_KeepOriginalPositionY: 1
+    m_KeepOriginalPositionXZ: 0
+    m_HeightFromFeet: 0
+    m_Mirror: 0
+  m_EditorCurves: []
+  m_EulerEditorCurves: []
+  m_HasGenericRootTransform: 0
+  m_HasMotionFloatCurves: 0
+  m_Events: []
