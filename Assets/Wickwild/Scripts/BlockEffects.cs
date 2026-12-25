@@ -172,12 +172,12 @@ namespace Wickwild
             if (block == Block.Crystal) Pulse(point, 5f, 0.55f, new Color(0.35f, 1f, 1f), 2.2f);
         }
 
-        public void BurstPlant(Vector3Int cell, Block plant)
+        public void BurstPlant(Vector3Int cell, Block plant, bool silent = false)
         {
             Piece p = NextBurst();
             Vector3 corner = world.CellCenter(cell) - Vector3.one * 0.5f;
             Place(p, corner + Vector3.down * 0.3f, world.Palette(plant), 0.3f, 0.55f, 0.6f, 0.7f, true);
-            feel.PlaySound(feel.Sounds.Snip, 0.6f);
+            if (!silent) feel.PlaySound(feel.Sounds.Snip, 0.6f);
         }
 
         public void OnPlaced(Vector3Int cell, Block block)

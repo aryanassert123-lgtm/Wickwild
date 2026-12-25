@@ -23,12 +23,30 @@ namespace Wickwild
         readonly List<Vector2Int> waitingChunks = new List<Vector2Int>();
         readonly List<Vector2Int> urgentChunks = new List<Vector2Int>();
 
+        // ---- what stands here without being made of blocks: the walls of houses, and the ground that carries them
+        readonly HashSet<Vector3Int> built = new HashSet<Vector3Int>(), under = new HashSet<Vector3Int>();
+
+        public void AddBuilt(List<Vector3Int> walls, int fromWall, List<Vector3Int> ground, int fromGround)
+        {
+            for (int i = fromWall; i < walls.Count; i++) built.Add(walls[i]);
+            for (int i = fromGround; i < ground.Count; i++) under.Add(ground[i]);
+        }
+        public void RemoveBuilt(List<Vector3Int> walls, List<Vector3Int> ground)
+        {
+            foreach (Vector3Int c in walls) built.Remove(c);
+            foreach (Vector3Int c in ground) under.Remove(c);
+        }
+        /// <summary>A wall of a house and not a block.</summary>
+        public bool IsBuilt(Vector3Int c) => built.Contains(c);
+        /// <summary>This block carries a house and stays where it is.</summary>
+        public bool Carries(Vector3Int c) => under.Contains(c);
+
         public bool InBounds(Vector3Int c) => Inside(c.x, c.y, c.z);
 /// <summary>No block stands between two places.</summary>
         public bool Free(Vector3 from, Vector3 to)
         {
             float far = Vector3.Distance(from, to);
-            for (float t = 0.4f; t < far - 0.4f; t += 0.4f) if (Solid(CellAt(Vector3.Lerp(from, to, t / far)))) return false;
+            for (float t = 0.4f; t < far - 0.4f; t += 0.4f) if (SolidAt(CellAt(Vector3.Lerp(from, to, t / far)))) return false;
             return true;
         }
         public Block BlockIn(Vector3Int c) => Get(c.x, c.y, c.z);
@@ -85,11 +103,25 @@ namespace Wickwild
             return true;
         }
 
+        /// <summary>Cuts many plants and redraws once.</summary>
+        public void PickPlants(List<Vector3Int> cells)
+        {
+            foreach (Vector3Int c in cells)
+            {
+                if (!PlantAt(c)) continue;
+                SetPlant(c, NoPlant);
+                Remember(c);
+                MarkChunks(c);
+            }
+            FlushChunks();
+        }
+
         // ---------------------------------------------------------------- blocks
 
         /// <summary>Takes a block out. Water next to it starts to run, and a plant on top of it is lost.</summary>
         public bool Break(Vector3Int c, out Block was, out bool lostPlant)
         {
+            if (under.Contains(c)) { was = Block.Air; lostPlant = false; return false; }
             was = BlockIn(c);
             lostPlant = false;
             if (!Solid(c)) return false;
@@ -222,6 +254,7 @@ namespace Wickwild
             float t = 0f;
             while (t <= length)
             {
+                if (built.Count > 0 && built.Contains(c)) return false; // nobody builds through the wall of a house
                 bool solid = Solid(c), plant = !solid && PlantAt(c) && CrossesPlant(p - c, d, length, ref t);
                 if (solid || plant)
                 {
@@ -347,5 +380,40 @@ namespace Wickwild
         }
 
         public Material BlockMaterial => blockMaterial;
+
+        /// <summary>One block or plant all by itself, exactly as it looks in the world, around the middle of its cell.</summary>
+        public Mesh ItemMesh(Block kind)
+        {
+            vertices.Clear();
+            solidIndices.Clear();
+            cubeCorners.Clear();
+            System.Array.Clear(near, 0, near.Length);
+            nearOrigin = Vector3Int.one * -NearRim;
+            BeginGreens();
+            if (kind.IsPlant()) Greenery.Grow(ref greens, ref greenIndices, Vector3.zero, Unity.Mathematics.int3.zero, (byte)kind, Linear(Block.Moss));
+            else
+            {
+                int here = NearIndex(0, 0, 0);
+                near[here] = Kinds.Family((byte)kind);
+                Color32 color = Tinted(kind, Vector3Int.zero);
+                ushort id = Mathf.FloatToHalf(MaterialId(kind));
+                for (int f = 0; f < FaceSides.Length; f++)
+                {
+                    AddFace(Vector3Int.zero, FaceSides[f], here, here + FaceSides[f].N, color, id);
+                    Vector3 n = FaceNormals[f];
+                    if (kind.IsLeaf() && f != 3) Greenery.Leaves(ref greens, ref greenIndices, Vector3.one * 0.5f + n * 0.45f, n, Unity.Mathematics.int3.zero, f, (byte)kind, Linear(kind), 1f);
+                }
+            }
+            EndGreens();
+            for (int i = 0; i < vertices.Count; i++)
+            {
+                Vertex v = vertices[i];
+                v.Position -= Vector3.one * 0.5f;
+                vertices[i] = v;
+            }
+            Mesh mesh = NewMesh("Item " + kind);
+            FillMesh(mesh);
+            return mesh;
+        }
     }
 }

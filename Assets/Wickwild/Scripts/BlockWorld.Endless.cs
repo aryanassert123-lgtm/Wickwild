@@ -148,6 +148,12 @@ namespace Wickwild
 
         /// <summary>The animals that are friends of Wick, as Creatures wrote them down.</summary>
         public byte[] SavedAnimals { get; private set; }
+        /// <summary>What lies around in the world, as DroppedItems wrote it.</summary>
+        public byte[] SavedDrops { get; set; }
+        /// <summary>Raised right before the world is written to its file.</summary>
+        public event System.Action Saving;
+        /// <summary>Something changed that is worth saving.</summary>
+        public void Touch() => changed = true;
         public void KeepAnimals(byte[] data, bool saveSoon)
         {
             SavedAnimals = data;
@@ -306,6 +312,7 @@ namespace Wickwild
         {
             if (!endless || !Application.isPlaying || LastGround == Vector3.zero) return; // nothing was played yet
             changed = false;
+            Saving?.Invoke();
             string path = SavePath, fresh = path + ".new";
             try
             {
@@ -327,6 +334,8 @@ namespace Wickwild
                     file.Write(DayNight.Days);
                     file.Write(SavedAnimals?.Length ?? 0);
                     if (SavedAnimals != null) file.Write(SavedAnimals); // new things go at the end, so older worlds can still be read
+                    file.Write(SavedDrops?.Length ?? 0);
+                    if (SavedDrops != null) file.Write(SavedDrops);
                 }
                 // The old file stays until the new one is complete.
                 if (File.Exists(path)) File.Replace(fresh, path, path + ".old"); else File.Move(fresh, path);
@@ -340,6 +349,7 @@ namespace Wickwild
             savedPlace = null;
             SavedDays = -1.0;
             SavedAnimals = null;
+            SavedDrops = null;
             Pockets = null;
             if (!Application.isPlaying) return;
             bool older = !File.Exists(SavePath) && File.Exists(OlderPath);
@@ -360,12 +370,14 @@ namespace Wickwild
                 }
                 if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(double)) SavedDays = file.ReadDouble();
                 if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(int)) { int size = file.ReadInt32(); if (size > 0 && size <= file.BaseStream.Length - file.BaseStream.Position) SavedAnimals = file.ReadBytes(size); }
+                if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(int)) { int size = file.ReadInt32(); if (size > 0 && size <= file.BaseStream.Length - file.BaseStream.Position) SavedDrops = file.ReadBytes(size); }
                 Pockets = pockets;
                 if (older)
                 {
                     // Only the bag comes along into the new land.
                     changes.Clear();
                     SavedAnimals = null;
+                    SavedDrops = null;
                     SavedDays = -1.0;
                     return;
                 }
@@ -403,7 +415,7 @@ namespace Wickwild
                     if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) != ringNow) continue;
                     var p = new float2(x, z) * 24f;
                     LandShape.Column c = LandProbe.At(p, seed);
-                    if (c.Land < 0.99f || c.Mount > 0.02f || c.Hills > 0.15f || LandProbe.RegionAt(p, seed, 0) != Region.Puffwood) continue;
+                    if (c.Land < 0.99f || c.Mount > 0.02f || c.Hills > 0.15f || c.Town > 0f || LandProbe.RegionAt(p, seed, 0) != Region.Puffwood) continue;
                     bool deep = true;
                     for (int i = 0; i < 8 && deep; i++) deep = LandProbe.RegionAt(p + 90f * new float2(math.cos(i * 0.785f), math.sin(i * 0.785f)), seed, 0) == Region.Puffwood;
                     for (int i = 0; i < 12 && deep; i++) deep = LandProbe.RegionAt(p + 280f * new float2(math.cos(i * 0.524f), math.sin(i * 0.524f)), seed, 0) != Region.Cinderpeaks; // no dragons at the door
@@ -496,6 +508,9 @@ namespace Wickwild
             LastGround = Vector3.zero;
             holder = new GameObject("Endless World (made while playing)") { hideFlags = HideFlags.DontSave };
             holder.AddComponent<ViewKeeper>().World = this;
+            built.Clear();
+            under.Clear();
+            if (Application.isPlaying) Towns.Make(this, holder.transform);
 
             looks = Looks(Allocator.Persistent);
             nearMask = new Texture2D(MaskSize, MaskSize, TextureFormat.R8, false, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.HideAndDontSave };
@@ -602,6 +617,7 @@ namespace Wickwild
             p.Filling = new LandShape.Fill
             {
                 Origin = new int2(id.x, id.y) * PieceSize, Clear = new int2(Home.x, Home.y), Seed = seed,
+                Towns = LandProbe.Towns(new float2(id.x + 0.5f, id.y + 0.5f) * PieceSize, PieceSize * 0.5f + 8f, seed),
                 Blocks = p.Blocks, Top = p.Top, Bottom = p.Bottom,
             }.Schedule();
             return pieces[id] = p;
@@ -1113,6 +1129,7 @@ namespace Wickwild
             t.Handle = new LandShape.Far
             {
                 Step = step, Origin = new int2(id.x, id.y) * LandShape.Far.Tile, Clear = new int2(Home.x, Home.y), Seed = seed,
+                Towns = LandProbe.Towns(new float2(id.x + 0.5f, id.y + 0.5f) * LandShape.Far.Tile, LandShape.Far.Tile * 0.5f + 12f, seed),
                 Look = looks, Vertices = t.Vertices, Indices = t.Indices,
             }.Schedule();
             if (tiles.TryGetValue(id, out Tile old)) old.Better = t; else tiles[id] = t;

@@ -112,7 +112,7 @@ namespace Wickwild
         public bool Harm(float amount, Vector3? from, string cause, bool always = false)
         {
             amount *= GameOptions.Harm;
-            if (Dead || Tireless || amount <= 0f || Time.time < sparedUntil || arrival != null && arrival.Playing || Journey.Travelling) return false;
+            if (Dead || Tireless || CheatPanel.God || amount <= 0f || Time.time < sparedUntil || arrival != null && arrival.Playing || Journey.Travelling) return false;
             if (!always && Time.time - hurtAt < Mercy) return false;
             hurtAt = Time.time;
             eatUntil = 0f;
@@ -173,7 +173,7 @@ namespace Wickwild
 
         void Use(float amount)
         {
-            if (Tireless || Dead) return;
+            if (Tireless || CheatPanel.God || Dead) return;
             Stamina = Mathf.Max(0f, Stamina - amount);
             usedAt = Time.time;
             if (Stamina > 0f || Exhausted) return;

@@ -33,18 +33,22 @@ namespace Wickwild
             "Ash", "Cinder Stone", "Magma Stone", "Charred Trunk",
         };
         public const int BarSize = 9;
-        const int Most = 999;
+        /// <summary>Slots in the bag, after the nine of the hotbar: 0 to 8 are the hotbar, 9 to 35 the bag.</summary>
+        public const int BagSize = 27, Slots = BarSize + BagSize;
+        /// <summary>The most that fits into one slot.</summary>
+        public const int StackMost = 99;
+        const int PocketMark = 7001; // tells the slots of today from older bags
 
         [Tooltip("How far Wick can break and place, in blocks.")]
         [SerializeField, Range(3f, 10f)] float reach = 5.5f;
         [Tooltip("2 breaks everything twice as fast.")]
         [SerializeField, Range(0.25f, 5f)] float breakSpeed = 1f;
         [SerializeField] float placeInterval = 0.2f;
-        [Tooltip("Blocks of every kind Wick starts with.")]
-        [SerializeField, Range(0, 200)] int startingBlocks = 20;
+        /// <summary>What Wick starts with.</summary>
+        static readonly (Block block, int count)[] Starter = { (Block.Moss, 20), (Block.Trunk, 10), (Block.Flower, 5) };
 
-        // First how many of every item, then which item each hotbar slot shows. One list, because it is saved as one.
-        readonly int[] counts = new int[Items.Length + BarSize];
+        // The mark, then item and count of every slot; item -1 is an empty one. One list, because it is saved as one.
+        readonly int[] pockets = new int[1 + Slots * 2];
         WickController wick;
         BlockWorld world;
         BlockEffects effects;
@@ -58,20 +62,39 @@ namespace Wickwild
         float breakAfter; // a click was for a creature; holding on goes through to the block
 
         public int Selected { get; private set; }
-        public int Count(int item) => counts[item];
-        /// <summary>The item a hotbar slot shows.</summary>
-        public int ItemIn(int slot) => counts[Items.Length + slot];
-        public Block Held => Items[ItemIn(Selected)];
+        /// <summary>The item in a slot; -1 for an empty one.</summary>
+        public int ItemIn(int slot) => pockets[1 + slot * 2];
+        public int CountIn(int slot) => pockets[2 + slot * 2];
+        /// <summary>How many of an item there are in all slots together.</summary>
+        public int Count(int item)
+        {
+            int sum = 0;
+            for (int i = 0; i < Slots; i++) if (ItemIn(i) == item && item >= 0) sum += CountIn(i);
+            return sum;
+        }
+        /// <summary>How many more of an item would fit.</summary>
+        public int Room(int item)
+        {
+            int sum = 0;
+            for (int i = 0; i < Slots; i++) sum += ItemIn(i) < 0 ? StackMost : ItemIn(i) == item ? StackMost - CountIn(i) : 0;
+            return sum;
+        }
+        void Set(int slot, int item, int count)
+        {
+            pockets[1 + slot * 2] = count > 0 ? item : -1;
+            pockets[2 + slot * 2] = Mathf.Max(0, count);
+        }
+        public Block Held => ItemIn(Selected) < 0 ? Block.Air : Items[ItemIn(Selected)];
         /// <summary>While the bag is open the mouse belongs to it.</summary>
         public static bool BagOpen { get; private set; }
         bool Planting => Held.IsPlant();
-        int HeldCount => counts[ItemIn(Selected)];
+        int HeldCount => CountIn(Selected);
         public int HeldLeft => HeldCount;
         /// <summary>Uses up one of what is in hand.</summary>
         public bool TakeHeld()
         {
             if (HeldCount <= 0) return false;
-            counts[ItemIn(Selected)]--;
+            Set(Selected, ItemIn(Selected), HeldCount - 1);
             Changed?.Invoke();
             return true;
         }
@@ -79,6 +102,54 @@ namespace Wickwild
         public event Action<int, int> Collected;
         /// <summary>A plant is in hand, which some animals like very much.</summary>
         public bool HoldsPlant => Planting && HeldCount > 0;
+        /// <summary>Only in build mode can blocks and plants be broken and placed. B turns it on and off.</summary>
+        public bool Building { get; private set; }
+        /// <summary>Building is lantern work: not while it is put away, and not while its flame is out fighting.</summary>
+        bool CanWork => Building && !WickController.LanternAway && !wick.LanternBurns;
+        /// <summary>A few words for the player.</summary>
+        public event Action<string> Told;
+        bool sees; // a block or plant is aimed at, in build mode or not
+
+        /// <summary>What the crosshair is on, in build mode or not.</summary>
+        public bool Aimed(out BlockHit hit)
+        {
+            hit = Target;
+            return sees;
+        }
+
+        /// <summary>Turns build mode on or off. It does not go on without the lantern in hand.</summary>
+        public void Build(bool on)
+        {
+            if (on && WickController.LanternAway)
+            {
+                effects.OnRefused();
+                Told?.Invoke("Take the lantern out first  (L)");
+                return;
+            }
+            if (Building == on) return;
+            Building = on;
+            progress = 0f;
+            effects.OnSelected();
+            Told?.Invoke(on ? "Build mode" : "Build mode off");
+            Changed?.Invoke();
+        }
+
+        /// <summary>Attacks wait until build mode is off, and this says so.</summary>
+        public void RefuseAttack()
+        {
+            effects.OnRefused();
+            Told?.Invoke("Press B to leave build mode first");
+        }
+
+        /// <summary>The blade hit a block and nothing broke: says once how to build.</summary>
+        public void HintBuild()
+        {
+            if (hinted || HasBroken || Building) return;
+            hinted = true;
+            Told?.Invoke("Press B to break and build");
+        }
+        bool hinted;
+
         public bool HasTarget { get; private set; }
         public BlockHit Target { get; private set; }
         /// <summary>The cell the next block would go into.</summary>
@@ -98,16 +169,17 @@ namespace Wickwild
             view = Camera.main.transform;
             orbit = view.GetComponent<OrbitCamera>();
             int[] saved = world.Pockets;
-            // Worlds from before there was a bag saved nine numbers and no hotbar.
-            int known = saved == null ? 0 : saved.Length <= BarSize ? saved.Length : Mathf.Min(saved.Length - BarSize, Items.Length);
-            for (int i = 0; i < Items.Length; i++) counts[i] = i < known ? saved[i] : startingBlocks;
-            for (int i = 0; i < BarSize; i++)
+            bool known = saved != null && saved.Length == pockets.Length && saved[0] == PocketMark;
+            pockets[0] = PocketMark;
+            for (int i = 0; i < Slots; i++)
             {
-                int item = saved != null && saved.Length > BarSize ? saved[saved.Length - BarSize + i] : i;
-                counts[Items.Length + i] = item >= 0 && item < Items.Length ? item : i;
+                int item = known ? saved[1 + i * 2] : -1;
+                Set(i, item, item >= 0 && item < Items.Length ? Mathf.Min(saved[2 + i * 2], StackMost) : 0);
             }
+            if (!known) for (int i = 0; i < Starter.Length; i++) Set(i, ItemOf(Starter[i].block), Starter[i].count);
             BagOpen = false;
-            world.Pockets = counts; // saved together with the world
+            world.Pockets = pockets; // saved together with the world
+            dropped = DroppedItems.Make(world, this);
         }
 
         static float Hardness(Block block)
@@ -124,14 +196,25 @@ namespace Wickwild
 
         void Collect(int item, int amount)
         {
-            if (item < 0) return;
-            counts[item] = Mathf.Min(counts[item] + amount, Most);
-            Collected?.Invoke(item, amount);
-            // Something new goes into a hotbar slot that has run out.
-            if (SlotWith(item) < 0)
-                for (int i = 0; i < BarSize; i++)
-                    if (counts[ItemIn(i)] == 0) { counts[Items.Length + i] = item; break; }
+            if (item < 0 || amount <= 0) return;
+            int left = amount;
+            // Onto stacks that are there already, then into free slots; the hotbar goes first.
+            for (int i = 0; i < Slots && left > 0; i++) if (ItemIn(i) == item) left -= Fill(i, item, left);
+            for (int i = 0; i < Slots && left > 0; i++) if (ItemIn(i) < 0) left -= Fill(i, item, left);
+            if (left < amount) Collected?.Invoke(item, amount - left);
+            if (left > 0)
+            {
+                dropped.Throw(item, left, view.forward); // what does not fit lies in front of Wick
+                Told?.Invoke("The bag is full");
+            }
             Changed?.Invoke();
+        }
+
+        int Fill(int slot, int item, int amount)
+        {
+            int fits = Mathf.Min(amount, StackMost - CountIn(slot));
+            Set(slot, item, CountIn(slot) + fits);
+            return fits;
         }
 
         public void Select(int slot)
@@ -143,20 +226,63 @@ namespace Wickwild
             Changed?.Invoke();
         }
 
-        int SlotWith(int item)
+        int SlotWith(int item, int first, int end)
         {
-            for (int i = 0; i < BarSize; i++) if (ItemIn(i) == item) return i;
+            for (int i = first; i < end; i++) if (ItemIn(i) == item) return i;
             return -1;
         }
 
-        /// <summary>Puts an item into a hotbar slot. If it was in another slot already, the two change places.</summary>
-        public void PutInBar(int item, int slot)
+        /// <summary>
+        /// Moves some of a stack to another slot. Onto the same item it adds up, into a free slot it makes a new stack,
+        /// and a whole stack changes places with something else. Returns how many moved.
+        /// </summary>
+        public int Move(int from, int to, int amount)
         {
-            int other = SlotWith(item);
-            if (other >= 0) counts[Items.Length + other] = ItemIn(slot);
-            counts[Items.Length + slot] = item;
+            int item = ItemIn(from), there = ItemIn(to);
+            amount = Mathf.Min(amount, CountIn(from));
+            if (from == to || item < 0 || amount <= 0) return 0;
+            if (there >= 0 && there != item)
+            {
+                if (amount < CountIn(from)) return 0;
+                int count = CountIn(to);
+                Set(to, item, amount);
+                Set(from, there, count);
+            }
+            else
+            {
+                amount = Fill(to, item, amount);
+                Set(from, item, CountIn(from) - amount);
+            }
             effects.OnSelected();
             Changed?.Invoke();
+            return amount;
+        }
+
+        /// <summary>Half of a stack goes into the next free slot, in the bag if there is one.</summary>
+        public void Split(int slot)
+        {
+            if (CountIn(slot) < 2) return;
+            int free = SlotWith(-1, BarSize, Slots);
+            if (free < 0) free = SlotWith(-1, 0, BarSize);
+            if (free < 0) effects.OnRefused();
+            else Move(slot, free, CountIn(slot) / 2);
+        }
+
+        DroppedItems dropped;
+        /// <summary>Throws things out of a slot into the world, in front of Wick. Returns how many.</summary>
+        public int Drop(int slot, int amount)
+        {
+            amount = Mathf.Min(amount, CountIn(slot));
+            if (amount <= 0 || wick.Vitals.Dead) { effects.OnRefused(); return 0; }
+            if (!dropped.Throw(ItemIn(slot), amount, view.forward))
+            {
+                effects.OnRefused();
+                Told?.Invoke("Too many things are lying around");
+                return 0;
+            }
+            Set(slot, ItemIn(slot), CountIn(slot) - amount);
+            Changed?.Invoke();
+            return amount;
         }
 
         public void OpenBag(bool open)
@@ -184,6 +310,11 @@ namespace Wickwild
                 HasTarget = CanPlace = false;
                 return;
             }
+            if (Building && WickController.LanternAway)
+            {
+                Build(false);
+                Told?.Invoke("Build mode off: the lantern is away");
+            }
             ReadInput(out bool placePressed);
             FindTarget();
             Break(Time.deltaTime);
@@ -205,7 +336,9 @@ namespace Wickwild
                 placePressed = false;
                 return;
             }
-            if (mouse != null)
+            if (Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame || Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame) Build(!Building);
+            if (CheatPanel.Open) ignoreMouse = true;
+            else if (mouse != null)
             {
                 // The click that catches the cursor again is not meant for the world.
                 if (Cursor.lockState != CursorLockMode.Locked && !Application.isBatchMode) ignoreMouse = true;
@@ -217,7 +350,7 @@ namespace Wickwild
                     float scroll = mouse.scroll.ReadValue().y;
                     if (scroll != 0f && !OrbitCamera.ZoomKeyHeld) Select(Selected - Math.Sign(scroll));
                     if (mouse.middleButton.wasPressedThisFrame) PickSlot();
-                    if (mouse.leftButton.wasPressedThisFrame && StrikeCreature()) { breakAfter = Time.time + 0.25f; breakHeld = false; }
+                    if (mouse.leftButton.wasPressedThisFrame && Strike()) { breakAfter = Time.time + 0.25f; breakHeld = false; }
                 }
             }
             Keyboard k = Keyboard.current;
@@ -226,11 +359,13 @@ namespace Wickwild
                 for (int i = 0; i < BarSize; i++) if (k[Key.Digit1 + i].wasPressedThisFrame) Select(i);
                 if (k.qKey.wasPressedThisFrame) Select(Selected - 1);
                 if (k.eKey.wasPressedThisFrame) Select(Selected + 1);
+                if (k.gKey.wasPressedThisFrame) Drop(Selected, 1);
             }
             Gamepad g = Gamepad.current;
             if (g != null)
             {
-                breakHeld |= g.rightTrigger.isPressed;
+                breakHeld |= g.rightTrigger.isPressed && Time.time >= breakAfter;
+                if (g.rightTrigger.wasPressedThisFrame && Strike()) { breakAfter = Time.time + 0.25f; breakHeld = false; }
                 placeHeld |= g.rightShoulder.isPressed;
                 if (g.dpad.left.wasPressedThisFrame) Select(Selected - 1);
                 if (g.dpad.right.wasPressedThisFrame) Select(Selected + 1);
@@ -243,16 +378,18 @@ namespace Wickwild
             if (!HasTarget) return;
             int item = ItemOf(Target.IsPlant ? world.PlantOf(Target.Cell) : Target.Block);
             if (item < 0) return;
-            int slot = SlotWith(item);
-            if (slot >= 0) Select(slot);
-            else if (counts[item] > 0) PutInBar(item, Selected);
+            int slot = SlotWith(item, 0, BarSize);
+            if (slot >= 0) { Select(slot); return; }
+            slot = SlotWith(item, BarSize, Slots);
+            if (slot >= 0) Move(slot, Selected, CountIn(slot));
         }
 
-        /// <summary>A click on a creature in front of everything else is for the creature, not for the block behind it.</summary>
-        bool StrikeCreature()
+        /// <summary>
+        /// Outside build mode every click is a blow. In build mode there are none.
+        /// </summary>
+        bool Strike()
         {
-            if (creatures == null) creatures = FindAnyObjectByType<Creatures>();
-            if (creatures == null || !wick.HandsFree) return false;
+            if (Building || !wick.HandsFree) return false;
             if (combat == null) combat = WickCombat.Of(this);
             return combat.Click(HasTarget);
         }
@@ -260,11 +397,13 @@ namespace Wickwild
         /// <summary>The place button on an animal: gives it the plant in hand, or pets it.</summary>
         bool TouchAnimal()
         {
+            Person person = wick.HandsFree ? TownLife.Aimed(view.position, view.forward, sees ? Vector3.Distance(view.position, Target.Point) : 14f) : null;
+            if (person != null) { person.Spoken(); return true; }
             if (creatures == null) creatures = FindAnyObjectByType<Creatures>();
             if (creatures == null || !wick.HandsFree) return false;
-            float far = HasTarget ? Vector3.Distance(view.position, Target.Point) : Vector3.Distance(view.position, transform.position + Vector3.up) + reach;
+            float far = sees ? Vector3.Distance(view.position, Target.Point) : Vector3.Distance(view.position, transform.position + Vector3.up) + reach;
             if (!creatures.Touch(view.position, view.forward, far, reach, HoldsPlant, out bool eaten)) return false;
-            if (eaten) { counts[ItemIn(Selected)]--; Changed?.Invoke(); }
+            if (eaten) TakeHeld();
             return true;
         }
 
@@ -272,7 +411,7 @@ namespace Wickwild
 
         void FindTarget()
         {
-            HasTarget = CanPlace = false;
+            sees = HasTarget = CanPlace = false;
             if (!wick.HandsFree) return;
 
             // Looks from the camera, but ignores whatever stands between the camera and Wick.
@@ -283,9 +422,11 @@ namespace Wickwild
             if (!orbit.FirstPerson && direction.y < -0.9f) start = chest;
             if (world.Look(start, direction, reach + 1f, out BlockHit hit) && Vector3.Distance(hit.Point, chest) <= reach)
             {
-                HasTarget = true;
+                sees = true;
                 Target = hit;
             }
+            if (!CanWork) return;
+            HasTarget = sees;
             CanPlace = FindPlace(start, direction);
         }
 
@@ -416,6 +557,14 @@ namespace Wickwild
                 HasBroken = true;
                 return;
             }
+            if (world.Carries(Target.Cell))
+            {
+                progress = 0f;
+                nextBreakTime = Time.time + 0.6f;
+                effects.OnRefused();
+                Told?.Invoke("This ground carries a house");
+                return;
+            }
             progress += dt * breakSpeed / Hardness(Target.Block);
             if (progress < 1f) return;
 
@@ -453,13 +602,13 @@ namespace Wickwild
             nextPlaceTime = Time.time + placeInterval;
             if (!CanPlace || HeldCount == 0)
             {
-                if (pressed && HeldCount == 0) effects.OnRefused();
+                if (pressed && CanWork && HeldCount == 0) effects.OnRefused();
                 return;
             }
             Block replaced = world.PlantOf(PlaceCell), held = Held;
             bool done = Planting ? world.PlacePlant(PlaceCell, held) : world.Place(PlaceCell, held);
             if (!done) return;
-            counts[ItemIn(Selected)]--;
+            TakeHeld();
             if (replaced != Block.Air) Collect(replaced);
             HasPlaced = true;
             Changed?.Invoke();

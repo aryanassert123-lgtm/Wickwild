@@ -28055,7 +28055,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 1884500573}
-  firstPerson: 1
+  firstPerson: 0
   firstPersonFieldOfView: 70
   eyeHeight: 1.5
   distance: 7.5

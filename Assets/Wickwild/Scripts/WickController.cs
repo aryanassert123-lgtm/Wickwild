@@ -173,7 +173,8 @@ namespace Wickwild
             else if (!vitals.MayRun) run = false; // out of breath: Wick walks until there is enough again
             if (crouch && !crouchHeld) crouchPressedTime = Time.time;
             crouchHeld = crouch;
-            Move(move, run, jump);
+            if (Flying) Fly(move, run, jump, crouch, Time.deltaTime);
+            else Move(move, run, jump);
             ReadLanternKey();
             Animate();
             bool goBack = !vitals.Dead && !GameMenu.Open && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
@@ -283,6 +284,7 @@ namespace Wickwild
             Vector3 carried = Drift(dt) * dt;
             // Animals are solid. This is zero when none is near, so it changes nothing about walking.
             Vector3 kept = Creatures.Around != null ? Creatures.Around.KeepOut(transform.position, planarVelocity * dt + carried, playerRadius, playerHeight, dt) : Vector3.zero;
+            if (TownLife.Active.Count > 0) kept += TownLife.KeepOut(transform.position, planarVelocity * dt + carried + kept, playerRadius, dt);
             CollisionFlags hit = body.Move(planarVelocity * dt + carried + kept + Vector3.up * rise);
             verticalSpeed = grounded ? 0f : nextSpeed;
             if ((hit & CollisionFlags.Above) != 0 && verticalSpeed > 0f) verticalSpeed = 0f;

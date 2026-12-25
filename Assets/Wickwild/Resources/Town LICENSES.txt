@@ -1,0 +1,8 @@
+The models in "Town Pieces.bytes" (houses, walls, towers, tents and small things) come from three model kits by Kenney (www.kenney.nl):
+
+  Fantasy Town Kit 2.0   https://opengameart.org/content/fantasy-town-kit
+  Castle Kit 2.0         https://opengameart.org/content/castle-kit
+  Survival Kit 2.0       https://opengameart.org/content/survival-kit
+
+License: Creative Commons Zero, CC0  http://creativecommons.org/publicdomain/zero/1.0/
+They may be used for anything, also in games that are sold. Naming Kenney is not required, but kind.

@@ -79,6 +79,7 @@ namespace Wickwild
         /// <summary>Animals stay in their own land. Those of the dark belong to every cave as well.</summary>
         public bool AtHome(Vector3 place)
         {
+            if (!Soul.Tame && Towns.Barred(world, Kind, place)) return false;
             if (Soul.Tame || herd.Paths.RegionAt(place) == Home) return true; // a friend goes where Wick goes
             if (!Kind.Snuffs) return false;
             Vector3Int c = world.CellAt(place);

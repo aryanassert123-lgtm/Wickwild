@@ -96,7 +96,7 @@ namespace Wickwild
             for (int g = 0, tries = 0; g < 4 && tries < 40; tries++)
             {
                 var spot = new Vector3((id.x + (float)random.NextDouble()) * Wide, here.y, (id.y + (float)random.NextDouble()) * Wide);
-                if (!world.LandAt(spot.x, spot.z) || !(Pick(Paths.RegionAt(spot), random, true) is Species s)) continue;
+                if (!world.LandAt(spot.x, spot.z) || !(Pick(Paths.RegionAt(spot), random, true) is Species s) || Towns.Barred(world, s, spot)) continue;
                 Family(s, Paths.RegionAt(spot), spot, random);
                 g++;
             }
@@ -160,7 +160,7 @@ namespace Wickwild
             // Goes about near its spot.
             Vector3 step = new Vector3((float)dice.NextDouble() - 0.5f, 0f, (float)dice.NextDouble() - 0.5f) * 5f + (s.Spot - s.Place) * 0.08f;
             step.y = 0f;
-            if (Paths.RegionAt(s.Place + step) == s.Home && world.LandAt(s.Place.x + step.x, s.Place.z + step.z)) s.Place += step;
+            if (Paths.RegionAt(s.Place + step) == s.Home && !Towns.Barred(world, Species.Of(s.Kind), s.Place + step) && world.LandAt(s.Place.x + step.x, s.Place.z + step.z)) s.Place += step;
             if (s.Hunger < 0.55f) return;
             if (kind.Rare > 0f) return;
             if (kind.Plants && (kind.Hunts.Length == 0 || kind.Flies || dice.NextDouble() < 0.5)) { s.Hunger = 0.12f; return; }
@@ -327,7 +327,7 @@ namespace Wickwild
             {
                 float far = go * 0.7f;
                 var at = s.Place + new Vector3(((float)dice.NextDouble() - 0.5f) * 2f * far, 0f, ((float)dice.NextDouble() - 0.5f) * 2f * far);
-                if (!world.KnownAt(at) || Paths.RegionAt(at) != s.Home) continue;
+                if (!world.KnownAt(at) || Paths.RegionAt(at) != s.Home || Towns.Barred(world, Species.Of(s.Kind), at)) continue;
                 Vector3Int c = world.CellAt(at);
                 c.y = world.TopOf(c.x, c.z);
                 if (c.y <= 0 || !Room(c, s.Kind)) continue;

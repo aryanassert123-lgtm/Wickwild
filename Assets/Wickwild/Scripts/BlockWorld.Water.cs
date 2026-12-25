@@ -132,7 +132,7 @@ namespace Wickwild
         }
 
         public Vector3Int CellAt(Vector3 worldPosition) => Vector3Int.FloorToInt(transform.InverseTransformPoint(worldPosition));
-        public bool SolidAt(Vector3Int cell) => Solid(cell);
+        public bool SolidAt(Vector3Int cell) => Solid(cell) || built.Count > 0 && built.Contains(cell);
         public bool IsSpring(Vector3Int cell) => Level(cell) == Source;
 
         void SetWater(Vector3Int c, byte level)

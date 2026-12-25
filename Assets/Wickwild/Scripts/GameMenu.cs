@@ -29,9 +29,9 @@ namespace Wickwild
 
         static readonly (string keys, string what)[] Keys =
         {
-            ("W A S D", "Walk"), ("Shift", "Run, uses breath"), ("Space", "Jump. Again in the air: glide"), ("C", "Slide while running, roll when landing"),
-            ("Left mouse", "Break, or blade of light (3 blows)"), ("Right mouse", "Place, feed or pet"), ("Scroll, 1 to 9", "Choose a slot"), ("Middle mouse", "Pick the block you look at"),
-            ("Tab", "Bag"), ("X", "Flame fox. In the air: hawk dive"), ("F", "Eat the plant in hand"), ("L", "Lantern away or out"), ("V", "Change the view"), ("Alt + scroll", "Zoom"), ("R", "Back to the start"),
+            ("W A S D", "Walk. With Shift: run, uses breath"), ("Space", "Jump. Again in the air: glide"), ("C", "Slide while running, roll when landing"),
+            ("Left mouse", "Blade of light, 3 blows"), ("Right mouse", "Feed or pet"), ("B", "Build mode: left breaks, right places"), ("Scroll, 1 to 9", "Choose a slot"), ("Middle mouse", "Pick the block you look at"),
+            ("Tab", "Bag. Drag things out of it to drop them"), ("G", "Drop one of what is in hand"), ("X", "Flame fox. In the air: hawk dive"), ("F", "Eat the plant in hand"), ("L", "Lantern away or out"), ("V", "Change the view. Alt + scroll: zoom"), ("R", "Back to the start"),
         };
 
         Page page;

@@ -9,7 +9,7 @@ namespace Wickwild
     /// The rules that shape the endless world: huge floating lands with open sky between them, hills, cliffs, mountains
     /// and caves. Everything follows from the seed and the place, so any part can be made at any time, in any order.
     /// </summary>
-    public static class LandShape
+    public static partial class LandShape
     {
         public const int Size = 32, Height = 192;
         public const byte SprigCode = (byte)Block.Sprig; // stored like a block, but it is a plant
@@ -24,6 +24,7 @@ namespace Wickwild
             public float Land;         // 0 open sky, 1 well inside a land
             public float Edge;         // blocks to the middle of the nearest sky channel
             public float Top, Bottom, Mount, Hills;
+            public float Town;         // 1 where the ground is flat for a town
         }
 
         static float Fbm(float2 p) => noise.snoise(p) * 0.6f + noise.snoise(p * 2.1f + 17f) * 0.27f + noise.snoise(p * 4.3f + 51f) * 0.13f;
@@ -34,7 +35,8 @@ namespace Wickwild
             return (float2)cell + 0.15f + 0.7f * new float2(Unit(h), Unit(h >> 16));
         }
 
-        public static Column At(float2 p, int seed)
+        /// <summary>The land as it would be without anybody living there.</summary>
+        public static Column Raw(float2 p, int seed)
         {
             float2 s = p + new float2(seed * 37.7f % 5000f, seed * 91.3f % 5000f);
             float2 bent = p + 60f * new float2(noise.snoise(s / 310f), noise.snoise(s / 310f + 71f));
@@ -78,7 +80,7 @@ namespace Wickwild
         /// <summary>Above zero is ground. Overhangs and lumps come from the 3D noise.</summary>
         static float Density(in Column c, float3 q)
         {
-            float amp = math.lerp(0.35f + 2.2f * c.Hills, 13f, c.Mount);
+            float amp = math.lerp(0.35f + 2.2f * c.Hills, 13f, c.Mount) * (1f - c.Town);
             float above = c.Top - q.y, below = q.y - c.Bottom;
             if (above < -amp * 1.5f || below < -4.5f || c.Land < 0.02f) return math.max(math.min(above, below), -20f) - (c.Land < 0.02f ? 20f : 0f);
             if (above > amp * 1.5f && below > 4.5f) return math.min(math.min(above, below), 20f);
@@ -178,12 +180,16 @@ namespace Wickwild
         struct Tree { public int X, Z, Tall, Ground; public byte Wood, Leaf; public Shape Shape; public uint Hash; }
 
         /// <summary>The one tree that may grow in each 8x8 patch, wherever it is asked from.</summary>
-        static bool TreeIn(int2 patch, int seed, int2 clear, out Tree tree)
+        static bool TreeIn(int2 patch, int seed, int2 clear, in TownSet towns, out Tree tree)
         {
             uint h = math.hash(new int3(patch, seed + 11));
             tree = new Tree { X = patch.x * TreeCell + 1 + (int)(h % 5), Z = patch.y * TreeCell + 1 + (int)((h >> 4) % 5), Hash = h };
             var p = new float2(tree.X, tree.Z);
-            if (math.distance(p, clear) < 7f) return false;
+            if (math.distance(p, clear) < 7f || InTown(p, towns, 7f, out _)) return false;
+            if (InTown(p, towns, 20f, out Town town)) // nor on the roads that lead there
+                for (int x = -4; x <= 4; x += 4)
+                for (int z = -4; z <= 4; z += 4)
+                    if (Floor(town, new int2(tree.X + x, tree.Z + z)) > 1) return false;
             Region region = RegionAt(p, seed, clear);
             float chance = 0.05f + 0.6f * math.smoothstep(-0.1f, 0.45f, Fbm(p / 170f + seed % 100 + 500f));
             if (region == Region.Sunflats) chance = 0.04f + chance * 0.16f;
@@ -218,6 +224,7 @@ namespace Wickwild
         {
             public int2 Origin, Clear;
             public int Seed;
+            public TownSet Towns;
             public NativeArray<byte> Blocks;
             public NativeArray<short> Top, Bottom; // highest open ground and lowest block of each column
 
@@ -230,7 +237,7 @@ namespace Wickwild
                 for (int z = 0; z < L; z++)
                 {
                     float2 p = Origin + new float2(x * 4 - Rim, z * 4 - Rim);
-                    Column c = At(p, Seed);
+                    Column c = At(p, Seed, Towns);
                     for (int y = 0; y < Levels; y++)
                     {
                         var q = new float3(p.x, y * 4, p.y);
@@ -243,6 +250,7 @@ namespace Wickwild
                             v.y = noise.snoise(far / new float3(75f, 38f, 75f) + 200f) + math.saturate((q.y - c.Top + 22f) / 20f) * 1.2f;
                             v.z = noise.snoise(far / new float3(66f, 42f, 66f) + 400f);
                             v.w = noise.snoise(far / new float3(66f, 42f, 66f) + 600f);
+                            if (c.Town > 0f && q.y > c.Top - 18f) v.z = math.lerp(v.z, 1f, math.saturate(c.Town * 3f)); // no cave opens under a house
                         }
                         net[(x * L + z) * Levels + y] = v;
                     }
@@ -275,6 +283,7 @@ namespace Wickwild
                 bool green = false;
                 int2 at = Origin + new int2(x, z);
                 Region region = RegionAt(at, Seed, Clear);
+                int floor = InTown(at, Towns, 16f, out Town town) ? Floor(town, at) : 0;
                 int4 made = Ground(region);
                 for (int y = Height - 1; y >= 0; y--)
                 {
@@ -290,7 +299,7 @@ namespace Wickwild
                         bool open = top == 0;
                         if (open) top = y + 1;
                         green = (open || (air >= 10 && y > top - 26)) && y < SnowLine + 6f * Unit(h);
-                        if (green && y + 1 < Height && Unit(h) < (region == Region.Sunflats ? 0.025f : region == Region.Cinderpeaks ? 0.05f : 0.06f + 0.24f * math.smoothstep(0f, 0.5f, noise.snoise((float2)at / 23f))))
+                        if (green && floor == 0 && y + 1 < Height && Unit(h) < (region == Region.Sunflats ? 0.025f : region == Region.Cinderpeaks ? 0.05f : 0.06f + 0.24f * math.smoothstep(0f, 0.5f, noise.snoise((float2)at / 23f))))
                             Blocks[start + y + 1] = PlantFor(region, at, Unit(h >> 16));
                         if (!open && !green && air >= 3)
                         {
@@ -316,6 +325,8 @@ namespace Wickwild
                         }
                     }
                     Blocks[start + y] = (byte)(green ? deep == 1 ? made.x : deep < 4 ? made.y : rock : deep == 1 && y + 1 == top && y >= SnowLine && region != Region.Cinderpeaks ? (int)Block.Frost : rock);
+                    if (deep == 1 && y + 1 == top && floor > 1 && math.abs(top - town.Level) < 12f)
+                        Blocks[start + y] = (byte)(floor == 3 && region != Region.Sunflats && region != Region.Cinderpeaks ? (int)Block.Soil : made.z);
                     bottom = y;
                 }
                 Top[x * Size + z] = (short)top;
@@ -329,7 +340,7 @@ namespace Wickwild
                 for (int px = low.x; px <= high.x; px++)
                 for (int pz = low.y; pz <= high.y; pz++)
                 {
-                    if (!TreeIn(new int2(px, pz), Seed, Clear, out Tree t)) continue;
+                    if (!TreeIn(new int2(px, pz), Seed, Clear, Towns, out Tree t)) continue;
                     t.X -= Origin.x;
                     t.Z -= Origin.y;
                     if (t.X < -Rim || t.Z < -Rim || t.X >= Size + Rim || t.Z >= Size + Rim) continue;
@@ -473,6 +484,7 @@ namespace Wickwild
 
             public int2 Origin, Clear;
             public int Seed;
+            public TownSet Towns;
             [ReadOnly] public NativeArray<float4> Look; // linear colour of every kind of block
             public NativeList<FarVertex> Vertices;
             public NativeList<int> Indices;
@@ -487,7 +499,7 @@ namespace Wickwild
                 for (int z = 0; z < P; z++)
                 {
                     float2 p = Origin + (new float2(x, z) - 1f) * Step;
-                    Column c = At(p, Seed);
+                    Column c = At(p, Seed, Towns);
                     ground[x * P + z] = -1;
                     if (c.Land < 0.02f) continue;
                     for (int y = 0; y < Levels; y++)
@@ -528,7 +540,7 @@ namespace Wickwild
                 for (int px = 0; px < Tile / TreeCell; px++)
                 for (int pz = 0; pz < Tile / TreeCell; pz++)
                 {
-                    if (!TreeIn(low + new int2(px, pz), Seed, Clear, out Tree t)) continue;
+                    if (!TreeIn(low + new int2(px, pz), Seed, Clear, Towns, out Tree t)) continue;
                     int2 at = new int2(t.X, t.Z) - Origin;
                     int top = ground[(at.x / Step + 1) * P + at.y / Step + 1];
                     if (top < 0 || top * Step >= SnowLine - 4f) continue;

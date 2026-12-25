@@ -15,7 +15,7 @@ namespace Wickwild
         CrosshairGraphic cross;
         Text[] counts;
         Text label;
-        int shown = -1;
+        int shown = -2;
         float labelUntil;
         BlockWorld world;
         GameMenu menu;
@@ -28,6 +28,7 @@ namespace Wickwild
         Text bagTitle, sign;
         Region region;
         bool regionKnown;
+        string inTown;
         float regionSince, signStart = -99f, nextRegionLook;
         static readonly string[] RegionNames = { "Puffwood", "Emberwood", "Frostfell", "Glowmere", "Sunflats", "Cinderpeaks" };
 
@@ -50,17 +51,17 @@ namespace Wickwild
                 Rect(counts[i], new Vector2(0.5f, 0.5f), new Vector2((i - (n - 1) * 0.5f) * (Slot + Gap) - 5f, 3f), new Vector2(Slot, Slot));
             }
             label = Label("Name", canvas.transform, font, 26, TextAnchor.MiddleCenter);
-            Rect(label, new Vector2(0.5f, 0f), new Vector2(0f, Bottom + Slot + 68f), new Vector2(500f, 36f));
+            Rect(label, new Vector2(0.5f, 0f), new Vector2(0f, Bottom + Slot + 84f), new Vector2(500f, 36f));
             sign = Label("Region", canvas.transform, font, 58, TextAnchor.MiddleCenter);
             Rect(sign, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(900f, 80f));
             sign.canvasRenderer.SetAlpha(0f);
 
             const int Across = BagGraphic.Across;
-            int rows = (BlockTool.Items.Length + Across - 1) / Across;
-            var area = new Vector2(Across * (Slot + Gap) + 40f, rows * (Slot + Gap) + 130f);
+            const int Rows = BlockTool.BagSize / Across;
+            var area = new Vector2(Across * (Slot + Gap) + 40f, Rows * (Slot + Gap) + 164f);
             bag = Child<BagGraphic>("Bag", canvas.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), area);
             bag.Setup(world, Slot, Gap);
-            bagCounts = new Text[BlockTool.Items.Length];
+            bagCounts = new Text[BlockTool.BagSize];
             for (int i = 0; i < bagCounts.Length; i++)
             {
                 bagCounts[i] = Label($"Bag Count {i + 1}", bag.transform, font, 19, TextAnchor.LowerRight);
@@ -69,24 +70,40 @@ namespace Wickwild
             bagTitle = Label("Bag Title", bag.transform, font, 36, TextAnchor.MiddleCenter);
             bagTitle.text = "Bag";
             Rect(bagTitle, new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(700f, 40f));
-            Text help = Label("Bag Help", bag.transform, words, 19, TextAnchor.MiddleCenter);
-            Rect(help, new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(760f, 30f));
-            help.text = "Click: put it in the chosen slot   ·   1 to 9: put it in that slot   ·   Tab: close";
+            Text help = Label("Bag Help", bag.transform, words, 18, TextAnchor.MiddleCenter);
+            Rect(help, new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(area.x - 40f, 56f));
+            help.lineSpacing = 1.15f;
+            help.text = "Drag: move   ·   Right drag: take half   ·   Drag out of the bag: drop\nRight click: split   ·   G: drop one   ·   1 to 9: send to that slot";
             bag.gameObject.SetActive(false);
             this.world = world;
             GameHud.Make(transform, canvas, tool, world);
             menu = GameMenu.Make(transform, tool, world);
+            CheatPanel.Make(transform, tool, world);
+            ghost = Child<GhostGraphic>("Dragged", canvas.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Slot, Slot));
+            ghost.Setup(world, Slot, Gap);
+            ghostCount = Label("Dragged Count", ghost.transform, font, 22, TextAnchor.LowerRight);
+            Rect(ghostCount, new Vector2(0.5f, 0.5f), new Vector2(2f, -6f), new Vector2(Slot, Slot));
+            ghost.gameObject.SetActive(false);
             arrow = Child<SignGraphic>("Region Line", canvas.transform, new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(420f, 12f));
             arrow.canvasRenderer.SetAlpha(0f);
             vitals = WickVitals.Of(tool);
 
             tool.Changed += Refresh;
+            tool.Told += Tell;
             Refresh();
         }
 
         void OnDestroy()
         {
-            if (tool != null) tool.Changed -= Refresh;
+            if (tool == null) return;
+            tool.Changed -= Refresh;
+            tool.Told -= Tell;
+        }
+
+        void Tell(string words)
+        {
+            label.text = words;
+            labelUntil = Time.time + 2.2f;
         }
 
         static T Child<T>(string label, Transform parent, Vector2 anchor, Vector2 position, Vector2 area) where T : Graphic
@@ -125,21 +142,21 @@ namespace Wickwild
         {
             for (int i = 0; i < counts.Length; i++)
             {
-                int count = tool.Count(tool.ItemIn(i));
+                int count = Left(i);
                 string amount = count > 0 ? count.ToString() : "";
                 if (counts[i].text != amount) counts[i].text = amount;
             }
             if (shown != tool.ItemIn(tool.Selected))
             {
                 shown = tool.ItemIn(tool.Selected);
-                label.text = BlockTool.ItemNames[shown];
+                label.text = shown < 0 ? "" : BlockTool.ItemNames[shown];
                 labelUntil = Time.time + 1.6f;
             }
-            bar.Show(tool);
+            bar.Show(tool, moved && Left(grabbed) == 0 ? grabbed : -1);
             if (bag.gameObject.activeSelf != BlockTool.BagOpen) bag.gameObject.SetActive(BlockTool.BagOpen);
             if (!BlockTool.BagOpen) return;
-            for (int i = 0; i < bagCounts.Length; i++) bagCounts[i].text = tool.Count(i) > 0 ? tool.Count(i).ToString() : "";
-            bag.Show(tool);
+            for (int i = 0; i < bagCounts.Length; i++) bagCounts[i].text = Left(BlockTool.BarSize + i) > 0 ? Left(BlockTool.BarSize + i).ToString() : "";
+            bag.Show(tool, moved && Left(grabbed) == 0 ? grabbed : -1);
         }
 
         void UseBag()
@@ -147,13 +164,96 @@ namespace Wickwild
             Mouse mouse = Mouse.current;
             if (mouse == null) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(bag.rectTransform, mouse.position.ReadValue(), null, out Vector2 point);
-            int item = bag.At(point);
-            bag.Hover(item);
-            bagTitle.text = item >= 0 ? BlockTool.ItemNames[item] : "Bag";
-            if (item < 0) return;
-            if (mouse.leftButton.wasPressedThisFrame) tool.PutInBar(item, tool.Selected);
-            if (Keyboard.current == null) return;
-            for (int i = 0; i < BlockTool.BarSize; i++) if (Keyboard.current[Key.Digit1 + i].wasPressedThisFrame) tool.PutInBar(item, i);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(bar.rectTransform, mouse.position.ReadValue(), null, out Vector2 onBar);
+            int slot = bar.At(onBar);
+            if (slot < 0) slot = bag.At(point);
+            bool inBag = bag.rectTransform.rect.Contains(point);
+            Drag(mouse, slot, inBag);
+            bag.Hover(slot);
+            bar.Hover(slot < BlockTool.BarSize ? slot : -1);
+            int item = slot >= 0 ? tool.ItemIn(slot) : -1;
+            bagTitle.text = moved && slot < 0 && !inBag ? "Drop it into the world" : moved ? BlockTool.ItemNames[tool.ItemIn(grabbed)] : item >= 0 ? BlockTool.ItemNames[item] : "Bag";
+            if (moved || slot < 0 || Keyboard.current == null) return;
+            if (Keyboard.current.gKey.wasPressedThisFrame) tool.Drop(slot, 1);
+            for (int i = 0; i < BlockTool.BarSize; i++) if (Keyboard.current[Key.Digit1 + i].wasPressedThisFrame) tool.Move(slot, i, tool.CountIn(slot));
+        }
+
+        // ---------------------------------------------------------------- dragging
+
+        GhostGraphic ghost;
+        Text ghostCount;
+        int grabbed = -1, carried; // the slot it was taken from, and how many
+        bool moved, half;
+        Vector2 grabbedAt;
+
+        /// <summary>What a slot shows: without what is being carried away from it.</summary>
+        int Left(int slot) => tool.CountIn(slot) - (moved && slot == grabbed ? carried : 0);
+
+        void Drag(Mouse mouse, int slot, bool inBag)
+        {
+            Vector2 at = mouse.position.ReadValue();
+            bool left = mouse.leftButton.wasPressedThisFrame, right = mouse.rightButton.wasPressedThisFrame;
+            if (grabbed < 0)
+            {
+                if (!left && !right || slot < 0) return;
+                if (left && slot < BlockTool.BarSize) tool.Select(slot);
+                if (tool.ItemIn(slot) < 0) return;
+                grabbed = slot;
+                grabbedAt = at;
+                half = !left;
+                moved = false;
+                return;
+            }
+            if (tool.ItemIn(grabbed) < 0) { LetGo(); return; }
+            if (!moved && (at - grabbedAt).magnitude > 9f)
+            {
+                moved = true;
+                carried = half ? (tool.CountIn(grabbed) + 1) / 2 : tool.CountIn(grabbed);
+                ghost.gameObject.SetActive(true);
+                ghost.transform.SetAsLastSibling();
+                Carry();
+            }
+            if (moved && RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)ghost.transform.parent, at, null, out Vector2 place)) ghost.rectTransform.anchoredPosition = place;
+            // The other button lays down one at a time.
+            if (moved && !half && right && carried > 0)
+            {
+                if (slot >= 0 && slot != grabbed) carried -= Lay(slot, 1);
+                else if (slot < 0 && !inBag) carried -= tool.Drop(grabbed, 1);
+                if (carried <= 0) { LetGo(); return; }
+                Carry();
+            }
+            if (half ? mouse.rightButton.isPressed : mouse.leftButton.isPressed) return;
+
+            int from = grabbed, amount = carried;
+            bool dragged = moved;
+            LetGo();
+            if (!dragged)
+            {
+                if (half) tool.Split(from);
+                else if (from >= BlockTool.BarSize) tool.Move(from, tool.Selected, tool.CountIn(from)); // a simple click
+            }
+            else if (slot >= 0) tool.Move(from, slot, amount);
+            else if (!inBag) tool.Drop(from, amount);
+        }
+
+        /// <summary>One of what is carried goes into a slot, but never changes places with something else.</summary>
+        int Lay(int slot, int amount) => tool.ItemIn(slot) < 0 || tool.ItemIn(slot) == tool.ItemIn(grabbed) ? tool.Move(grabbed, slot, amount) : 0;
+
+        void Carry()
+        {
+            ghost.Show(tool.ItemIn(grabbed), carried);
+            ghostCount.text = carried.ToString();
+            Refresh();
+        }
+
+        void LetGo()
+        {
+            grabbed = -1;
+            carried = 0;
+            moved = false;
+            ghost.gameObject.SetActive(false);
+            bar.Hover(-1);
+            Refresh();
         }
 
         /// <summary>Shows the name of a region when Wick has really arrived in it, not while walking along its border.</summary>
@@ -162,6 +262,12 @@ namespace Wickwild
             if (Time.time >= nextRegionLook)
             {
                 nextRegionLook = Time.time + 0.4f;
+                string here = Towns.Here(world, tool.transform.position);
+                if (here != inTown)
+                {
+                    inTown = here;
+                    if (here != null) { sign.text = here; signStart = Time.time; }
+                }
                 Region now = world.RegionAt(tool.transform.position);
                 if (regionKnown && now == region) regionSince = Time.time;
                 else if (!regionKnown || Time.time - regionSince > 1.5f)
@@ -185,7 +291,7 @@ namespace Wickwild
             label.canvasRenderer.SetAlpha(Mathf.Clamp01((labelUntil - Time.time) * 3f));
             cross.Show(tool.HasTarget, tool.CanPlace, tool.Progress);
             NameRegion();
-            if (!BlockTool.BagOpen) { bagSeen = 0f; return; }
+            if (!BlockTool.BagOpen) { bagSeen = 0f; if (grabbed >= 0) LetGo(); return; }
             bagSeen = Mathf.MoveTowards(bagSeen, 1f, Time.unscaledDeltaTime * 6f);
             bag.rectTransform.localScale = Vector3.one * (0.92f + 0.08f * Mathf.Sin(bagSeen * Mathf.PI * 0.5f) + 0.025f * Mathf.Sin(bagSeen * Mathf.PI));
             UseBag();
@@ -215,16 +321,34 @@ namespace Wickwild
         readonly int[] had = new int[BlockTool.BarSize], held = new int[BlockTool.BarSize];
         readonly float[] jump = new float[BlockTool.BarSize];
         bool known;
+        int hover = -1, hidden = -1; // hidden: carried away by the mouse
 
-        public void Show(BlockTool blockTool)
+        /// <summary>The slot at this place, or -1.</summary>
+        public int At(Vector2 point)
+        {
+            int n = BlockTool.BarSize;
+            for (int i = 0; i < n; i++)
+                if (Mathf.Abs(point.x - (i - (n - 1) * 0.5f) * (slot + gap)) < (slot + gap) * 0.5f && Mathf.Abs(point.y) < slot * 0.5f + 9f) return i;
+            return -1;
+        }
+
+        public void Hover(int over)
+        {
+            if (over == hover) return;
+            hover = over;
+            SetVerticesDirty();
+        }
+
+        public void Show(BlockTool blockTool, int without)
         {
             tool = blockTool;
+            hidden = without;
             if (selected < 0) frame = tool.Selected;
             if (selected != tool.Selected) lift = 0f;
             selected = tool.Selected;
             for (int i = 0; i < had.Length; i++)
             {
-                int item = tool.ItemIn(i), count = tool.Count(item);
+                int item = tool.ItemIn(i), count = tool.CountIn(i);
                 if (known && (item != held[i] || count > had[i])) jump[i] = 1f;
                 held[i] = item;
                 had[i] = count;
@@ -258,7 +382,8 @@ namespace Wickwild
             float width = n * slot + (n - 1) * gap;
             var tray = new Rect(-width * 0.5f - 9f, -slot * 0.5f - 9f, width + 18f, slot + 18f);
             UiKit.Pane(vh, tray, 20f, new Color(0.13f, 0.09f, 0.23f, 0.50f), new Color(0.13f, 0.09f, 0.23f, 0.72f));
-            for (int i = 0; i < n; i++) Pane(vh, new Vector2((i - (n - 1) * 0.5f) * (slot + gap), 0f), slot * 0.5f, new Color(0.24f, 0.17f, 0.35f, 0.78f));
+            if (hover >= 0) Pane(vh, new Vector2((hover - (n - 1) * 0.5f) * (slot + gap), 0f), slot * 0.5f + 4f, new Color(1f, 0.76f, 0.34f, 0.85f));
+            for (int i = 0; i < n; i++) Pane(vh, new Vector2((i - (n - 1) * 0.5f) * (slot + gap), 0f), slot * 0.5f, new Color(0.24f, 0.17f, 0.35f, i == hover ? 1f : 0.78f));
             var f = new Vector2((frame - (n - 1) * 0.5f) * (slot + gap), 5f * Mathf.Sin(lift * Mathf.PI * 0.5f));
             UiKit.Disc(vh, f, slot * 0.95f, new Color(1f, 0.70f, 0.30f, 0.34f), new Color(1f, 0.70f, 0.30f, 0f), 24);
             Pane(vh, f, slot * 0.5f + 5f, new Color(1f, 0.76f, 0.34f, 1f));
@@ -267,34 +392,58 @@ namespace Wickwild
             for (int i = 0; i < n; i++)
             {
                 int item = tool.ItemIn(i);
+                if (item < 0 || i == hidden) continue;
                 bool chosen = i == selected;
                 float hop = Mathf.Sin(jump[i] * Mathf.PI);
                 var centre = new Vector2((i - (n - 1) * 0.5f) * (slot + gap), (chosen ? 5f * Mathf.Sin(lift * Mathf.PI * 0.5f) + 5f * Mathf.Sin(lift * Mathf.PI) : 0f) + hop * 7f);
-                Item(vh, centre, (chosen ? 1.12f : 1f) * (1f + 0.22f * hop), BlockTool.Items[item], tool.Count(item) == 0 ? 0.25f : 1f);
+                Item(vh, centre, (chosen ? 1.12f : 1f) * (1f + 0.22f * hop), BlockTool.Items[item], 1f);
             }
         }
     }
 
-    /// <summary>All items in rows. Hotbar asks it what the mouse is on.</summary>
+    /// <summary>What is being dragged, under the mouse.</summary>
+    public class GhostGraphic : ItemGraphic
+    {
+        int item = -1;
+        bool some;
+
+        public void Show(int what, int count)
+        {
+            item = what;
+            some = count > 0;
+            SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            if (item < 0) return;
+            UiKit.Disc(vh, Vector2.zero, slot * 0.85f, new Color(1f, 0.70f, 0.30f, 0.42f), new Color(1f, 0.70f, 0.30f, 0f), 24);
+            Item(vh, Vector2.zero, 1.3f, BlockTool.Items[item], some ? 1f : 0.35f);
+        }
+    }
+
+    /// <summary>The slots of the bag in rows. Hotbar asks it what the mouse is on.</summary>
     public class BagGraphic : ItemGraphic
     {
         public const int Across = 9;
         BlockTool tool;
-        int hover = -1;
+        int hover = -1, hidden = -1;
 
+        /// <summary>Where a slot of the bag is, counted from 0.</summary>
         public Vector2 Place(int i)
         {
-            int rows = (BlockTool.Items.Length + Across - 1) / Across;
-            return new Vector2((i % Across - (Across - 1) * 0.5f) * (slot + gap), ((rows - 1) * 0.5f - i / Across) * (slot + gap));
+            const int Rows = BlockTool.BagSize / Across;
+            return new Vector2((i % Across - (Across - 1) * 0.5f) * (slot + gap), ((Rows - 1) * 0.5f - i / Across) * (slot + gap) + 10f);
         }
 
-        /// <summary>The item at this place, or -1.</summary>
+        /// <summary>The slot at this place, counted with the hotbar first, or -1.</summary>
         public int At(Vector2 point)
         {
-            for (int i = 0; i < BlockTool.Items.Length; i++)
+            for (int i = 0; i < BlockTool.BagSize; i++)
             {
                 Vector2 d = point - Place(i);
-                if (Mathf.Abs(d.x) < slot * 0.5f && Mathf.Abs(d.y) < slot * 0.5f) return i;
+                if (Mathf.Abs(d.x) < (slot + gap) * 0.5f && Mathf.Abs(d.y) < (slot + gap) * 0.5f) return BlockTool.BarSize + i;
             }
             return -1;
         }
@@ -306,9 +455,10 @@ namespace Wickwild
             SetVerticesDirty();
         }
 
-        public void Show(BlockTool blockTool)
+        public void Show(BlockTool blockTool, int without)
         {
             tool = blockTool;
+            hidden = without;
             SetVerticesDirty();
         }
 
@@ -321,12 +471,14 @@ namespace Wickwild
             UiKit.Box(vh, wide, new Color(0.10f, 0.06f, 0.20f, 0.45f));
             UiKit.Pane(vh, UiKit.Grow(area, 4f), 26f, new Color(0.42f, 0.30f, 0.50f, 0.95f));
             UiKit.Pane(vh, area, 24f, new Color(0.18f, 0.13f, 0.30f, 0.97f), new Color(0.11f, 0.07f, 0.20f, 0.97f));
-            for (int i = 0; i < BlockTool.Items.Length; i++)
+            for (int i = 0; i < BlockTool.BagSize; i++)
             {
                 Vector2 centre = Place(i);
-                if (i == hover) Pane(vh, centre, slot * 0.5f + 3f, new Color(1f, 0.76f, 0.34f, 1f));
+                int item = tool.ItemIn(BlockTool.BarSize + i);
+                bool over = BlockTool.BarSize + i == hover;
+                if (over) Pane(vh, centre, slot * 0.5f + 3f, new Color(1f, 0.76f, 0.34f, 1f));
                 Pane(vh, centre, slot * 0.5f, new Color(0.27f, 0.2f, 0.4f, 1f));
-                Item(vh, centre, i == hover ? 1.12f : 1f, BlockTool.Items[i], tool.Count(i) == 0 ? 0.25f : 1f);
+                if (item >= 0 && BlockTool.BarSize + i != hidden) Item(vh, centre, over ? 1.12f : 1f, BlockTool.Items[item], 1f);
             }
         }
     }

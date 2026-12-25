@@ -12,7 +12,7 @@ namespace Wickwild
         [SerializeField] WickController target;
 
         [Header("First Person (V switches)")]
-        [SerializeField] bool firstPerson = true;
+        [SerializeField] bool firstPerson = false;
         [SerializeField, Range(50f, 100f)] float firstPersonFieldOfView = 70f;
         [SerializeField, Range(1f, 1.6f)] float eyeHeight = 1.5f;
 
@@ -155,7 +155,7 @@ namespace Wickwild
             Mouse mouse = Mouse.current;
             if (mouse != null)
             {
-                if (mouse.leftButton.wasPressedThisFrame && !BlockTool.BagOpen && !GameMenu.Open) SetCursor(true);
+                if (mouse.leftButton.wasPressedThisFrame && !BlockTool.BagOpen && !GameMenu.Open && !CheatPanel.Open) SetCursor(true);
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
                     Vector2 delta = mouse.delta.ReadValue() * (mouseSensitivity * GameOptions.Part(GameOptions.Kind.Mouse));

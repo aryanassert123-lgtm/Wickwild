@@ -77,11 +77,13 @@ namespace Wickwild
         public float Swing => move == null || move == Cast ? 1f : Mathf.InverseLerp(move.Start, move.End, At);
         public int Blow => Mathf.Max(0, blow);
         public bool Sweeping => move != null && move != Cast && At > move.From && At < move.To;
+        /// <summary>The blade is out, or the fox, or the hawk. People do not like that.</summary>
+        public bool Fighting => move != null || falling || FlameAway;
         public bool FlameAway => run != Run.None && run != Run.Waiting;
         public Vector3 FlamePlace => flame;
         public string FoxNow => run.ToString();
         public float Wait => run != Run.None ? 1f : Mathf.Clamp01((nextThrow - Time.time) / 0.9f);
-        public bool InAir => !wick.IsGrounded && !wick.IsSwimming && wick.AirTime > 0.18f;
+        public bool InAir => !WickController.Flying && !wick.IsGrounded && !wick.IsSwimming && wick.AirTime > 0.18f;
         public bool JustFell => Time.time - starAt < 0.1f;
 
         void Awake()
@@ -125,7 +127,7 @@ namespace Wickwild
 
         Vector3 Chest => transform.position + Vector3.up * 1.0f;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        bool Ready => !vitals.Dead && !GameMenu.Open && !BlockTool.BagOpen && !Journey.Travelling;
+        bool Ready => !vitals.Dead && !GameMenu.Open && !BlockTool.BagOpen && !CheatPanel.Open && !Journey.Travelling;
         bool FirstPerson => orbit != null && orbit.FirstPerson;
 
         // ---------------------------------------------------------------- whom it can reach
@@ -210,7 +212,10 @@ namespace Wickwild
             whipped = whirls = false;
             landed = false;
             struck.Clear();
+            people.Clear();
             path.Clear();
+            touched.Clear();
+            swinging = stopped = false;
             trailSeed = Random.value;
             facing = Flat(eye.forward).normalized;
             wick.PlayMove(next.State, true, next.Start * next.Length / next.Rate, 9f); // ended by EndMove, because the pace changes
@@ -234,6 +239,7 @@ namespace Wickwild
             if (t < move.From) wick.Lean(move.Coil, 420f);
             else if (t < move.To) wick.Lean(move.Whip, move.Whole ? 420f : 760f);
             else wick.Lean(move.Rest, 110f);
+            if (stopped && t < move.To) wick.Lean(move.Rest, 320f); // thrown back by what it hit
             if (!whipped && t >= move.From)
             {
                 whipped = true;
@@ -253,6 +259,8 @@ namespace Wickwild
                 if (!landed && t >= move.Hit)
                 {
                     landed = true;
+                    Mow(Chest, move.Whole ? 2.7f : 2.4f, Mathf.Min(move.Wide, 80f) + (move.Whole ? 100f : 0f));
+                    Probe();
                     if (move.Whole)
                     {
                         blaze.Ring(transform.position + Vector3.up * 0.1f, 0.7f, 1.9f, 0.3f, 0.3f);
@@ -260,7 +268,7 @@ namespace Wickwild
                         Shake(0.25f);
                     }
                 }
-                if (again && t >= move.Next && Ready && wick.HandsFree) { Strike(); return; }
+                if (again && t >= move.Next && Ready && !tool.Building && wick.HandsFree) { Strike(); return; }
             }
             else if (!landed && t >= Cast.Hit)
             {
@@ -271,15 +279,23 @@ namespace Wickwild
         }
 
         /// <summary>Everyone the comet passes.</summary>
+        readonly HashSet<Person> people = new HashSet<Person>();
+
         void Reap()
         {
+            if (TownLife.Strike(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, people, p => world.Free(Chest, p)))
+            {
+                feel.PlaySound(feel.Sounds.Hurt, 0.5f);
+                Freeze(move.Freeze * 0.6f);
+                Shake(0.2f);
+            }
             Creatures all = Creatures.Around;
             if (all == null) return;
             bool any = false;
             for (int i = all.Everyone.Count - 1; i >= 0; i--)
             {
                 Creature c = all.Everyone[i];
-                if (!Counts(c) || struck.Contains(c) || Gap(c) > (move.Whole ? 3f : 2.7f) || Vector3.Angle(facing, Flat(c.Centre - Chest)) > move.Wide && Gap(c) > 0.4f) continue;
+                if (!Counts(c) || struck.Contains(c) || Gap(c) > (move.Whole ? 3f : 2.7f) || !Open(c, Chest) || Vector3.Angle(facing, Flat(c.Centre - Chest)) > move.Wide && Gap(c) > 0.4f) continue;
                 struck.Add(c);
                 Land(c, move.Harm * (weakBlow ? 0.5f : 1f), Chest, move.Push, move.Whole ? 1.5f : 1.05f);
                 any = true;
@@ -288,6 +304,151 @@ namespace Wickwild
             if (!any) return;
             Freeze(move.Freeze);
             Shake(move.Whole ? 0.45f : 0.27f);
+        }
+
+        // ---------------------------------------------------------------- the blade and the world
+
+        const float Clear = 0.14f; // how far the blade stays above the ground
+        readonly HashSet<Vector3Int> touched = new HashSet<Vector3Int>();
+        readonly List<Vector3Int> cut = new List<Vector3Int>();
+        Vector3 lastGrip, lastTip;
+        bool swinging, stopped;
+
+        /// <summary>Where the blade ends, for tests.</summary>
+        public Vector3 BladeTip { get; private set; }
+        /// <summary>The blade hit a block.</summary>
+        public event Action<Vector3Int> Struck;
+
+        /// <summary>No wall stands between a blow and an animal.</summary>
+        bool Open(Creature c, Vector3 from) => Gap(c) < 0.3f || world.Free(from, c.Centre) || world.Free(from + Vector3.up * 0.5f, c.Centre + Vector3.up * 0.4f);
+
+        /// <summary>A low swing skims over the ground instead of going into it.</summary>
+        void AboveGround(ref Vector3 grip, ref Vector3 tip)
+        {
+            if (!wick.IsGrounded) return;
+            float floor = transform.position.y + Clear, length = Vector3.Distance(grip, tip);
+            grip.y = Mathf.Max(grip.y, floor);
+            if (tip.y >= floor) return;
+            Vector3 flat = Flat(tip - grip);
+            float down = grip.y - floor, full = Mathf.Sqrt(Mathf.Max(0f, length * length - down * down));
+            Vector3 way = flat.sqrMagnitude > 0.0004f ? flat.normalized : facing;
+            tip = grip + way * Mathf.Lerp(flat.magnitude, full, 0.75f) + Vector3.down * down;
+        }
+
+        /// <summary>The first block on the way from one place to another.</summary>
+        bool Wall(Vector3 from, Vector3 to, out Vector3Int cell, out Vector3 point)
+        {
+            float far = Vector3.Distance(from, to);
+            int steps = Mathf.CeilToInt(far / 0.06f);
+            for (int i = 0; i <= steps; i++)
+            {
+                point = Vector3.Lerp(from, to, steps == 0 ? 0f : (float)i / steps);
+                cell = world.CellAt(point);
+                if (world.SolidAt(cell)) return true;
+            }
+            cell = default;
+            point = to;
+            return false;
+        }
+
+        /// <summary>The blade as far as the first block, but never shorter than a share of itself.</summary>
+        Vector3 Cut(Vector3 grip, Vector3 tip, float least)
+        {
+            if (!Wall(grip, tip, out _, out Vector3 point)) return tip;
+            float length = Vector3.Distance(grip, tip);
+            return Vector3.MoveTowards(grip, tip, Mathf.Max(Vector3.Distance(grip, point) - 0.08f, length * least));
+        }
+
+        /// <summary>Everything the blade passed since the last frame, also when it moved far in between.</summary>
+        void Sweep(Vector3 grip, Vector3 tip, float t)
+        {
+            if (Time.deltaTime <= 0f) return;
+            bool sharp = t > move.From && t < move.To;
+            if (sharp)
+            {
+                Vector3 a = swinging ? lastTip - lastGrip : tip - grip, b = tip - grip;
+                int parts = Mathf.Clamp(Mathf.CeilToInt(Vector3.Angle(a, b) / 9f), 1, 16);
+                for (int i = 1; i <= parts; i++)
+                {
+                    float f = (float)i / parts;
+                    Vector3 from = Vector3.Lerp(swinging ? lastGrip : grip, grip, f), to = from + Vector3.Slerp(a, b, f);
+                    if (wick.IsGrounded) to.y = Mathf.Max(to.y, transform.position.y + Clear);
+                    if (Wall(from, to, out Vector3Int cell, out Vector3 point)) Clash(cell, point);
+                }
+            }
+            swinging = sharp;
+            lastGrip = grip;
+            lastTip = tip;
+        }
+
+        /// <summary>A block that is aimed at from close by is hit, even where the swing itself goes past it.</summary>
+        void Probe()
+        {
+            if (touched.Count > 0 || !tool.Aimed(out BlockHit hit) || hit.IsPlant || !world.SolidAt(hit.Cell) || Vector3.Distance(hit.Point, Chest) > 2.6f) return;
+            if (FirstPerson || hit.Normal.y == 0) Clash(hit.Cell, hit.Point);
+        }
+
+        /// <summary>The blade meets a block: it rings, chips fly, and nothing behind it is hit.</summary>
+        void Clash(Vector3Int cell, Vector3 point)
+        {
+            if (touched.Count >= 4 || !touched.Add(cell)) return;
+            Block block = world.IsBuilt(cell) ? Block.Stone : world.BlockIn(cell); // the wall of a house rings like stone
+            Vector3 back = (Chest - point).normalized;
+            bool first = touched.Count == 1;
+            blaze.Burst(point + back * 0.05f, back + Vector3.up * 0.6f, first ? 7 : 3, FirstPerson ? 2.2f : 3.4f);
+            effects.Scatter(point + back * 0.12f, world.Palette(block), (first ? 0.30f : 0.20f) * (FirstPerson ? 0.6f : 1f), true);
+            Struck?.Invoke(cell);
+            if (!first) return;
+            stopped = !move.Whole;
+            blaze.Impact(point + back * 0.08f, 0.6f);
+            feel.PlayBlock(block, 1f);
+            feel.PlaySound(feel.Sounds.Land, 0.6f);
+            Freeze(0.04f);
+            Shake(move.Whole ? 0.3f : 0.18f);
+            if (wick.IsGrounded && !wick.Walking) wick.Knock(back * 1.6f);
+            if (block.IsWood()) Rustle(cell);
+            tool.HintBuild();
+        }
+
+        /// <summary>A blow against a trunk shakes a few leaves loose.</summary>
+        void Rustle(Vector3Int trunk)
+        {
+            int left = 3;
+            for (int i = 0; i < 60 && left > 0; i++)
+            {
+                Vector3Int c = trunk + new Vector3Int(Random.Range(-3, 4), Random.Range(1, 10), Random.Range(-3, 4));
+                Block leaf = world.BlockIn(c);
+                if (!leaf.IsLeaf() || world.SolidAt(c + Vector3Int.down)) continue;
+                effects.Scatter(world.CellCenter(c) + Vector3.down * 0.6f, world.Palette(leaf), 0.5f, true);
+                left--;
+            }
+            feel.PlayBlock(Block.CoralPuff, 0.6f);
+        }
+
+        /// <summary>Cuts grass, flowers and mushrooms in front, and Wick keeps them.</summary>
+        void Mow(Vector3 from, float far, float angle)
+        {
+            cut.Clear();
+            Vector3Int middle = world.CellAt(transform.position + Vector3.up * 0.3f);
+            int around = Mathf.CeilToInt(far);
+            for (int x = -around; x <= around; x++)
+            for (int z = -around; z <= around; z++)
+            for (int y = -1; y <= 1; y++)
+            {
+                Vector3Int c = middle + new Vector3Int(x, y, z);
+                if (!world.PlantAt(c)) continue;
+                Vector3 to = world.CellCenter(c) - from, flat = Flat(to);
+                if (flat.magnitude > far || flat.magnitude > 0.7f && Vector3.Angle(facing, flat) > angle || !world.Free(from, from + to)) continue;
+                cut.Add(c);
+            }
+            if (cut.Count == 0) return;
+            for (int i = 0; i < cut.Count; i++)
+            {
+                Block plant = world.PlantOf(cut[i]);
+                if (i < 5) effects.BurstPlant(cut[i], plant, i > 1);
+                tool.Collect(plant);
+            }
+            world.PickPlants(cut);
         }
 
         void Shake(float amount) { if (orbit != null) orbit.Shake(amount); }
@@ -332,6 +493,7 @@ namespace Wickwild
         public void Special()
         {
             if (!Ready || run != Run.None || falling || Time.time < nextThrow || move == Cast) return;
+            if (tool.Building) { tool.RefuseAttack(); return; }
             Spirits();
             if (InAir || wick.IsGliding)
             {
@@ -565,13 +727,14 @@ namespace Wickwild
             feel.PlaySound(feel.Sounds.Burst, 0.7f);
             Shake(0.7f);
             Freeze(0.08f);
+            Mow(feet + Vector3.up, wide * 0.7f, 180f);
             Creatures all = Creatures.Around;
             if (all == null) return;
             if (all.Marks != null) all.Marks.Break(feet, 1.8f + high * 0.09f, new Color(0.55f, 0.42f, 0.50f), 10f, high > 3f);
             for (int i = all.Everyone.Count - 1; i >= 0; i--)
             {
                 Creature c = all.Everyone[i];
-                if (Counts(c) && Gap(c) < wide && Mathf.Abs(c.Centre.y - feet.y) < 3.2f) Land(c, 3f + high * 0.35f, feet, 11f, 1.1f);
+                if (Counts(c) && Gap(c) < wide && Mathf.Abs(c.Centre.y - feet.y) < 3.2f && Open(c, feet + Vector3.up * 1.2f)) Land(c, 3f + high * 0.35f, feet, 11f, 1.1f);
             }
         }
 
@@ -627,7 +790,14 @@ namespace Wickwild
             if (blowing && hand != null && chainOut > 0.03f)
             {
                 Vector3 grip = hand.position, tip = grip + hand.up * (0.28f + move.Chain * chainOut);
-                Vector3 seenGrip = SeenGrip(grip), seenTip = Seen(tip);
+                AboveGround(ref grip, ref tip);
+                Sweep(grip, tip, t);
+                Vector3 seenGrip = SeenGrip(grip), seenTip;
+                // What it cannot pass, it does not reach into. In first person that counts for the blade before the eyes.
+                if (FirstPerson) seenTip = Cut(seenGrip, Seen(tip), 0.6f);
+                else seenTip = Cut(grip, tip, 0f);
+                tip = Cut(grip, tip, 0f);
+                BladeTip = tip;
                 if (Time.deltaTime > 0f && t > move.From - 0.02f && t < move.To + 0.06f) path.Add((tip, Time.time)); // the swing itself, not the drawing back
                 blaze.Blade(seenGrip, seenTip, move.Whole ? 0.1f : 0.085f, Mathf.Clamp01(chainOut * 3f) * (weakBlow ? 0.6f : 1f));
             }
@@ -656,7 +826,9 @@ namespace Wickwild
                 for (int k = 0; k < parts; k++)
                 {
                     float f = (float)k / parts;
-                    line.Add((Seen(pivot + Vector3.Slerp(a - pivot, b - pivot, f)), Mathf.Clamp01((Time.time - Mathf.Lerp(ta, tb, f)) / lasts)));
+                    Vector3 at = pivot + Vector3.Slerp(a - pivot, b - pivot, f);
+                    at.y = Mathf.Max(at.y, Mathf.Min(a.y, b.y)); // the arc does not dip into the ground
+                    line.Add((Seen(at), Mathf.Clamp01((Time.time - Mathf.Lerp(ta, tb, f)) / lasts)));
                 }
             }
             line.Add((Seen(path[path.Count - 1].at), 0f));

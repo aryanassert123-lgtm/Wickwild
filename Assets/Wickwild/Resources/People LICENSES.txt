@@ -1,0 +1,9 @@
+The people in "Town People.bytes" (bodies, heads, hats, capes, weapons and animations) come from:
+
+  KayKit : Adventurers Character Pack 1.0 by Kay Lousberg (www.kaylousberg.com)
+  https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+
+The hoe, hammer, shovel and axe come from the Survival Kit 2.0 by Kenney (www.kenney.nl).
+
+License of both: Creative Commons Zero, CC0  http://creativecommons.org/publicdomain/zero/1.0/
+The crown was made for Wickwild.

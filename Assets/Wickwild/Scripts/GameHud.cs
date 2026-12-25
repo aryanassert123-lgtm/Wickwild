@@ -51,7 +51,7 @@ namespace Wickwild
             UiKit.Fill(edges.rectTransform);
             edges.Setup(vitals);
 
-            bars = UiKit.Child<VitalsGraphic>("Flame and Breath", canvas.transform, new Vector2(0.5f, 0f), new Vector2(0f, 114f), new Vector2(650f, 34f));
+            bars = UiKit.Child<VitalsGraphic>("Flame and Breath", canvas.transform, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(650f, 34f));
             bars.Setup(vitals, wick);
             healthNumber = UiKit.Label("Flame Number", bars.transform, true, 19, TextAnchor.MiddleRight, new Vector2(0.5f, 0.5f), new Vector2(-44f, 0f), new Vector2(60f, 30f));
 
@@ -60,8 +60,8 @@ namespace Wickwild
             letters = new Text[8];
             string[] names = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
             for (int i = 0; i < 8; i++) { letters[i] = UiKit.Label("Way " + names[i], compass.transform, true, i % 2 == 0 ? 23 : 15, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(50f, 30f)); letters[i].text = names[i]; }
-            placeNames = new Text[2];
-            for (int i = 0; i < 2; i++) placeNames[i] = UiKit.Label("Place " + i, compass.transform, false, 16, TextAnchor.UpperCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -38f), new Vector2(260f, 24f));
+            placeNames = new Text[3];
+            for (int i = 0; i < 3; i++) placeNames[i] = UiKit.Label("Place " + i, compass.transform, false, 16, TextAnchor.UpperCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -38f), new Vector2(260f, 24f));
 
             notes = UiKit.Child<PickupGraphic>("Picked Up", canvas.transform, new Vector2(1f, 0f), new Vector2(-170f, 250f), new Vector2(280f, 330f));
             notes.Setup(world, 44f, 0f);
@@ -77,9 +77,13 @@ namespace Wickwild
             foes = UiKit.Child<FoeGraphic>("Foes", edgeCanvas.transform, Vector2.zero, Vector2.zero, Vector2.zero);
             UiKit.Fill(foes.rectTransform);
             foes.Setup(combat);
+            UiKit.Fill(UiKit.Child<SpeechGraphic>("Speech", edgeCanvas.transform, Vector2.zero, Vector2.zero, Vector2.zero).rectTransform);
             power = UiKit.Child<PowerGraphic>("Power", canvas.transform, new Vector2(0.5f, 0f), new Vector2(386f, 59f), new Vector2(64f, 64f));
             power.Setup(combat);
             UiKit.Label("Power Key", power.transform, true, 17, TextAnchor.MiddleCenter, new Vector2(1f, 0f), new Vector2(-7f, 9f), new Vector2(26f, 24f)).text = "X";
+            var build = UiKit.Child<BuildGraphic>("Build Mode", canvas.transform, new Vector2(0.5f, 0f), new Vector2(-386f, 59f), new Vector2(64f, 64f));
+            build.Setup(tool);
+            UiKit.Label("Build Key", build.transform, true, 17, TextAnchor.MiddleCenter, new Vector2(1f, 0f), new Vector2(-7f, 9f), new Vector2(26f, 24f)).text = "B";
 
             GameOptions.Changed += Fit;
             Fit();
@@ -124,9 +128,21 @@ namespace Wickwild
             Prompt(dt);
         }
 
+        Town town;
+        bool townKnown;
+        string townName = "";
+        float nextTown;
+
         void TurnCompass()
         {
             float yaw = Camera.main.transform.eulerAngles.y;
+            if (Time.time >= nextTown)
+            {
+                nextTown = Time.time + 1f;
+                townKnown = Towns.Nearest(world, wick.transform.position, out town);
+                if (townKnown) townName = Towns.NameOf(town);
+            }
+            compass.Town(townKnown, new Vector2(town.Middle.x - wick.transform.position.x, town.Middle.y - wick.transform.position.z), town.Radius);
             compass.Turn(yaw, wick.transform.position, world.StartColumn);
             for (int i = 0; i < 8; i++)
             {
@@ -136,14 +152,14 @@ namespace Wickwild
                 c.a = CompassGraphic.Seen(off) * (i % 2 == 0 ? 1f : 0.6f);
                 letters[i].color = c;
             }
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 3; i++)
             {
                 bool shown = compass.PlaceAt(i, out float off, out float far);
                 placeNames[i].enabled = shown && Mathf.Abs(off) < 16f;
                 if (!placeNames[i].enabled) continue;
-                placeNames[i].text = (i == 0 ? "Start  " : "Your flame went out here  ") + Mathf.RoundToInt(far);
+                placeNames[i].text = (i == 0 ? "Start  " : i == 2 ? townName + "  " : "Your flame went out here  ") + Mathf.RoundToInt(far);
                 placeNames[i].rectTransform.anchoredPosition = new Vector2(CompassGraphic.X(off), -36f);
-                placeNames[i].color = UiKit.Clear(i == 0 ? UiKit.Gold : UiKit.Mist, Mathf.InverseLerp(16f, 9f, Mathf.Abs(off)));
+                placeNames[i].color = UiKit.Clear(i == 0 ? UiKit.Gold : i == 2 ? UiKit.Cream : UiKit.Mist, Mathf.InverseLerp(16f, 9f, Mathf.Abs(off)));
             }
         }
 
@@ -157,7 +173,9 @@ namespace Wickwild
                 if (creatures == null) creatures = Creatures.Around;
                 Transform eye = Camera.main.transform;
                 Creature seen = creatures != null && !BlockTool.BagOpen && wick.HandsFree ? creatures.LookedAt(eye.position, eye.forward, 12f, 5.5f) : null;
-                if (seen != null && !seen.Dead && Time.time - seen.HitAt > 6f && !seen.Kind.Flies && !seen.Kind.Snuffs)
+                Person person = !BlockTool.BagOpen && wick.HandsFree ? TownLife.Aimed(eye.position, eye.forward, 14f) : null;
+                if (person != null) { button = "RMB"; words = $"{person.Name}, {TownTalk.JobName(person.Job)}"; }
+                else if (seen != null && !seen.Dead && Time.time - seen.HitAt > 6f && !seen.Kind.Flies && !seen.Kind.Snuffs)
                 {
                     button = "RMB";
                     words = tool.HoldsPlant && seen.Kind.Plants ? $"Feed the {seen.Kind.Name}" : $"Pet the {seen.Kind.Name}";
@@ -188,6 +206,40 @@ namespace Wickwild
         }
         bool promptWanted;
         int written = -1;
+    }
+
+    /// <summary>Bright while build mode is on, dim while it is off, and nearly gone while the lantern is away.</summary>
+    public class BuildGraphic : Graphic
+    {
+        public override Texture mainTexture => UiKit.Icons;
+        BlockTool tool;
+        float lit, pop = 1f;
+        bool on, away;
+
+        public void Setup(BlockTool of) => tool = of;
+
+        void Update()
+        {
+            if (tool == null) return;
+            bool busy = away != WickController.LanternAway || pop < 1f || lit != (on ? 1f : 0f);
+            away = WickController.LanternAway;
+            if (on != tool.Building) { on = tool.Building; pop = 0f; busy = true; }
+            lit = Mathf.MoveTowards(lit, on ? 1f : 0f, Time.deltaTime * 6f);
+            pop = Mathf.MoveTowards(pop, 1f, Time.deltaTime * 3.5f);
+            if (busy) SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            Vector2 c = rectTransform.rect.center;
+            float jump = Mathf.Sin(pop * Mathf.PI);
+            Color rim = Color.Lerp(new Color(0.42f, 0.30f, 0.50f, 0.95f), UiKit.Gold, lit);
+            if (lit > 0f) UiKit.Disc(vh, c, 52f, new Color(1f, 0.70f, 0.30f, 0.40f * lit), new Color(1f, 0.70f, 0.30f, 0f), 28);
+            UiKit.Disc(vh, c, 36f + jump * 6f, rim, rim, 28);
+            UiKit.Disc(vh, c, 32f, new Color(0.24f, 0.17f, 0.35f, 0.96f), new Color(0.13f, 0.09f, 0.23f, 0.96f), 28);
+            UiKit.Icon(vh, c, 42f * (1f + 0.25f * jump), 0, new Color(1f, 1f, 1f, away ? 0.15f : Mathf.Lerp(0.4f, 1f, lit)));
+        }
     }
 
     /// <summary>What X does right now, and how long until it is ready again.</summary>
@@ -223,6 +275,72 @@ namespace Wickwild
             UiKit.Disc(vh, r.center, 32f, new Color(0.24f, 0.17f, 0.35f, 0.96f), new Color(0.13f, 0.09f, 0.23f, 0.96f), 28);
             UiKit.Arc(vh, r.center, 32f, 36f, 0f, 360f * (1f - wait), UiKit.Gold, UiKit.Gold);
             UiKit.Icon(vh, r.center, 46f * (1f + 0.25f * pop), air ? UiKit.SlamIcon : UiKit.ThrowIcon, new Color(1f, 1f, 1f, wait > 0f ? 0.4f : 1f));
+        }
+    }
+
+    /// <summary>What people say, over their heads. The nearest ones are heard best.</summary>
+    public class SpeechGraphic : Graphic
+    {
+        const int Most = 6;
+        readonly List<Text> texts = new List<Text>();
+        readonly List<(Rect area, float alpha, Vector2 foot)> panes = new List<(Rect, float, Vector2)>();
+        bool drawn;
+
+        protected override void Start()
+        {
+            base.Start();
+            if (!Application.isPlaying) return;
+            for (int i = 0; i < Most; i++)
+            {
+                Text t = UiKit.Label("Words " + i, transform, false, 19, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 60f));
+                t.horizontalOverflow = HorizontalWrapMode.Wrap;
+                t.color = UiKit.Ink;
+                UnityEngine.Object.Destroy(t.GetComponent<Outline>());
+                t.enabled = false;
+                texts.Add(t);
+            }
+        }
+
+        void LateUpdate()
+        {
+            Camera c = Camera.main;
+            if (c == null || texts.Count == 0) return;
+            panes.Clear();
+            TownLife.Words.RemoveAll(w => Time.time > w.Until);
+            int used = 0;
+            Rect r = rectTransform.rect;
+            foreach (TownLife.Said w in TownLife.Words)
+            {
+                if (used >= Most) break;
+                Vector3 head = w.Who.Place + Vector3.up * (1.95f * w.Who.Size + w.Who.Rise), v = c.WorldToViewportPoint(head);
+                if (v.z < 0.4f || v.z > 20f || v.x < -0.05f || v.x > 1.05f || v.y < -0.05f || v.y > 1.1f) continue;
+                Text t = texts[used++];
+                t.enabled = true;
+                if (t.text != w.Text) t.text = w.Text;
+                float wide = Mathf.Min(300f, t.preferredWidth + 4f), high = t.preferredHeight;
+                float pop = Mathf.Clamp01((Time.time - w.From) * 7f), a = Mathf.Min(pop, Mathf.Clamp01((w.Until - Time.time) * 4f));
+                var foot = new Vector2(Mathf.Lerp(r.xMin, r.xMax, v.x), Mathf.Lerp(r.yMin, r.yMax, v.y));
+                var area = new Rect(foot.x - wide * 0.5f - 14f, foot.y + 14f + 8f * pop, wide + 28f, high + 16f);
+                t.rectTransform.sizeDelta = new Vector2(wide + 2f, high + 4f);
+                t.rectTransform.anchoredPosition = area.center - r.center;
+                t.canvasRenderer.SetAlpha(a);
+                panes.Add((area, a, foot));
+            }
+            for (int i = used; i < texts.Count; i++) texts[i].enabled = false;
+            if (panes.Count > 0 || drawn) SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            drawn = panes.Count > 0;
+            foreach (var (area, a, foot) in panes)
+            {
+                Color rim = UiKit.Clear(new Color(0.42f, 0.30f, 0.50f), 0.95f * a), paper = UiKit.Clear(UiKit.Cream, 0.96f * a);
+                UiKit.Pane(vh, UiKit.Grow(area, 3f), 11f, rim);
+                UiKit.Quad(vh, new Vector2(foot.x - 9f, area.yMin), new Vector2(foot.x + 9f, area.yMin), new Vector2(foot.x, area.yMin - 13f), new Vector2(foot.x, area.yMin - 13f), rim, rim, rim, rim);
+                UiKit.Pane(vh, area, 9f, paper);
+            }
         }
     }
 
@@ -546,8 +664,8 @@ float blow = wick.WantsToRun && !tired ? Mathf.Sin(clock * 13f) : 0f;
         WickVitals vitals;
         DayNight day;
         float yaw;
-        readonly float[] turned = new float[2], away = new float[2];
-        readonly bool[] known = new bool[2];
+        readonly float[] turned = new float[3], away = new float[3]; // the start, where the flame went out, the nearest town
+        readonly bool[] known = new bool[3];
 
         public void Setup(WickVitals of, DayNight sky)
         {
@@ -574,6 +692,12 @@ float blow = wick.WantsToRun && !tired ? Mathf.Sin(clock * 13f) : 0f;
             SetVerticesDirty();
         }
 
+        public void Town(bool there, Vector2 to, float radius)
+        {
+            known[2] = there;
+            if (there) Mark(2, to, radius);
+        }
+
         void Mark(int i, Vector2 to, float near)
         {
             away[i] = to.magnitude;
@@ -597,13 +721,24 @@ float blow = wick.WantsToRun && !tired ? Mathf.Sin(clock * 13f) : 0f;
                 if (seen > 0f) UiKit.Box(vh, new Rect(c.x + X(off) - 1f, c.y - 5f, 2f, 10f), UiKit.Clear(UiKit.Mist, 0.75f * seen));
             }
             UiKit.Quad(vh, c + new Vector2(-6f, 21f), c + new Vector2(6f, 21f), c + new Vector2(0f, 13f), c + new Vector2(0f, 13f), UiKit.Gold, UiKit.Gold, UiKit.Gold, UiKit.Gold);
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 3; i++)
             {
                 if (!known[i]) continue;
                 // Places behind Wick wait at the end of the strip.
                 float off = Mathf.Clamp(turned[i], -View * 0.96f, View * 0.96f), seen = Mathf.Abs(turned[i]) > View * 0.96f ? 0.5f : 1f;
                 Vector2 at = c + new Vector2(X(off), -17f);
-                if (i == 0)
+                if (i == 2)
+                {
+                    // Two roofs.
+                    Color roof = UiKit.Clear(UiKit.Cream, seen);
+                    foreach (float x in new[] { -5f, 5f })
+                    {
+                        float up = x > 0f ? 3f : 0f;
+                        UiKit.Box(vh, new Rect(at.x + x - 4f, at.y - 5f, 8f, 7f + up), roof);
+                        UiKit.Quad(vh, at + new Vector2(x - 6f, 1f + up), at + new Vector2(x, 9f + up), at + new Vector2(x + 6f, 1f + up), at + new Vector2(x, 1f + up), roof, roof, roof, roof);
+                    }
+                }
+                else if (i == 0)
                 {
                     UiKit.Pane(vh, new Rect(at.x - 6f, at.y - 5f, 12f, 10f), 1f, UiKit.Clear(UiKit.Gold, seen));
                     UiKit.Quad(vh, at + new Vector2(-9f, 4f), at + new Vector2(0f, 13f), at + new Vector2(9f, 4f), at + new Vector2(0f, 4f), UiKit.Clear(UiKit.Gold, seen), UiKit.Clear(UiKit.Gold, seen), UiKit.Clear(UiKit.Gold, seen), UiKit.Clear(UiKit.Gold, seen));
