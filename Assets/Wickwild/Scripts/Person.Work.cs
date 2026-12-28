@@ -164,7 +164,7 @@ namespace Wickwild
         {
             // Whoever works outside leaves the goods there for the cart.
             // Those who work outside also find their tools there.
-            bool outside = Load != Good.None ? Load != Good.Tools && Life.Work.Far(Place) : g == Good.Tools && (chore != null && (chore.On != null ? Life.Work.Far(chore.On.At) : chore.Do == Task.Hunt) || chore != null && chore.Do == Task.Return && Life.Work.Far(Place));
+            bool outside = Load != Good.None ? Load != Good.Tools && Life.Work.Far(Place) : g == Good.Tools && (chore != null && (chore.On != null ? Life.Work.Far(chore.On.At) : chore.Do == Task.Hunt) || chore != null && chore.Do == Task.Return && Life.Work.Far(Place)) || g == Good.Wood && chore != null && chore.Do == Task.Saw && Life.Work.Far(chore.On.At);
             Vector3 at = Life.Work.PileAt(g, Index, out float yaw, outside);
             atDepot = outside;
             Set(at, yaw, "PickUp", seconds, "");
@@ -200,7 +200,7 @@ namespace Wickwild
                 case Task.Saw:
                     switch (chore.Phase)
                     {
-                        case 0: return work.Have[1] >= 1f && ToPile(Good.Wood);
+                        case 0: return work.TrunksFor(on) >= 1f && ToPile(Good.Wood);
                         case 1: Set(on.P(-1.7f, -0.75f), 90f * on.Turn, "PickUp", 0.9f, ""); return true;
                         case 2: SetSwing(Sawing, on.P(-1.7f, 0f), 90f * on.Turn); return true;
                         case 3: return ToPile(Good.Planks, 0.95f);
@@ -355,7 +355,7 @@ namespace Wickwild
                     break;
                 case Task.Fell: more = on.Down; break;
                 case Task.Saw:
-                    if (chore.Phase == 0) { if (!work.Spend(Good.Wood, 1f)) { more = false; break; } Take(Good.Wood, 1); }
+                    if (chore.Phase == 0) { if (!work.TakeTrunk(on)) { more = false; break; } Take(Good.Wood, 1); }
                     else if (chore.Phase == 1) { Load = Good.None; on.Step = 1; }
                     else if (chore.Phase == 2) { on.Step = 0; Take(Good.Planks, 2); Wear(0.10f); }
                     else { Deliver(); more = false; }

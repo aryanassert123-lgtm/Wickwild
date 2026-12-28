@@ -349,7 +349,7 @@ namespace Wickwild
             }
             // What others are making already counts as if it were there, so not everybody does the same.
             float coming = 0f, stones = 0f, planks = 0f, meals = 0f, tools = 0f, meat = 0f, herbs = Outside[9];
-            coming += Outside[1]; stones += Outside[3];
+            coming += Outside[1]; stones += Outside[3]; planks += Outside[2];
             foreach (Person p in life.All)
                 switch (p.Chore?.Do)
                 {
@@ -383,7 +383,7 @@ namespace Wickwild
                         else if (p.Grown >= 1f) Offer(Task.Harvest, p, p.At, 0.35f + 0.65f * Need(Good.Crops), 1, "The harvest is ripe!");
                         else if (p.Wet <= 0f) Offer(Task.Water, p, p.At, 0.55f, 1, "The ground is dry. Nothing grows without water.");
                         break;
-                    case Plot.Sort.Trestle: if (Have[1] >= 1f) Offer(Task.Saw, p, p.At, Need(Good.Planks, planks) * 0.9f, 1, "The builders wait for planks."); break;
+                    case Plot.Sort.Trestle: if (TrunksFor(p) >= 1f) Offer(Task.Saw, p, p.At, Need(Good.Planks, planks) * 0.9f, 1, "The builders wait for planks."); break;
                     case Plot.Sort.Anvil: if (Have[1] >= 1f && Have[3] >= 1f) Offer(Task.Forge, p, p.At, Need(Good.Tools, tools), 1, "Tools wear out. Somebody has to make new ones."); break;
                     case Plot.Sort.Kitchen:
                         if (Have[4] >= 4f || Have[5] >= 2f) Offer(Task.Cook, p, p.At, Need(Good.Meals, meals), 2, Low(Good.Meals) ? "People are hungry and the pot is empty!" : "I cook for everybody.");
@@ -424,6 +424,16 @@ namespace Wickwild
         // ---------------------------------------------------------------- what work does
 
         public void Add(Good g, float amount) { Have[(int)g] = Mathf.Max(0f, Have[(int)g] + amount); if (amount > 0f) Made[(int)g] += amount; TownMemory.Changed(); }
+        /// <summary>Trunks a saw can use. The one outside the wall takes them from the depot beside it, not from the warehouse far away.</summary>
+        public float TrunksFor(Plot saw) => Far(saw.At) ? Outside[(int)Good.Wood] : Have[(int)Good.Wood];
+        public bool TakeTrunk(Plot saw)
+        {
+            if (!Far(saw.At)) return Spend(Good.Wood, 1f);
+            if (Outside[(int)Good.Wood] < 1f) return false;
+            Outside[(int)Good.Wood]--;
+            TownMemory.Changed();
+            return true;
+        }
         public bool Spend(Good g, float amount)
         {
             if (Have[(int)g] < amount) return false;
