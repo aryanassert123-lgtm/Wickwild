@@ -30,7 +30,16 @@ namespace Wickwild
 
         class Part { public Raw[] Fine, Plain; public ushort[] FineOrder, PlainOrder; }
         public struct Clip { public int First, Count; }
-        public class Body { public Mesh Fine, Plain; }
+        /// <summary>Both meshes are only made when somebody is really seen like that.</summary>
+        public class Body
+        {
+            internal List<string> Names;
+            internal bool Crown;
+            internal string Label;
+            Mesh fine, plain;
+            public Mesh Fine => fine != null ? fine : fine = Join(Names, true, Crown, Label);
+            public Mesh Plain => plain != null ? plain : plain = Join(Names, false, Crown, Label);
+        }
 
         static Dictionary<string, Part> parts;
         static readonly Dictionary<string, Clip> clips = new Dictionary<string, Clip>();
@@ -94,7 +103,7 @@ namespace Wickwild
             foreach (string p in new[] { "Body", "ArmLeft", "ArmRight", "LegLeft", "LegRight" }) names.Add(words[0] + " " + p);
             bool crown = false;
             for (int i = 1; i < words.Length; i++) if (words[i] == "Crown") crown = true; else if (words[i].Length > 0) names.Add(words[i]);
-            return bodies[recipe] = new Body { Fine = Join(names, true, crown, recipe), Plain = Join(names, false, crown, recipe) };
+            return bodies[recipe] = new Body { Names = names, Crown = crown, Label = recipe };
         }
 
         static int Pack(Vector3 v) => ((sbyte)Mathf.RoundToInt(v.x * 127f) & 255) | ((sbyte)Mathf.RoundToInt(v.y * 127f) & 255) << 8 | ((sbyte)Mathf.RoundToInt(v.z * 127f) & 255) << 16;

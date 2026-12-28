@@ -8,7 +8,7 @@ namespace Wickwild
     /// Everybody who lives in one town. Who they are follows from the seed, so the same people live in the same houses every
     /// time. They only exist while Wick is near; then each one is where they would be at this hour.
     /// </summary>
-    public class TownLife : IDisposable
+    public partial class TownLife : IDisposable
     {
         public const float SeenTo = 105f;
 
@@ -24,6 +24,10 @@ namespace Wickwild
         public readonly Town Town;
         public readonly string Name;
         public readonly TownWays Ways;
+        /// <summary>The store and the work of the town. Camps have none.</summary>
+        public TownWork Work { get; private set; }
+        public TownLaw Law { get; private set; }
+        public WickController Body { get; private set; }
         public readonly List<House> Homes = new List<House>();
         public readonly List<Person> All = new List<Person>();
         public bool Bandits { get; private set; }
@@ -31,8 +35,52 @@ namespace Wickwild
         public float Hour { get; private set; }
         public Vector3 Wick { get; private set; }
         public bool WickArmed { get; private set; }
+        /// <summary>Hours that pass in one second.</summary>
+        public float Pace { get; private set; }
+        /// <summary>The middle of the town.</summary>
+        public Vector3 Square { get; private set; }
+        /// <summary>Every fourth day everybody goes to the market, and in the evening there is a feast.</summary>
+        public bool MarketDay => Town.Kind > 1 && ((int)DayNight.Days + (int)(Town.Seed % 4)) % 4 == 0;
+        public bool Feast => MarketDay && Hour > 17f;
         public bool WickFlies => WickController.Flying;
         public Vector3? Danger { get; private set; }
+        /// <summary>The beast that is in the town or just outside, once somebody has seen it.</summary>
+        public Creature Beast { get; private set; }
+        public bool Alarmed => Beast != null && !Beast.Dead && Time.time < alarmUntil;
+        public int Defenders { get { int n = 0; foreach (Person p in All) if (p.Chore != null && p.Chore.Do == Task.Defend) n++; return n; } }
+        /// <summary>The next moment at which somebody may strike, so that blows come one after the other.</summary>
+        public float NextStrike;
+        float alarmUntil;
+        public void Calm() { alarmUntil = 0f; Danger = null; }
+
+        /// <summary>Nobody knows of a beast before somebody has seen it. Guards see further than others.</summary>
+        void Watch()
+        {
+            if (Beast == null || Beast.Dead) return;
+            Person first = null;
+            float least = float.MaxValue;
+            foreach (Person p in All)
+            {
+                if (p.Now == Person.State.Sleep) continue;
+                float far = Vector3.Distance(p.Place, Beast.Centre), sight = p.Job == Job.Guard ? 30f : 17f;
+                if (far < sight && far < least) { least = far; first = p; }
+            }
+            if (first == null) return;
+            if (!Alarmed) Say(first, first.Job == Job.Guard ? "A beast! Guards, to me!" : "Help! A beast! Guards!", 3.4f);
+            alarmUntil = Time.time + 12f;
+        }
+
+        /// <summary>The way of the guards: eight places along the wall, by the gates and the corners.</summary>
+        public bool Round(int i, System.Random chance, out Vector3 at, out float outward)
+        {
+            i = ((i % 8) + 8) % 8;
+            float far = Town.Kind == 4 ? 82f : Town.Kind == 3 ? 52f : 26f;
+            var d = new Vector3(i is 7 or 0 or 1 ? 1f : i is 3 or 4 or 5 ? -1f : 0f, 0f, i is 1 or 2 or 3 ? 1f : i is 5 or 6 or 7 ? -1f : 0f);
+            at = new Vector3(Town.Middle.x + 0.5f, Town.Level, Town.Middle.y + 0.5f) + d * (Town.Kind == 2 && (i & 1) == 1 ? far * 0.7f : far);
+            outward = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            return Ways.Open(at) || Ways.Somewhere(chance, at, 7f, out at);
+        }
+        public int RoundNear(Vector3 p) => Mathf.RoundToInt(Mathf.Atan2(p.z - Town.Middle.y, p.x - Town.Middle.x) * Mathf.Rad2Deg / 45f);
 
         readonly BlockWorld world;
         readonly TownLook look;
@@ -41,7 +89,7 @@ namespace Wickwild
         readonly Dictionary<Person, int> beds = new Dictionary<Person, int>();
         readonly Transform root;
         readonly Material fine, plain;
-        readonly System.Random luck;
+        System.Random luck;
         List<Built> things; // until the places are known
         int furnished;
         DayNight day;
@@ -55,8 +103,43 @@ namespace Wickwild
         }
         float nextDanger, armedUntil;
         int turn;
+        public readonly List<Vector3> Playgrounds = new List<Vector3>();
+        /// <summary>Buildings with a name. It can be read at the door.</summary>
+        public readonly List<(string name, Vector3 at)> Landmarks = new List<(string, Vector3)>();
+        public Vector3 Hall { get; private set; }
+        public Vector3 Barracks { get; private set; }
+        public Vector3 Inn { get; private set; }
+        public bool HasHall { get; private set; }
+        void Landmark(string name, Built b) => Landmarks.Add((name, b.At + Quaternion.Euler(0f, 90f * b.Turn, 0f) * new Vector3(3.6f, 0f, b.Made.Door.z)));
 
-        public TownLife(Town town, string name, TownLook colours, List<Built> built, BlockWorld blocks, Transform parent, Material near, Material simple)
+        /// <summary>Who does the work that came to the town later. Always the same people, as long as they live.</summary>
+        void Appoint(List<Person> all)
+        {
+            if (Work == null) return;
+            void Name(Job job, int want)
+            {
+                foreach (Person p in all) if (p.Job == job && !p.Gone) want--;
+                foreach (Person p in all)
+                {
+                    if (want <= 0) return;
+                    if (p.Job != Job.Citizen || p.Gone || p.Raider) continue;
+                    p.Job = job;
+                    want--;
+                }
+            }
+            if (Work.HasDepot) Name(Job.Carter, Town.Kind == 4 ? 3 : 2);
+            if (HasHall) { Name(Job.Steward, 1); Name(Job.Clerk, Town.Kind == 4 ? 2 : 1); }
+        }
+
+        void Read()
+        {
+            foreach (var (name, at) in Landmarks) if ((at - Wick).sqrMagnitude < 4.2f * 4.2f) Show(name, at + Vector3.up * 2.9f, 0.6f);
+        }
+
+        /// <summary>Everybody close to Wick.</summary>
+        public List<Person> Close2 => near;
+
+        public TownLife(Town town, string name, TownLook colours, List<Built> built, BlockWorld blocks, Transform parent, Material near, Material simple, Material walls)
         {
             Town = town;
             Name = name;
@@ -69,12 +152,17 @@ namespace Wickwild
             Bandits = town.Is == TownKind.Camp && town.Seed % 3 != 0; // two camps of three
             Ways = new TownWays(town, blocks);
             things = built;
+            Square = new Vector3(town.Middle.x, town.Level, town.Middle.y);
+            if (town.Kind > 1) Law = new TownLaw(this, blocks);
+            if (town.Kind > 1) Work = new TownWork(this, colours, parent, walls, new System.Random((int)(town.Seed & 0x7fffffff) ^ 6101)); // its own luck: who lives here must never depend on the work
         }
 
         public void Dispose()
         {
             Active.Remove(this);
-            Words.RemoveAll(w => w.Who.Life == this);
+            Words.RemoveAll(w => w.Who != null && w.Who.Life == this);
+            if (Wedding.a != null) { Marry(Wedding.a, Wedding.b, All); Wedding = default; }
+            Work?.Dispose(); // first, while it is known who carries what
             foreach (Person p in All) p.End();
             All.Clear();
             coming.Clear();
@@ -88,11 +176,11 @@ namespace Wickwild
             Quaternion q = Quaternion.Euler(0f, 90f * b.Turn, 0f);
             Vector3 P(float x, float z) => b.At + q * new Vector3(x, 0f, z);
             float Y(float yaw) => 90f * b.Turn + yaw; // 90 looks to the front, +x
-            void Put(float x, float z, float yaw, string clip, float rate, Job? job, bool tool = false, bool rest = false, float rise = 0f)
+            void Put(float x, float z, float yaw, string clip, float rate, Job? job, bool tool = false, What use = What.Work, float rise = 0f)
             {
                 Vector3 at = P(x, z);
-                if (!rest && !Ways.Open(at)) return;
-                spots.Add(new Spot { At = at, Yaw = Y(yaw), Clip = clip, Rate = rate, For = job, Tool = tool, Rest = rest, Rise = rise });
+                if (use != What.Sit && use != What.Tavern && !Ways.Open(at) && !Ways.Open(P(x * 1.6f, z * 1.6f))) return;
+                spots.Add(new Spot { At = at, Yaw = Y(yaw), Clip = clip, Rate = rate, For = job, Tool = tool, Use = use, Rise = rise, Stall = b.Design.StartsWith("stall") ? Work?.Stalls.Find(s => s.At == b.At) : null });
             }
             switch (b.Design.Split(' ')[0])
             {
@@ -104,20 +192,25 @@ namespace Wickwild
                     Homes.Add(new House { Out = P(3.2f, 0f), In = P(2.2f, 0f), InYaw = Y(90f), Bed = P(-0.2f, 0.1f), BedYaw = Y(90f), Aside = q * new Vector3(0f, 0f, 0.6f), BedRise = 0.22f });
                     break;
                 case "stall":
-                    Put(-1.5f, 0f, 90f, "Idle", 1f, Job.Merchant);
-                    Put(1.9f, 0f, -90f, "Interact", 0.7f, null);
+                    Put(-1.2f, 0f, 90f, "Idle", 1f, Job.Merchant);
+                    Put(1.5f, 0f, -90f, "Interact", 0.7f, null, false, What.Shop);
                     break;
-                case "bench": Put(1.35f, 0f, -90f, "1H_Melee_Attack_Chop", 0.9f, Job.Smith, true); break;
-                case "wood": Put(-1.9f, 0f, 90f, "1H_Melee_Attack_Chop", 0.75f, Job.Woodcutter, true); break;
-                case "crates": Put(1.8f, 0f, -90f, "PickUp", 0.7f, null); break;
+                case "jail": if (Law != null) Law.Cell = b.At; break;
+                case "seat": foreach (float at in new[] { -0.45f, 0.45f }) Put(0f, at, 90f, "Sit_Chair_Idle", 1f, null, false, What.Sit, 0.13f); break;
+                case "playground": Playgrounds.Add(b.At); break;
+                case "hall": Landmark("City hall", b); Hall = P(1.2f, b.Made.Door.z); Desk = P(1.0f, b.Made.Door.z < -4f ? 2f : -2f); HasHall = true; break;
+                case "barracks": Landmark("Barracks", b); Barracks = P(5.0f, 0f); yardYaw = Y(90f); yardSide = q * Vector3.forward; break;
+                case "inn": Landmark("Inn", b); Inn = P(1.4f, b.Made.Door.z); foreach (float at in new[] { -1f, 1f }) { Put(0.2f, b.Made.Door.z + at, 90f, "Idle", 1f, null, false, What.Tavern); Put(-1.6f, b.Made.Door.z + at, 90f, "Sit_Floor_Idle", 1f, null, false, What.Tavern); } break;
+                case "chapel": Landmark("Chapel", b); for (int i = 0; i < 4; i++) Put(i % 2 * 1.4f - 1.6f, -1f + i / 2 * 2f, 270f, "Sit_Floor_Idle", 1f, null, false, What.Sit); break;
                 case "fountain": case "great":
+                    Square = b.At;
                     float half = b.Design[0] == 'g' ? 3.5f : 2.5f;
                     for (int i = 0; i < 8; i++)
                     {
                         float a = i * 45f + 22.5f;
                         Vector3 d = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-                        if (i % 2 == 0) Put(d.x * (half + 0.75f), d.z * (half + 0.75f), a, "Sit_Floor_Idle", 1f, null, false, true);
-                        else Put(d.x * (half + 0.8f), d.z * (half + 0.8f), a + 180f, "Idle", 1f, null);
+                        if (i % 2 == 0) Put(d.x * (half + 0.75f), d.z * (half + 0.75f), a, "Sit_Floor_Idle", 1f, null, false, What.Sit);
+                        else Put(d.x * (half + 0.8f), d.z * (half + 0.8f), a + 180f, "Idle", 1f, null, false, What.Sit);
                     }
                     break;
                 case "gate": foreach (float s in new[] { -2.7f, 2.7f }) Put(2.7f, s, 90f, "2H_Melee_Idle", 0.7f, Job.Guard, true); break;
@@ -133,10 +226,25 @@ namespace Wickwild
                         for (int k = -1; k <= 1; k += 2)
                         {
                             Vector3 at = d * 2.72f + Quaternion.Euler(0f, 90f, 0f) * d * (0.55f * k);
-                            Put(at.x, at.z, Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg, "Sit_Chair_Idle", 1f, null, false, true, 0.22f);
+                            Put(at.x, at.z, Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg, "Sit_Chair_Idle", 1f, null, false, What.Sit, 0.22f);
                         }
                         Vector3 e = Quaternion.Euler(0f, 60f, 0f) * d * 3.1f;
-                        Put(e.x, e.z, Mathf.Atan2(-e.x, -e.z) * Mathf.Rad2Deg, "Sit_Floor_Idle", 1f, null, false, true);
+                        Put(e.x, e.z, Mathf.Atan2(-e.x, -e.z) * Mathf.Rad2Deg, "Sit_Floor_Idle", 1f, null, false, What.Sit);
+                    }
+                    break;
+                case "tables":
+                    // Two long tables with benches: lunch, and the tavern in the evening.
+                    foreach (float table in new[] { -1.75f, 1.75f })
+                        foreach (float side2 in new[] { -1f, 1f })
+                            foreach (float seat in new[] { -0.55f, 0.55f }) Put(side2 * 1.05f, table + seat, side2 > 0f ? -90f : 90f, "Sit_Chair_Idle", 1f, null, false, What.Tavern, 0.13f);
+                    break;
+                case "school":
+                    // The elder stands before the board, the children sit round in two rows and look at it.
+                    Put(1.3f, 0f, 90f, "Interact", 0.55f, Job.Elder, false, What.Learn);
+                    for (int i = 0; i < 13; i++)
+                    {
+                        float a = i < 5 ? Mathf.Lerp(-52f, 52f, i / 4f) : Mathf.Lerp(-55f, 55f, (i - 5) / 7f), far = i < 5 ? 2.7f : 3.9f;
+                        Put(1.3f + Mathf.Cos(a * Mathf.Deg2Rad) * far, Mathf.Sin(a * Mathf.Deg2Rad) * far, -90f - a, "Sit_Floor_Idle", 1f, Job.Child, false, What.Learn);
                     }
                     break;
             }
@@ -150,8 +258,21 @@ namespace Wickwild
         static readonly Color[] Cloths = { C(0x4f8f86), C(0x6b7fb8), C(0xb8604e), C(0xc89a4a), C(0x7c6a9e), C(0x6f9a5a), C(0xa86a80), C(0xd8c8a8), C(0x5a6a8c), C(0x96704e), C(0xc27a48), C(0x50808c) };
         static readonly Color[] Legs = { C(0x5a4a44), C(0x6e5a48), C(0x4a4c62), C(0x7a6248), C(0x3e4650) };
 
+        /// <summary>Houses that were built by the people themselves are homes too.</summary>
+        void MoveIn()
+        {
+            Work.Open(Homes.Count);
+            old = Homes.Count;
+            foreach (Plot p in Work.Plots)
+                if (p.Is == Plot.Sort.Site && p.Step >= TownWork.Parts)
+                    Homes.Add(new House { Out = p.P(4.2f, -1.5f), In = p.P(1.2f, -1.5f), InYaw = 90f * p.Turn - 90f, Bed = p.P(-1.9f, -1.3f), BedYaw = 90f * p.Turn + 180f, Aside = p.Facing * new Vector3(1.2f, 0f, 0f), Along = p.Facing * new Vector3(0f, 0f, 2.1f), BedRise = 0.2f, FloorRise = 0.06f });
+        }
+
+        int old, guards;
+
         void Settle()
         {
+            if (Work == null) old = Homes.Count;
             int most = Town.Is switch { TownKind.Camp => 0, TownKind.Village => 34, TownKind.Town => 68, _ => 128 };
             var jobs = new Queue<Job>();
             int Of(Job j) => spots.FindAll(s => s.For == j).Count;
@@ -166,27 +287,49 @@ namespace Wickwild
                 if (Town.Is == TownKind.City) { jobs.Enqueue(Job.King); jobs.Enqueue(Job.Queen); }
                 for (int i = Town.Is == TownKind.City ? 20 : Town.Is == TownKind.Town ? 6 : 2; i > 0; i--) jobs.Enqueue(Job.Guard);
                 for (int i = Of(Job.Merchant); i > 0; i--) jobs.Enqueue(Job.Merchant);
-                for (int i = Of(Job.Smith); i > 0; i--) jobs.Enqueue(Job.Smith);
-                for (int i = Of(Job.Woodcutter); i > 0; i--) jobs.Enqueue(Job.Woodcutter);
+                // The trades come one after the other, so that a village has a little of each.
+                int size = Town.Kind - 1;
+                int anvils = Work.Plots.FindAll(p => p.Is == Plot.Sort.Anvil).Count, beds = Work.Plots.FindAll(p => p.Is == Plot.Sort.Bed).Count;
+                for (int i = 0; i < size + 1; i++)
+                {
+                    jobs.Enqueue(Job.Woodcutter);
+                    jobs.Enqueue(Job.Cook);
+                    if (i < Mathf.Max(2, beds)) jobs.Enqueue(Job.Farmer);
+                    if (i < size) { jobs.Enqueue(Job.Miner); jobs.Enqueue(Job.Hunter); }
+                    jobs.Enqueue(Job.Builder);
+                    if (i < Mathf.Min(anvils, size)) jobs.Enqueue(Job.Smith);
+                }
                 jobs.Enqueue(Job.Elder);
                 jobs.Enqueue(Job.Elder);
+                for (int i = Mathf.Min(beds, 5); i > 0; i--) jobs.Enqueue(Job.Farmer);
             }
             // Families: one or two grown people in a house, often with a child or two.
             var order = new List<int>();
-            for (int i = 0; i < Homes.Count; i++) order.Add(i);
+            for (int i = 0; i < old; i++) order.Add(i);
             for (int i = order.Count - 1; i > 0; i--) { int k = luck.Next(i + 1); (order[i], order[k]) = (order[k], order[i]); }
             bool camp = Town.Is == TownKind.Camp;
-            for (int h = 0; coming.Count < most && h < (camp ? 40 : Homes.Count); h++)
+            for (int h = 0; coming.Count < most && h < (camp ? 40 : old); h++) Family(order[h % order.Count]);
+            // Families that moved into the houses the town has built. They come last, so nobody else changes.
+            most += 8;
+            for (int h = old; h < Homes.Count; h++) Family(h);
+
+            void Family(int home)
             {
-                int home = order[h % order.Count];
                 string family = TownTalk.FamilyName(luck);
-                int grown = camp ? 2 : 1 + luck.Next(2), small = camp || grown < 2 ? 0 : luck.Next(10) < 6 ? 1 + luck.Next(2) : 0;
+                int grown = camp || home >= old ? 2 : 1 + luck.Next(2), small = camp || grown < 2 ? 0 : luck.Next(10) < 6 ? 1 + luck.Next(2) : 0;
+                int firstOf = coming.Count;
                 for (int i = 0; i < grown + small && coming.Count < most; i++)
                 {
                     if (camp && jobs.Count == 0) break;
-                    Job job = i >= grown ? Job.Child : jobs.Count > 0 ? jobs.Dequeue() : luck.NextDouble() < (Town.Is == TownKind.Village ? 0.6 : 0.25) ? Job.Farmer : Job.Citizen;
-                    coming.Add(Born(job, home, family, i));
+                    Job job = i >= grown ? Job.Child : jobs.Count > 0 ? jobs.Dequeue() : Job.Citizen;
+                    Person p = Born(job, home, family, i);
+                    p.Index = coming.Count;
+                    coming.Add(p);
                 }
+                if (camp) return;
+                for (int i = firstOf; i < coming.Count; i++)
+                    for (int k = firstOf; k < coming.Count; k++) if (i != k) coming[i].Family.Add(coming[k]);
+                if (grown == 2 && coming.Count >= firstOf + 2) { coming[firstOf].Partner = coming[firstOf + 1]; coming[firstOf + 1].Partner = coming[firstOf]; }
             }
         }
 
@@ -215,15 +358,20 @@ namespace Wickwild
                     p.Pace = 1.9f;
                     p.ToBed = 19.6f + (float)luck.NextDouble();
                     break;
-                case Job.Farmer: tool = "Hoe"; if (luck.Next(3) == 0) { hat = "Mage Hat"; head = "Mage Head"; } break;
+                case Job.Farmer: tool = "Shovel"; if (luck.Next(3) == 0) { hat = "Mage Hat"; head = "Mage Head"; } break;
                 case Job.Smith: trunk = "Barbarian"; tool = "Hammer"; p.Wide.x *= 1.1f; break;
-                case Job.Woodcutter: trunk = "Barbarian"; tool = "Woodaxe"; break;
+                case Job.Woodcutter: trunk = "Barbarian"; tool = "Axe"; break;
+                case Job.Miner: trunk = "Barbarian"; tool = "Pickaxe"; tones[6] = Legs[4]; break;
+                case Job.Builder: tool = "Hammer"; break;
+                case Job.Cook: trunk = "Mage"; tones[3] = C(0xe8e2d4); tones[4] = C(0xd8d0c0); break;
+                case Job.Hunter: trunk = "Rogue"; tool = "2H_Crossbow"; cape = "Rogue Cape"; tones[3] = C(0x5a7048); tones[5] = C(0x4c5e3c); if (luck.Next(2) == 0) head = "Rogue Head_Hooded"; break;
                 case Job.Merchant: if (luck.Next(2) == 0) cape = "Rogue Cape"; break;
                 case Job.Elder: tones[2] = Color.Lerp(tones[2], C(0xdcdce4), 0.85f); p.Pace = 0.95f; p.Size *= 0.95f; tool = "2H_Staff"; break;
                 case Job.Guard:
                     trunk = "Knight"; head = "Knight Head"; hat = "Knight Helmet"; tool = "1H_Sword"; second = "Rectangle_Shield"; cape = "Knight Cape";
                     tones[5] = look.RoofA; // the colour of the town
-                    p.NightShift = bed % 2 == 1 || luck.Next(3) == 0;
+                    if (bed % 2 == 0) luck.Next(3); // kept, so that nobody gets another name
+                    p.NightShift = guards++ % 2 == 1; // half of them by day, half of them by night
                     p.Size = 1.02f;
                     break;
                 case Job.King: case Job.Queen:
@@ -250,14 +398,70 @@ namespace Wickwild
             return p;
         }
 
+        /// <summary>Clothes for those who live on the road.</summary>
+        public static void Dress(string kind, System.Random chance, Walker w)
+        {
+            Color[] tones = { Color.white, Skins[chance.Next(Skins.Length)], Hairs[chance.Next(Hairs.Length)], Cloths[chance.Next(Cloths.Length)], Cloths[chance.Next(Cloths.Length)], Cloths[chance.Next(Cloths.Length)], Legs[chance.Next(Legs.Length)] };
+            switch (kind)
+            {
+                case "trader": w.Name = TownTalk.FirstName(chance) + " " + TownTalk.FamilyName(chance); w.Bare = w.Tooled = "Mage/Barbarian Head//Rogue Cape"; w.Health = w.MostHealth = 40f; break;
+                case "guard": w.Name = "Guard"; w.Bare = "Knight/Knight Head/Knight Helmet/Knight Cape/1H_Sword/Rectangle_Shield"; w.Tooled = w.Bare; w.Health = w.MostHealth = 100f; break;
+                default:
+                    w.Name = TownTalk.BanditName(chance);
+                    tones[3] = C(0x5a4a48); tones[4] = C(0x46505a); tones[6] = Legs[0];
+                    w.Bare = chance.Next(2) == 0 ? "Rogue/Rogue Head_Hooded" : "Barbarian/Barbarian Head";
+                    w.Tooled = w.Bare + "///" + (chance.Next(2) == 0 ? "1H_Axe" : "Knife");
+                    w.Health = w.MostHealth = 48f;
+                    break;
+            }
+            for (int i = 0; i < tones.Length; i++) w.Colours[i] = tones[i];
+        }
+
+        /// <summary>Two of three guards have a fixed post, one by day and one by night at each. The others patrol.</summary>
+        void GivePosts(List<Person> all)
+        {
+            var places = new List<Spot>();
+            foreach (Spot s in spots) if (s.For == Job.Guard) places.Add(s);
+            // The posts that are furthest from each other come first, so that every gate has somebody.
+            var order = new List<Spot>();
+            while (places.Count > 0)
+            {
+                Spot best = places[0];
+                float most = -1f;
+                foreach (Spot s in places)
+                {
+                    float near = float.MaxValue;
+                    foreach (Spot o in order) near = Mathf.Min(near, (o.At - s.At).sqrMagnitude);
+                    if (near > most) { most = near; best = s; }
+                }
+                order.Add(best);
+                places.Remove(best);
+            }
+            foreach (bool night in new[] { false, true })
+            {
+                int n = 0, given = 0;
+                foreach (Person p in all)
+                {
+                    if (p.Job != Job.Guard || p.Gone || p.NightShift != night) continue;
+                    p.Post = n++ % 3 == 2 || given >= order.Count ? null : order[given++];
+                }
+            }
+        }
+
         public int BedOf(Person p) => beds.TryGetValue(p, out int b) ? b : 0;
 
         /// <summary>A free place of a kind, not always the nearest.</summary>
-        public Spot Free(Predicate<Spot> fits, System.Random chance)
+        /// <summary>A place nobody uses, rather one close by, with a little luck.</summary>
+        public Spot Free(Predicate<Spot> fits, System.Random chance, Vector3 near)
         {
             Spot found = null;
-            int seen = 0;
-            foreach (Spot s in spots) if (s.By == null && fits(s) && chance.Next(++seen) == 0) found = s;
+            float least = float.MaxValue;
+            foreach (Spot s in spots)
+            {
+                if (s.By != null || !fits(s)) continue;
+                float far = ((s.At - near).magnitude + 8f) * (0.4f + (float)chance.NextDouble());
+                if (far < least) { least = far; found = s; }
+            }
             return found;
         }
 
@@ -270,6 +474,21 @@ namespace Wickwild
                 if (p == who) continue;
                 float d = (p.Place - who.Place).sqrMagnitude;
                 if (d < least && fits(p)) { least = d; best = p; }
+            }
+            return best;
+        }
+
+        /// <summary>Who is liked most among those close by.</summary>
+        public Person Dearest(Person who, float far, Func<Person, float> likes, Predicate<Person> fits)
+        {
+            Person best = null;
+            float most = 0f;
+            foreach (Person p in All)
+            {
+                float d = (p.Place - who.Place).magnitude;
+                if (d > far || p == who) continue;
+                float worth = 0.25f + likes(p) - d / far * 0.5f;
+                if (worth > most && fits(p)) { most = worth; best = p; }
             }
             return best;
         }
@@ -291,20 +510,27 @@ namespace Wickwild
         public void Step(float dt, WickController wick, WickCombat combat)
         {
             if (day == null) day = UnityEngine.Object.FindAnyObjectByType<DayNight>();
+            float was = Hour;
             Hour = day != null ? day.Hour : 12f;
+            float went = Mathf.Repeat(Hour - was, 24f);
+            if (dt > 0f && went < 1f) Pace = Mathf.Lerp(Pace, Mathf.Min(went / dt, 0.4f), 0.1f);
             Wick = wick.transform.position;
+            Body = wick;
+            Law?.Step(dt, wick);
             if (combat != null && combat.Fighting) armedUntil = Time.time + 1.5f;
             WickArmed = Time.time < armedUntil;
-            if (Time.time >= nextDanger) { nextDanger = Time.time + 0.4f; Danger = LookOut(); }
+            if (Time.time >= nextDanger) { nextDanger = Time.time + 0.4f; Danger = LookOut(); Watch(); }
 
             // One step after the other: the map, the places, the people.
             if (things != null)
             {
                 if (!Ways.Ready) { Ways.Draw(); return; }
-                for (int i = 0; i < 40 && furnished < things.Count; i++) Furnish(things[furnished++]);
+                for (int i = 0; i < 40 && furnished < things.Count; i++) { Work?.Furnish(things[furnished]); Furnish(things[furnished++]); }
                 if (furnished < things.Count) return;
                 things = null;
+                if (Work != null) MoveIn();
                 if (Homes.Count > 0) Settle();
+                if (Work != null) Remember();
                 Active.Add(this);
                 return;
             }
@@ -312,13 +538,16 @@ namespace Wickwild
             {
                 Person p = coming[coming.Count - 1];
                 coming.RemoveAt(coming.Count - 1);
-                p.Begin(this, luck.Next(), root, fine);
+                p.Begin(this, (int)((Town.Seed + (uint)p.Index * 7919u) & 0x7fffffff), root, fine);
+                p.Wakeful(Hour);
+                if (Work != null) p.Coins = Work.CoinsOf(p);
                 p.Place = Homes[p.Home].In;
                 All.Add(p);
                 p.Choose(true);
                 p.Place.y = FloorAt(p.Place);
             }
             Ways.Step();
+            Work?.Step(dt);
 
             near.Clear();
             turn++;
@@ -332,6 +561,13 @@ namespace Wickwild
                 p.Draw(far, fine, plain);
                 if (far < 26f) near.Add(p);
             }
+            for (int i = All.Count - 1; i >= 0; i--) if (All[i].Gone) { All[i].End(); All.RemoveAt(i); }
+            Dangers();
+            Read();
+            Gates();
+            Signs();
+            Bites();
+            Chronicle();
             // Nobody stands inside somebody else.
             for (int i = 0; i < near.Count; i++)
             for (int k = i + 1; k < near.Count; k++)
@@ -351,21 +587,38 @@ namespace Wickwild
         Vector3? LookOut()
         {
             if (Creatures.Around == null) return null;
-            float least = 30f * 30f;
+            float least = 90f * 90f;
             Vector3? found = null;
+            Beast = null;
             foreach (Creature c in Creatures.Around.Everyone)
             {
-                if (c == null || c.Dead || c.Soul.Tame || c.Kind.Bite < 1.2f || c.Kind.Hunts.Length == 0 && c.Kind.Wings != Wings.Dragon && !c.Kind.Burrows) continue;
+                if (c == null || c.Dead || c.Soul.Tame || c.Kind.Bite < 1.5f || c.Kind.Flies && c.Kind.Wings != Wings.Dragon && !c.Kind.Sand || c.Kind.Hunts.Length == 0 && c.Kind.Wings != Wings.Dragon && !c.Kind.Burrows) continue;
                 if (c.Kind.Sand && !c.Surfaced || c.Centre.y > Town.Level + 14f || Town.Outside(new Unity.Mathematics.float2(c.Centre.x, c.Centre.z)) > 12f) continue;
                 float d = (c.Centre - Wick).sqrMagnitude;
-                if (d < least) { least = d; found = c.Centre; }
+                if (d < least) { least = d; found = c.Centre; Beast = c; }
             }
             return found;
         }
 
         // ---------------------------------------------------------------- words, seen by GameHud
 
-        public class Said { public Person Who; public string Text; public float From, Until; }
+        public class Said
+        {
+            public Person Who; // null for a sign
+            public string Text;
+            public float From, Until;
+            public Vector3 Place;
+            public Vector3 Head => Who != null ? Who.Place + Vector3.up * (1.95f * Who.Size + Who.Rise) : Place;
+        }
+
+        /// <summary>Words that hang in one place, such as on a signpost.</summary>
+        public static void Show(string text, Vector3 place, float seconds)
+        {
+            Said w = Words.Find(x => x.Who == null && x.Place == place);
+            if (w == null) Words.Add(w = new Said { Text = text, Place = place, From = Time.time });
+            w.Until = Time.time + seconds;
+        }
+        public static void Quiet(Vector3 place) => Words.RemoveAll(x => x.Who == null && x.Place == place);
         public static readonly List<Said> Words = new List<Said>();
 
         public void Say(Person who, string text, float seconds)

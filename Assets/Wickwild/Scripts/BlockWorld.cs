@@ -722,6 +722,8 @@ namespace Wickwild
                 case Block.GlowCap: return IdPuff + 0.2f;
                 case Block.PalmLeaf: return IdPuff + 0.3f;
                 case Block.Crystal: return IdCrystal;
+                case Block.Planks: return 3.5f; // between the leaves and the crystals
+                case Block.Cobble: return IdStone + 0.2f;
             }
             if (b.IsMossy()) return IdMoss;
             return b.IsRock() ? IdStone : b.IsLeaf() ? IdPuff : b.IsWood() ? 0.1f : IdPlain;
@@ -766,6 +768,8 @@ namespace Wickwild
                 case Block.CinderStone: c = new Color(0.25f, 0.21f, 0.30f); break;
                 case Block.MagmaStone: c = new Color(1.00f, 0.45f, 0.20f); break;
                 case Block.CharWood: c = new Color(0.20f, 0.16f, 0.22f); break;
+                case Block.Planks: c = new Color(0.80f, 0.52f, 0.36f); break;
+                case Block.Cobble: c = new Color(0.66f, 0.63f, 0.74f); break;
                 case Block.LilacPuff: c = new Color(0.74f, 0.58f, 0.96f); break;
                 case Block.Sprig: case Block.TallGrass: c = moss * 1.15f; break;
                 case Block.Flower: c = new Color(1f, 0.62f, 0.62f); break;

@@ -173,13 +173,16 @@ namespace Wickwild
                 if (creatures == null) creatures = Creatures.Around;
                 Transform eye = Camera.main.transform;
                 Creature seen = creatures != null && !BlockTool.BagOpen && wick.HandsFree ? creatures.LookedAt(eye.position, eye.forward, 12f, 5.5f) : null;
-                Person person = !BlockTool.BagOpen && wick.HandsFree ? TownLife.Aimed(eye.position, eye.forward, 14f) : null;
-                if (person != null) { button = "RMB"; words = $"{person.Name}, {TownTalk.JobName(person.Job)}"; }
+                Person person = !BlockTool.BagOpen && !ShopPanel.Busy && wick.HandsFree ? TownLife.Aimed(eye.position, eye.forward, 14f) : null;
+                if (person != null) { button = "RMB"; string mood = TownTalk.FeelingName(person.Feels); words = person.Now == Person.State.Down && !person.Hostile ? $"Help {person.Called} up" : person.Stall != null && person.Stall.Selling ? $"{Shops.Title(person.Stall.Trade)}: trade with {person.Called}" : person.Job is Job.Steward or Job.Clerk && CityPanel.Speaks(person) ? $"City hall: speak with {person.Called}" : tool.HoldsPlant ? $"Give the {BlockTool.ItemNames[tool.ItemIn(tool.Selected)]} to {person.Called}" : $"{person.Name}, {TownTalk.Title(person)}, {person.Age}" + (person.Busying != "" ? "  ·  " + person.Busying : mood == "" ? "" : "  ·  " + mood); }
                 else if (seen != null && !seen.Dead && Time.time - seen.HitAt > 6f && !seen.Kind.Flies && !seen.Kind.Snuffs)
                 {
                     button = "RMB";
                     words = tool.HoldsPlant && seen.Kind.Plants ? $"Feed the {seen.Kind.Name}" : $"Pet the {seen.Kind.Name}";
                 }
+                else if (!BlockTool.BagOpen && !ShopPanel.Busy && wick.HandsFree && Travellers.Around?.Prompt(eye.position, eye.forward) is string road) { button = "RMB"; words = road; }
+                else if (!BlockTool.BagOpen && !ShopPanel.Busy && wick.HandsFree && TownLife.SignSeen(eye.position, eye.forward, wick.transform.position, out int house) is TownLife town) { button = "RMB"; words = town.Council.Mine.ContainsKey(house) ? "Your house" : $"House for sale: {town.Council.Price(house)} coins"; }
+                else if (!tool.Building && !BlockTool.BagOpen && !ShopPanel.Busy && wick.HandsFree && TownLaw.Loot(eye.position, eye.forward, wick.transform.position, out Good loot, out _) != null) { button = "RMB"; words = $"Steal {TownWork.Word(loot)}"; }
                 else if (vitals.Eating) { button = "F"; words = "Eating ..."; }
                 else if (vitals.CanEat && vitals.Health < 85f) { button = "F"; words = $"Eat the {BlockTool.ItemNames[tool.ItemIn(tool.Selected)]}  +{WickVitals.Food(tool.Held):F0}"; }
                 if (words.Length > 0 && (words != promptWords || button != promptButton))
@@ -283,6 +286,56 @@ namespace Wickwild
     {
         const int Most = 6;
         readonly List<Text> texts = new List<Text>();
+        readonly List<(Vector2 at, Feeling feels, float alpha, float size)> signs = new List<(Vector2, Feeling, float, float)>();
+
+        /// <summary>A small picture of a feeling.</summary>
+        static void Sign(VertexHelper vh, Vector2 c, Feeling f, float a, float k)
+        {
+            Color C(float r, float g, float b) => new Color(r, g, b, a);
+            void Box(float x, float y, float w, float h, Color t) => UiKit.Box(vh, new Rect(c.x + x * k, c.y + y * k, w * k, h * k), t);
+            void Tri(Vector2 p, Vector2 q, Vector2 r, Color t) => UiKit.Quad(vh, c + p * k, c + q * k, c + r * k, c + r * k, t, t, t, t);
+            UiKit.Disc(vh, c, 19f * k, C(0.42f, 0.30f, 0.50f), C(0.42f, 0.30f, 0.50f), 20);
+            UiKit.Disc(vh, c, 16.5f * k, C(1f, 0.97f, 0.88f), C(1f, 0.97f, 0.88f), 20);
+            Color ink = C(0.24f, 0.17f, 0.35f);
+            switch (f)
+            {
+                case Feeling.Thankful:
+                    Color red = C(0.92f, 0.28f, 0.40f);
+                    UiKit.Disc(vh, c + new Vector2(-4.2f, 3f) * k, 5.2f * k, red, red, 14);
+                    UiKit.Disc(vh, c + new Vector2(4.2f, 3f) * k, 5.2f * k, red, red, 14);
+                    Tri(new Vector2(-9f, 1.2f), new Vector2(9f, 1.2f), new Vector2(0f, -10f), red);
+                    break;
+                case Feeling.Happy: case Feeling.Sad: case Feeling.Lonely: case Feeling.Bored: case Feeling.Angry:
+                    Color skin = f == Feeling.Happy ? C(1f, 0.80f, 0.32f) : f == Feeling.Angry ? C(0.95f, 0.42f, 0.32f) : f == Feeling.Bored ? C(0.76f, 0.74f, 0.84f) : C(0.52f, 0.68f, 0.95f);
+                    UiKit.Disc(vh, c, 12f * k, skin, skin, 20);
+                    Box(-6f, 1.5f, 3f, 4.5f, ink);
+                    Box(3f, 1.5f, 3f, 4.5f, ink);
+                    if (f == Feeling.Happy) { Box(-5f, -5.5f, 10f, 2.4f, ink); Box(-7f, -3.6f, 2.6f, 2.4f, ink); Box(4.4f, -3.6f, 2.6f, 2.4f, ink); }
+                    else if (f == Feeling.Bored) Box(-5f, -5f, 10f, 2.2f, ink);
+                    else { Box(-4.5f, -4.4f, 9f, 2.3f, ink); Box(-6.8f, -6.6f, 2.6f, 2.6f, ink); Box(4.2f, -6.6f, 2.6f, 2.6f, ink); }
+                    if (f == Feeling.Angry) { Tri(new Vector2(-9f, 9f), new Vector2(-1f, 5.6f), new Vector2(-8f, 6.4f), ink); Tri(new Vector2(9f, 9f), new Vector2(1f, 5.6f), new Vector2(8f, 6.4f), ink); }
+                    if (f == Feeling.Sad) UiKit.Disc(vh, c + new Vector2(8f, -2f) * k, 3f * k, C(0.24f, 0.45f, 0.95f), C(0.24f, 0.45f, 0.95f), 10);
+                    break;
+                case Feeling.Afraid:
+                    Box(-2.2f, -3f, 4.4f, 13f, C(0.95f, 0.42f, 0.32f));
+                    Box(-2.2f, -9.5f, 4.4f, 4.4f, C(0.95f, 0.42f, 0.32f));
+                    break;
+                case Feeling.Tired:
+                    foreach (var (x, y, s) in new[] { (-5f, -4f, 9f), (4f, 4.5f, 6.5f) })
+                    {
+                        Box(x - s * 0.5f, y + s * 0.32f, s, s * 0.22f, ink);
+                        Box(x - s * 0.5f, y - s * 0.54f, s, s * 0.22f, ink);
+                        UiKit.Quad(vh, c + new Vector2(x + s * 0.18f, y + s * 0.4f) * k, c + new Vector2(x + s * 0.5f, y + s * 0.4f) * k, c + new Vector2(x - s * 0.18f, y - s * 0.4f) * k, c + new Vector2(x - s * 0.5f, y - s * 0.4f) * k, ink, ink, ink, ink);
+                    }
+                    break;
+                case Feeling.Hungry:
+                    Color crust = C(0.80f, 0.50f, 0.26f), crumb = C(0.96f, 0.78f, 0.48f);
+                    UiKit.Pane(vh, new Rect(c.x - 10f * k, c.y - 6f * k, 20f * k, 12f * k), 5f * k, crust);
+                    for (int i = -1; i <= 1; i++) Box(i * 5.4f - 1.2f, 0f, 2.4f, 4.6f, crumb);
+                    break;
+            }
+        }
+
         readonly List<(Rect area, float alpha, Vector2 foot)> panes = new List<(Rect, float, Vector2)>();
         bool drawn;
 
@@ -312,7 +365,7 @@ namespace Wickwild
             foreach (TownLife.Said w in TownLife.Words)
             {
                 if (used >= Most) break;
-                Vector3 head = w.Who.Place + Vector3.up * (1.95f * w.Who.Size + w.Who.Rise), v = c.WorldToViewportPoint(head);
+                Vector3 v = c.WorldToViewportPoint(w.Head);
                 if (v.z < 0.4f || v.z > 20f || v.x < -0.05f || v.x > 1.05f || v.y < -0.05f || v.y > 1.1f) continue;
                 Text t = texts[used++];
                 t.enabled = true;
@@ -327,13 +380,24 @@ namespace Wickwild
                 panes.Add((area, a, foot));
             }
             for (int i = used; i < texts.Count; i++) texts[i].enabled = false;
-            if (panes.Count > 0 || drawn) SetVerticesDirty();
+            signs.Clear();
+            foreach (TownLife life in TownLife.Active)
+                foreach (Person p in life.Close2)
+                {
+                    float age = Time.time - p.EmoteFrom;
+                    if (age > 2.8f || p.Feels == Feeling.Content || TownLife.Words.Exists(w => w.Who == p)) continue;
+                    Vector3 v = c.WorldToViewportPoint(p.Place + Vector3.up * (2.0f * p.Size + p.Rise));
+                    if (v.z < 0.4f || v.z > 16f) continue;
+                    signs.Add((new Vector2(Mathf.Lerp(r.xMin, r.xMax, v.x), Mathf.Lerp(r.yMin, r.yMax, v.y) + 22f + 8f * Mathf.Clamp01(age * 5f)), p.Feels, Mathf.Min(Mathf.Clamp01(age * 6f), Mathf.Clamp01((2.8f - age) * 3f)), Mathf.Clamp(9f / v.z, 0.55f, 1.15f)));
+                }
+            if (panes.Count > 0 || signs.Count > 0 || drawn) SetVerticesDirty();
         }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
-            drawn = panes.Count > 0;
+            drawn = panes.Count > 0 || signs.Count > 0;
+            foreach (var (at, feels, a, size) in signs) Sign(vh, at, feels, a, size);
             foreach (var (area, a, foot) in panes)
             {
                 Color rim = UiKit.Clear(new Color(0.42f, 0.30f, 0.50f), 0.95f * a), paper = UiKit.Clear(UiKit.Cream, 0.96f * a);
@@ -357,7 +421,7 @@ namespace Wickwild
         public void Setup(WickCombat of)
         {
             combat = of;
-            combat.Hit += OnHit;
+            combat.Hit += OnHit; Person.Hit += OnPerson; Walker.Hit += OnPerson;
             for (int i = 0; i < 8; i++) numbers.Add(new Number { Words = UiKit.Label("Blow " + i, transform, true, 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(90f, 40f)) });
             foreach (Number n in numbers) n.Words.enabled = false;
         }
@@ -366,6 +430,20 @@ namespace Wickwild
         {
             base.OnDestroy();
             if (combat != null) combat.Hit -= OnHit;
+            Person.Hit -= OnPerson;
+            Walker.Hit -= OnPerson;
+        }
+
+        readonly Dictionary<IHurt, float> people = new Dictionary<IHurt, float>();
+        void OnPerson(IHurt p, float harm)
+        {
+            if (!people.ContainsKey(p)) people[p] = Mathf.Clamp01((p.Health + harm) / p.MostHealth);
+            Number n = numbers[next++ % numbers.Count];
+            n.At = p.Place + Vector3.up * 1.5f * p.Tall;
+            n.Born = Time.time;
+            n.Side = UnityEngine.Random.Range(-1f, 1f);
+            n.Words.text = Mathf.RoundToInt(harm).ToString();
+            n.Words.fontSize = 30;
         }
 
         void OnHit(Creature c, float harm)
@@ -404,7 +482,7 @@ namespace Wickwild
                 n.Words.rectTransform.localScale = Vector3.one * (1f + 0.6f * Mathf.Exp(-t * 11f));
                 n.Words.color = UiKit.Clear(Color.Lerp(UiKit.Cream, UiKit.Gold, t * 2f), Mathf.Clamp01((1f - t) * 3f));
             }
-            if (shown.Count > 0 || drawn) SetVerticesDirty();
+            if (shown.Count > 0 || people.Count > 0 || drawn) SetVerticesDirty();
         }
 
         static readonly List<Creature> gone = new List<Creature>();
@@ -428,6 +506,19 @@ namespace Wickwild
                 if (c.HealthLeft > 0.01f) UiKit.Pane(vh, new Rect(r.x, r.y, r.width * c.HealthLeft, r.height), 3f, new Color(1f, 0.60f, 0.32f, a), new Color(0.90f, 0.28f, 0.32f, a));
             }
             foreach (Creature c in gone) shown.Remove(c);
+            foreach (IHurt p in new List<IHurt>(people.Keys))
+            {
+                float age = Time.time - p.HitAt, left = Mathf.Clamp01(p.Health / p.MostHealth);
+                if (p.Gone || age > 6f && !p.Fighting || p.Fallen && age > 1f) { people.Remove(p); continue; }
+                people[p] = Mathf.MoveTowards(people[p], left, Time.deltaTime * (age > 0.35f ? 0.9f : 0f));
+                if (!On(p.Place + Vector3.up * (2.05f * p.Tall), out Vector2 at)) continue;
+                drawn = true;
+                float wide = Mathf.Clamp(p.MostHealth * 1.1f, 48f, 104f);
+                var r = new Rect(at.x - wide * 0.5f, at.y - 4f, wide, 9f);
+                UiKit.Pane(vh, UiKit.Grow(r, 3f), 5f, new Color(0.13f, 0.09f, 0.23f, 0.88f));
+                UiKit.Pane(vh, new Rect(r.x, r.y, r.width * people[p], r.height), 3f, new Color(1f, 0.92f, 0.80f));
+                if (left > 0.01f) UiKit.Pane(vh, new Rect(r.x, r.y, r.width * left, r.height), 3f, new Color(1f, 0.60f, 0.32f), new Color(0.90f, 0.28f, 0.32f));
+            }
         }
     }
 

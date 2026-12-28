@@ -1,0 +1,5 @@
+# name minutes Class.Method [NAME=value ...]      (a # in front switches a line off)
+compile 25 CompileOnly.Run
+course 25 Course.Run
+hall1 25 HallTest.Run PART=1 VITALS=1
+hall2 25 HallTest.Run PART=2 VITALS=1

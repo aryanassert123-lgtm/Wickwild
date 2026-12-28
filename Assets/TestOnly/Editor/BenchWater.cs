@@ -1,0 +1,10 @@
+using System.Collections.Generic; using System.Diagnostics; using System.Linq; using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using Wickwild; using Debug=UnityEngine.Debug;
+public static class BenchWater {
+  public static void Run(){ ShaderUtil.allowAsyncCompilation=false; EditorSceneManager.OpenScene("Assets/Wickwild/Scenes/FirstIsland.unity"); var cam=Camera.main; var rt=new RenderTexture(1920,1080,24); cam.targetTexture=rt; var px=new Texture2D(1,1); var w=Object.FindAnyObjectByType<BlockWorld>(); w.Rebuild();
+    var rs=w.GetComponentsInChildren<MeshRenderer>().Where(r=>r.name.StartsWith("Water ")&&r.enabled).ToArray(); int wid=Shader.PropertyToID("_WickWater");
+    double F(){ var s=Stopwatch.StartNew(); cam.Render(); RenderTexture.active=rt; px.ReadPixels(new Rect(0,0,1,1),0,0); RenderTexture.active=null; return s.Elapsed.TotalMilliseconds; }
+    void M(string n){ var on=new List<double>(); var off=new List<double>(); for(int i=0;i<6;i++) F(); for(int i=0;i<40;i++){ bool e=i%2==0; foreach(var r in rs) r.enabled=e; F(); (e?on:off).Add(F()); } foreach(var r in rs) r.enabled=true; on.Sort(); off.Sort(); Debug.Log($"BW {n,-22} with water {on[10]:F1} ms  hidden {off[10]:F1} ms"); }
+    void V(Vector3 p,Vector3 at){ cam.transform.position=p; cam.transform.LookAt(at); }
+    M("start view"); V(new Vector3(33,21,20),new Vector3(44,14,32)); M("lake"); V(new Vector3(52,20,2),new Vector3(42,12,14)); M("waterfall"); V(new Vector3(44,12,5.5f),new Vector3(44,10,12)); M("right at the falls");
+    V(new Vector3(41,11.5f,31),new Vector3(41,10,20)); M("under, no light lines"); Shader.SetGlobalVector(wid,new Vector4(14.78f,1,0,0)); M("under, light lines"); Shader.SetGlobalVector(wid,Vector4.zero);
+    var m=typeof(BlockWorld).GetMethod("BuildWaterChunk",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance); var sw=Stopwatch.StartNew(); for(int i=0;i<50;i++) m.Invoke(w,new object[]{new Vector2Int(3,2)}); Debug.Log($"BW lake chunk redraw {sw.Elapsed.TotalMilliseconds/50:F2} ms"); EditorApplication.Exit(0); } }

@@ -1,0 +1,23 @@
+using System; using System.Linq; using System.Reflection; using System.Collections.Generic; using Unity.Mathematics; using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using Wickwild;
+[InitializeOnLoad] public static class PeopleShot {
+  static PeopleShot(){ if(SessionState.GetBool("ps",false)) EditorApplication.update+=Tick; }
+  public static void Run(){ foreach(var f in System.IO.Directory.GetFiles("Temp","Wickwild World*")) System.IO.File.Delete(f); ShaderUtil.allowAsyncCompilation=false; EditorSceneManager.OpenScene(Wickwild.EditorTools.WickwildSceneBuilder.WorldPath); SessionState.SetBool("ps",true); EditorSettings.enterPlayModeOptionsEnabled=false; EditorApplication.isPlaying=true; }
+  static int last=-1,k; static float t0; static WickController wc; static BlockWorld w; static List<Town> all=new(); static DayNight day;
+  static void Snap(string name,Vector3 from,Vector3 to,float fov=50){ var c=new GameObject("c").AddComponent<Camera>(); c.CopyFrom(Camera.main); c.cullingMask=-1; c.fieldOfView=fov; c.nearClipPlane=.05f; c.transform.position=from; c.transform.LookAt(to); var rt=new RenderTexture(1280,720,24){antiAliasing=4}; c.targetTexture=rt; c.Render(); RenderTexture.active=rt; var x=new Texture2D(1280,720,TextureFormat.RGB24,false); x.ReadPixels(new Rect(0,0,1280,720),0,0); System.IO.File.WriteAllBytes($"Shots/people_{name}.png",x.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(c.gameObject); }
+  static void At(Vector3 p){ var cc=wc.GetComponent<CharacterController>(); cc.enabled=false; wc.transform.position=p; cc.enabled=true; }
+  static Town T(int kind,Func<Town,bool> ok=null)=>all.Where(t=>t.Kind==kind&&(ok==null||ok(t))).OrderBy(t=>math.distance(t.Middle,new float2(w.StartColumn.x,w.StartColumn.y))).First();
+  static Vector3 M(Town t)=>new Vector3(t.Middle.x,t.Level,t.Middle.y);
+  static void Close(string n,Func<Person,bool> which,TownLife l,float yaw=25){ var p=l.All.Where(which).OrderBy(q=>Vector3.Distance(q.Place,wc.transform.position)).FirstOrDefault(); if(p==null){ Debug.Log("PS nobody for "+n); return; } var head=p.Place+Vector3.up*(.95f*p.Size+p.Rise*.6f); Snap(n,head+Quaternion.Euler(0,p.Yaw+yaw,0)*new Vector3(0,.7f,3.3f),head,42); }
+  static void Tick(){ if(!EditorApplication.isPlaying||Time.frameCount==last||GameObject.Find("Wick")==null) return; last=Time.frameCount; try{
+    if(wc==null){ Time.captureDeltaTime=1f/60; wc=GameObject.Find("Wick").GetComponent<WickController>(); w=UnityEngine.Object.FindAnyObjectByType<BlockWorld>(); day=UnityEngine.Object.FindAnyObjectByType<DayNight>(); day.SetHour(10); var h=w.StartColumn; int2 home=(int2)math.floor(new float2(h.x,h.y)/460f); for(int x=-5;x<=5;x++)for(int z=-5;z<=5;z++){ var t=LandProbe.TownIn(home+new int2(x,z),w.Seed); if(t.Kind>0) all.Add(t); } t0=6; return; }
+    if(Time.time<t0) return;
+    var city=T(4); var vil=T(2); var camp=T(1,t=>t.Seed%3!=0);
+    switch(k++){
+      case 0: At(M(city)+new Vector3(.5f,.1f,12.5f)); t0=Time.time+16; break;
+      case 1: { var l=TownLife.Active.First(q=>q.Town.Kind==4); Debug.Log("PS "+l.Count()); var m=M(city); Snap("market",m+new Vector3(9,5,17),m+new Vector3(-1,1,0),58); Snap("crowd",m+new Vector3(4,1.9f,15),m+new Vector3(-2,1.2f,2),50); Close("guard",p=>p.Job==Job.Guard,l); Close("merchant",p=>p.Job==Job.Merchant&&p.Now==Person.State.Act,l); Close("child",p=>p.Job==Job.Child,l); Close("sit",p=>p.Now==Person.State.Act&&p.Rise>=0&&p.Job==Job.Citizen,l); Close("citizen",p=>p.Now==Person.State.Walk,l); Close("king",p=>p.Job==Job.King,l,15); day.SetHour(23.8f); t0=Time.time+14; break; }
+      case 2: { var l=TownLife.Active.First(q=>q.Town.Kind==4); Debug.Log("PS night "+l.Count()); var p=l.All.Where(q=>q.Now==Person.State.Sleep).OrderBy(q=>Vector3.Distance(q.Place,wc.transform.position)).FirstOrDefault(); if(p!=null) Snap("sleep",p.Place+new Vector3(1.2f,2.4f,.9f),p.Place+Vector3.up*.3f,70); day.SetHour(10); At(M(camp)+new Vector3(4,.1f,-4)); t0=Time.time+12; break; }
+      case 3: { var l=TownLife.Active.First(q=>q.Town.Kind==1); Debug.Log("PS "+l.Count()+" bandits "+l.Bandits); var m=M(camp); Snap("camp",m+new Vector3(4.5f,2.6f,-6),m+new Vector3(0,.7f,0),55); Close("chief",p=>p.Job==Job.Chief,l); At(M(vil)+new Vector3(.5f,.1f,7f)); t0=Time.time+14; break; }
+      case 4: { var l=TownLife.Active.First(q=>q.Town.Kind==2); Debug.Log("PS "+l.Count()); var m=M(vil); Snap("village",m+new Vector3(8,4,14),m+new Vector3(0,1,0),58); Close("farmer",p=>p.Job==Job.Farmer,l); Debug.Log("PS done"); SessionState.SetBool("ps",false); EditorApplication.Exit(0); break; }
+    }
+  }catch(Exception e){ Debug.Log("PS EXC "+e.ToString().Replace("\n"," | ")); EditorApplication.Exit(9);} }
+}

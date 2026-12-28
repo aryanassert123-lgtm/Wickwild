@@ -7,3 +7,6 @@ The hoe, hammer, shovel and axe come from the Survival Kit 2.0 by Kenney (www.ke
 
 License of both: Creative Commons Zero, CC0  http://creativecommons.org/publicdomain/zero/1.0/
 The crown was made for Wickwild.
+
+Work animations: KayKit Character Animations 1.1 by Kay Lousberg (www.kaylousberg.com), CC0 1.0
+Tools: KayKit RPG Tools Bits 1.0 by Kay Lousberg (www.kaylousberg.com), CC0 1.0

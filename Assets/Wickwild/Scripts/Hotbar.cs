@@ -79,6 +79,9 @@ namespace Wickwild
             GameHud.Make(transform, canvas, tool, world);
             menu = GameMenu.Make(transform, tool, world);
             CheatPanel.Make(transform, tool, world);
+            ShopPanel.Make(transform, tool, world);
+            LawPanel.Make(transform, tool);
+            CityPanel.Make(transform, tool);
             ghost = Child<GhostGraphic>("Dragged", canvas.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Slot, Slot));
             ghost.Setup(world, Slot, Gap);
             ghostCount = Label("Dragged Count", ghost.transform, font, 22, TextAnchor.LowerRight);

@@ -37,7 +37,7 @@ float Hash21(float2 p)
 
 
 // Leaves (3 to 3.4) and wood (0.1 to 0.4) are drawn with soft, rounded light.
-bool IsRound(float id) { return (id > 0.05 && id < 0.5) || (id > 2.95 && id < 3.5); }
+bool IsRound(float id) { return (id > 0.05 && id < 0.5) || (id > 2.95 && id < 3.45); }
 
 // Rows of overlapping leaves, each with its own shade and a dark line where the next one lies on top.
 half LeafPattern(float2 plane, half kind)
@@ -77,6 +77,17 @@ half StonePattern(float2 p, half noise, half kind)
     g.x += floor(g.y) * 0.5 + noise * 0.3;
     half2 c = abs(frac(g) - 0.5);
     return max(c.x * 1.05, c.y) > 0.455 ? 0.76 : 0.92 + 0.18 * Hash21(floor(g));
+}
+
+half PlankPattern(float2 p)
+{
+    // Boards of half a block, each with its own shade, joined here and there.
+    float row = floor(p.y * 2.0), x = p.x * 0.42 + Hash21(float2(row, 6.1)) * 3.0;
+    half line_ = min(frac(p.y * 2.0), 1 - frac(p.y * 2.0));
+    half joint = min(frac(x), 1 - frac(x));
+    half shade = 0.90 + 0.20 * Hash21(float2(row, floor(x)) + 2.7);
+    half grain = frac(p.y * 9.0 + 0.4 * sin(p.x * 2.3 + row)) < 0.16 ? 0.94 : 1;
+    return shade * grain * (line_ < 0.06 || joint < 0.018 ? 0.62 : 1);
 }
 
 half WoodPattern(float2 p, half up, half noise, half kind)

@@ -283,7 +283,7 @@ namespace Wickwild
 
         void Reap()
         {
-            if (TownLife.Strike(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, people, p => world.Free(Chest, p)))
+            if (Travellers.Blow(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, p => world.Free(Chest, p)) | TownLife.Strike(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, people, p => world.Free(Chest, p)))
             {
                 feel.PlaySound(feel.Sounds.Hurt, 0.5f);
                 Freeze(move.Freeze * 0.6f);
@@ -297,7 +297,7 @@ namespace Wickwild
                 Creature c = all.Everyone[i];
                 if (!Counts(c) || struck.Contains(c) || Gap(c) > (move.Whole ? 3f : 2.7f) || !Open(c, Chest) || Vector3.Angle(facing, Flat(c.Centre - Chest)) > move.Wide && Gap(c) > 0.4f) continue;
                 struck.Add(c);
-                Land(c, move.Harm * (weakBlow ? 0.5f : 1f), Chest, move.Push, move.Whole ? 1.5f : 1.05f);
+                Land(c, move.Harm * Gear.Power * (weakBlow ? 0.5f : 1f), Chest, move.Push, move.Whole ? 1.5f : 1.05f);
                 any = true;
                 if (struck.Count >= 6) break;
             }

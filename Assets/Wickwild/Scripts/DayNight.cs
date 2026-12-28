@@ -105,6 +105,13 @@ namespace Wickwild
         }
 
         /// <summary>Jumps to an hour of the present day.</summary>
+        public void Pass(float hours)
+        {
+            days += hours / 24.0;
+            shownHour = hour = (float)(days % 1.0 * 24.0);
+            Show();
+        }
+
         public void SetHour(float h)
         {
             days = System.Math.Floor(System.Math.Max(0.0, days)) + Mathf.Repeat(h, 24f) / 24.0;

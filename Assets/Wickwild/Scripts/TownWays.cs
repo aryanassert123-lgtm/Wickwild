@@ -107,7 +107,7 @@ namespace Wickwild
         {
             town = t;
             world = blocks;
-            half = t.Radius + 16;
+            half = t.Radius + (t.Side > 0 ? Town.Fields + 6 : 16);
             size = half * 2;
             map = new NativeArray<byte>(size * size, Allocator.Persistent);
         }
@@ -117,7 +117,7 @@ namespace Wickwild
         {
             Town t = town;
             int level = Mathf.RoundToInt(t.Level);
-            for (int end = Mathf.Min(size * size, drawn + 1800); drawn < end; drawn++)
+            for (int end = Mathf.Min(size * size, drawn + 3200); drawn < end; drawn++)
             {
                 int x = drawn % size, z = drawn / size;
                 var c = new int2(t.Middle.x - half + x, t.Middle.y - half + z);

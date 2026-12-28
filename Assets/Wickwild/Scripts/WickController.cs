@@ -284,6 +284,7 @@ namespace Wickwild
             Vector3 carried = Drift(dt) * dt;
             // Animals are solid. This is zero when none is near, so it changes nothing about walking.
             Vector3 kept = Creatures.Around != null ? Creatures.Around.KeepOut(transform.position, planarVelocity * dt + carried, playerRadius, playerHeight, dt) : Vector3.zero;
+            kept += Travellers.KeepOut(transform.position, planarVelocity * dt + carried + kept, playerRadius, dt);
             if (TownLife.Active.Count > 0) kept += TownLife.KeepOut(transform.position, planarVelocity * dt + carried + kept, playerRadius, dt);
             CollisionFlags hit = body.Move(planarVelocity * dt + carried + kept + Vector3.up * rise);
             verticalSpeed = grounded ? 0f : nextSpeed;

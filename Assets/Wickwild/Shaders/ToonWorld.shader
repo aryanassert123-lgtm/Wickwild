@@ -171,6 +171,7 @@ Shader "Wickwild/Toon World"
                         }
                         else albedo *= StonePattern(plane, noise, id - 2);
                     }
+                    else UNITY_BRANCH if (id < 3.6 && id > 3.45) albedo *= PlankPattern(plane);
                     else UNITY_BRANCH if (id < 3.5 && id > 2.5) // leaves
                     {
                         UNITY_BRANCH

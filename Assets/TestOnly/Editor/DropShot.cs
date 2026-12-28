@@ -1,0 +1,14 @@
+using System; using System.Linq; using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using Wickwild;
+[InitializeOnLoad] public static class DropShot {
+  static DropShot(){ if(SessionState.GetBool("ds",false)) EditorApplication.update+=Tick; }
+  public static void Run(){ foreach(var f in System.IO.Directory.GetFiles("Temp","Wickwild World*")) System.IO.File.Delete(f); ShaderUtil.allowAsyncCompilation=false; EditorSceneManager.OpenScene(Wickwild.EditorTools.WickwildSceneBuilder.WorldPath); SessionState.SetBool("ds",true); EditorSettings.enterPlayModeOptionsEnabled=false; EditorApplication.isPlaying=true; }
+  static int last=-1,n; static float t0; static BlockTool tool; static WickController wc;
+  static readonly Block[] What={Block.Moss,Block.Stone,Block.Trunk,Block.Crystal,Block.GlowButton,Block.CoralPuff,Block.MagmaStone,Block.Flower,Block.SunStone};
+  static void Snap(string name,Vector3 from,Vector3 to,float fov){ var c=new GameObject("c").AddComponent<Camera>(); c.CopyFrom(Camera.main); c.cullingMask=-1; c.fieldOfView=fov; c.transform.position=from; c.transform.LookAt(to); var rt=new RenderTexture(1400,700,24){antiAliasing=4}; c.targetTexture=rt; c.Render(); RenderTexture.active=rt; var x=new Texture2D(1400,700,TextureFormat.RGB24,false); x.ReadPixels(new Rect(0,0,1400,700),0,0); System.IO.File.WriteAllBytes($"Shots/{name}.png",x.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(c.gameObject); }
+  static void Tick(){ if(!EditorApplication.isPlaying||Time.frameCount==last||GameObject.Find("Wick")==null) return; last=Time.frameCount; try{
+    if(wc==null){ Time.captureDeltaTime=1f/60; wc=GameObject.Find("Wick").GetComponent<WickController>(); tool=wc.GetComponent<BlockTool>(); UnityEngine.Object.FindAnyObjectByType<DayNight>().SetHour(10); t0=11; return; }
+    if(Time.time<t0) return; if(n<What.Length){ tool.Drop(Array.IndexOf(BlockTool.Items,What[n]),n==1?5:n==2?20:1); n++; t0=Time.time+.12f; if(n==What.Length) t0=Time.time+2.6f; return; }
+    var all=UnityEngine.Object.FindAnyObjectByType<DroppedItems>(); var p=Enumerable.Range(0,all.transform.childCount).Select(i=>all.transform.GetChild(i).position).ToArray(); float least=99; for(int i=0;i<p.Length;i++) for(int j=0;j<i;j++) least=Mathf.Min(least,Vector3.Distance(p[i],p[j])); var m=p.Aggregate(Vector3.zero,(a,b)=>a+b)/p.Length; Debug.Log($"DS {p.Length} lying, closest two {least:F2} apart, left of stone {tool.Count(2)}");
+    var side=(wc.transform.position-m); side.y=0; Snap("drop_all",m+side.normalized*4.6f+Vector3.up*2.6f,m,42); Snap("drop_near",p[0]+(p[0]-m).normalized*.4f+side.normalized*1.9f+Vector3.up*.8f,p[0]+Vector3.up*.2f,46);
+    Debug.Log("DS done"); SessionState.SetBool("ds",false); EditorApplication.Exit(0); }catch(Exception e){ Debug.Log("DS EXC "+e.ToString().Replace("\n"," | ")); EditorApplication.Exit(9);} }
+}

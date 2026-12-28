@@ -1,0 +1,2 @@
+using System.Linq; using UnityEditor; using UnityEngine;
+public static class Bones { public static void Run(){ var g=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Wickwild/Characters/Wayfarer/Wayfarer.fbx"); foreach(var t in g.GetComponentsInChildren<Transform>(true)) Debug.Log("BONE "+AnimationUtility.CalculateTransformPath(t,g.transform)); foreach(var c in AssetDatabase.LoadAllAssetsAtPath("Assets/Wickwild/Characters/Wayfarer/Wayfarer.fbx").OfType<AnimationClip>()) Debug.Log($"CLIP {c.name} {c.length:F2}"); EditorApplication.Exit(0);} }

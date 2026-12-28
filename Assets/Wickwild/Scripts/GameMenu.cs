@@ -214,7 +214,7 @@ namespace Wickwild
         {
             Keyboard k = Keyboard.current;
             Gamepad g = Gamepad.current;
-            bool esc = k != null && k.escapeKey.wasPressedThisFrame && !BlockTool.BagOpen || g != null && g.startButton.wasPressedThisFrame;
+            bool esc = k != null && k.escapeKey.wasPressedThisFrame && !BlockTool.BagOpen && !ShopPanel.Busy || g != null && g.startButton.wasPressedThisFrame;
             if (page == Page.None)
             {
                 if (esc && !vitals.Dead && !Journey.Travelling) { Show(Page.Pause); Sound(true); }

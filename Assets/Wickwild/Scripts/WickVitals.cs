@@ -111,7 +111,7 @@ namespace Wickwild
         /// <summary>Something hurts Wick. Returns false when it did not count.</summary>
         public bool Harm(float amount, Vector3? from, string cause, bool always = false)
         {
-            amount *= GameOptions.Harm;
+            amount *= GameOptions.Harm * (from.HasValue ? Gear.Ward : cause.StartsWith("Fell too") && Gear.Boots > 0 ? 0.5f : 1f);
             if (Dead || Tireless || CheatPanel.God || amount <= 0f || Time.time < sparedUntil || arrival != null && arrival.Playing || Journey.Travelling) return false;
             if (!always && Time.time - hurtAt < Mercy) return false;
             hurtAt = Time.time;
@@ -233,7 +233,7 @@ namespace Wickwild
             // ---- breath
             Vector3 v = wick.Velocity;
             bool runs = wick.WantsToRun && !Exhausted && v.magnitude > wick.WalkSpeed * 0.8f && !wick.IsGliding && !wick.IsSliding;
-            if (runs) Use(runCost * dt);
+            if (runs) Use(runCost * (Gear.Cloak > 0 ? 0.65f : 1f) * dt);
             else if (Time.time - usedAt > breatheAfter) Stamina = Mathf.Min(Full, Stamina + breatheSpeed * (Exhausted ? 0.8f : 1f) * dt);
             if (Exhausted && Stamina >= enoughToRun) Exhausted = false;
 

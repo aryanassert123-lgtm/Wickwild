@@ -68,6 +68,8 @@ namespace Wickwild
             Travel("Town", TownKind.Town);
             Travel("City", TownKind.City);
             Add(() => "Back to the start", () => "", null, _ => wick.JumpHome());
+            Add(() => "Bandits attack this town", () => "", null, _ => { TownLife t = TownLife.Active.Find(l => l.Work != null); if (t != null) t.StartRaid(); });
+            Add(() => "One year later (a day)", () => "", null, _ => { var d = FindAnyObjectByType<DayNight>(); if (d != null) d.Pass(24f); });
             Add(() => "Make it day", () => "", null, _ => Hour(10f));
             Add(() => "Make it night", () => "", null, _ => Hour(23f));
 
@@ -165,9 +167,9 @@ namespace Wickwild
 
         void Update()
         {
-            if (GameMenu.Open || BlockTool.BagOpen || wick.Vitals.Dead || Journey.Travelling)
+            if (GameMenu.Open || BlockTool.BagOpen || ShopPanel.Busy || wick.Vitals.Dead || Journey.Travelling)
             {
-                if (Open) { Open = false; if (!GameMenu.Open && !BlockTool.BagOpen && orbit != null) orbit.SetCursor(true); }
+                if (Open) { Open = false; if (!GameMenu.Open && !BlockTool.BagOpen && !ShopPanel.Open && !LawPanel.Open && !CityPanel.Open && orbit != null) orbit.SetCursor(true); }
             }
             else if (Keyboard.current != null)
             {

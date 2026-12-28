@@ -22,6 +22,7 @@ namespace Wickwild
             Block.PineLeaf, Block.AmberLeaf, Block.GlowCap, Block.PalmLeaf, Block.LilacPuff,
             Block.TallGrass, Block.Flower, Block.EmberFern, Block.FrostReed, Block.GlowButton, Block.DryBrush,
             Block.Ash, Block.CinderStone, Block.MagmaStone, Block.CharWood,
+            Block.Planks, Block.Cobble,
         };
         public static readonly string[] ItemNames =
         {
@@ -31,6 +32,7 @@ namespace Wickwild
             "Pine Needles", "Amber Leaves", "Glowcap", "Palm Leaves", "Lilac Puff",
             "Tall Grass", "Wildflower", "Ember Fern", "Frost Reed", "Glow Button", "Dry Brush",
             "Ash", "Cinder Stone", "Magma Stone", "Charred Trunk",
+            "Planks", "Cobble",
         };
         public const int BarSize = 9;
         /// <summary>Slots in the bag, after the nine of the hotbar: 0 to 8 are the hotbar, 9 to 35 the bag.</summary>
@@ -97,6 +99,18 @@ namespace Wickwild
             Set(Selected, ItemIn(Selected), HeldCount - 1);
             Changed?.Invoke();
             return true;
+        }
+        /// <summary>One of an item leaves the bag, wherever it lies.</summary>
+        public bool Give(int item)
+        {
+            for (int i = Slots - 1; i >= 0; i--)
+            {
+                if (ItemIn(i) != item || CountIn(i) < 1) continue;
+                Set(i, item, CountIn(i) - 1);
+                Changed?.Invoke();
+                return true;
+            }
+            return false;
         }
         /// <summary>Which item was picked up, and how many.</summary>
         public event Action<int, int> Collected;
@@ -329,6 +343,12 @@ namespace Wickwild
             bool wasPlacing = placeHeld;
             breakHeld = placeHeld = false;
             Mouse mouse = Mouse.current;
+            if (ShopPanel.Busy)
+            {
+                ignoreMouse = true;
+                placePressed = false;
+                return;
+            }
             if (Keyboard.current != null && (Keyboard.current.tabKey.wasPressedThisFrame || BagOpen && Keyboard.current.escapeKey.wasPressedThisFrame)) OpenBag(!BagOpen);
             if (Gamepad.current != null && Gamepad.current.dpad.up.wasPressedThisFrame) OpenBag(!BagOpen);
             if (BagOpen)
@@ -398,7 +418,24 @@ namespace Wickwild
         bool TouchAnimal()
         {
             Person person = wick.HandsFree ? TownLife.Aimed(view.position, view.forward, sees ? Vector3.Distance(view.position, Target.Point) : 14f) : null;
-            if (person != null) { person.Spoken(); return true; }
+            if (person != null)
+            {
+                if (ShopPanel.Visit(person) || CityPanel.Visit(person)) return true;
+                if (HoldsPlant && person.Accept(Held, out Block back, out int count))
+                {
+                    TakeHeld();
+                    if (count > 0) Collect(back, count);
+                }
+                else person.Spoken();
+                return true;
+            }
+            if (wick.HandsFree && Travellers.Around != null && Travellers.Around.Touch(view.position, view.forward, this)) return true;
+            if (wick.HandsFree && TownLife.SignSeen(view.position, view.forward, transform.position, out int house) is TownLife town && CityPanel.AtHouse(town, house)) return true;
+            if (!Building && wick.HandsFree)
+            {
+                TownLaw law = TownLaw.Loot(view.position, view.forward, transform.position, out Good good, out Plot stall);
+                if (law != null) { law.Take(this, good, stall); return true; }
+            }
             if (creatures == null) creatures = FindAnyObjectByType<Creatures>();
             if (creatures == null || !wick.HandsFree) return false;
             float far = sees ? Vector3.Distance(view.position, Target.Point) : Vector3.Distance(view.position, transform.position + Vector3.up) + reach;

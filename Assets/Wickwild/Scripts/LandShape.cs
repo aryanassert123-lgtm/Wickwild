@@ -180,7 +180,7 @@ namespace Wickwild
         struct Tree { public int X, Z, Tall, Ground; public byte Wood, Leaf; public Shape Shape; public uint Hash; }
 
         /// <summary>The one tree that may grow in each 8x8 patch, wherever it is asked from.</summary>
-        static bool TreeIn(int2 patch, int seed, int2 clear, in TownSet towns, out Tree tree)
+        static bool TreeIn(int2 patch, int seed, int2 clear, in TownSet towns, in NativeArray<RoadSeg> roads, int roadCount, out Tree tree)
         {
             uint h = math.hash(new int3(patch, seed + 11));
             tree = new Tree { X = patch.x * TreeCell + 1 + (int)(h % 5), Z = patch.y * TreeCell + 1 + (int)((h >> 4) % 5), Hash = h };
@@ -190,6 +190,7 @@ namespace Wickwild
                 for (int x = -4; x <= 4; x += 4)
                 for (int z = -4; z <= 4; z += 4)
                     if (Floor(town, new int2(tree.X + x, tree.Z + z)) > 1) return false;
+            if (roadCount > 0 && RoadAt(p, roads, roadCount, out _, out _) < 6.5f) return false;
             Region region = RegionAt(p, seed, clear);
             float chance = 0.05f + 0.6f * math.smoothstep(-0.1f, 0.45f, Fbm(p / 170f + seed % 100 + 500f));
             if (region == Region.Sunflats) chance = 0.04f + chance * 0.16f;
@@ -225,6 +226,8 @@ namespace Wickwild
             public int2 Origin, Clear;
             public int Seed;
             public TownSet Towns;
+            [ReadOnly, DeallocateOnJobCompletion] public NativeArray<RoadSeg> Roads;
+            public int RoadCount;
             public NativeArray<byte> Blocks;
             public NativeArray<short> Top, Bottom; // highest open ground and lowest block of each column
 
@@ -237,7 +240,7 @@ namespace Wickwild
                 for (int z = 0; z < L; z++)
                 {
                     float2 p = Origin + new float2(x * 4 - Rim, z * 4 - Rim);
-                    Column c = At(p, Seed, Towns);
+                    Column c = At(p, Seed, Towns, Roads, RoadCount);
                     for (int y = 0; y < Levels; y++)
                     {
                         var q = new float3(p.x, y * 4, p.y);
@@ -260,6 +263,7 @@ namespace Wickwild
                 for (int x = 0; x < Size; x++)
                 for (int z = 0; z < Size; z++) FillColumn(net, line, x, z);
                 GrowTrees(net, line);
+                if (RoadCount > 0) BuildBridges();
             }
 
             static void Line(NativeArray<float4> net, NativeArray<float4> line, int x, int z)
@@ -284,6 +288,13 @@ namespace Wickwild
                 int2 at = Origin + new int2(x, z);
                 Region region = RegionAt(at, Seed, Clear);
                 int floor = InTown(at, Towns, 16f, out Town town) ? Floor(town, at) : 0;
+                bool path = false, paved = false;
+                if (floor < 2 && RoadCount > 0)
+                {
+                    float off = RoadAt((float2)at + 0.5f, Roads, RoadCount, out _, out paved);
+                    path = off < (paved ? 2.6f : 1.7f) + 0.5f * Unit(math.hash(new int3(at, Seed + 9)));
+                    if (off < 3.4f && floor == 0) floor = 1; // nothing grows at its edge
+                }
                 int4 made = Ground(region);
                 for (int y = Height - 1; y >= 0; y--)
                 {
@@ -327,10 +338,77 @@ namespace Wickwild
                     Blocks[start + y] = (byte)(green ? deep == 1 ? made.x : deep < 4 ? made.y : rock : deep == 1 && y + 1 == top && y >= SnowLine && region != Region.Cinderpeaks ? (int)Block.Frost : rock);
                     if (deep == 1 && y + 1 == top && floor > 1 && math.abs(top - town.Level) < 12f)
                         Blocks[start + y] = (byte)(floor == 3 && region != Region.Sunflats && region != Region.Cinderpeaks ? (int)Block.Soil : made.z);
+                    if (path && deep == 1 && y + 1 == top) Blocks[start + y] = (byte)(paved || region == Region.Sunflats || region == Region.Cinderpeaks ? Block.Cobble : Block.Soil);
                     bottom = y;
                 }
                 Top[x * Size + z] = (short)top;
                 Bottom[x * Size + z] = (short)bottom;
+            }
+
+            /// <summary>Bridges are made of blocks, so everybody can walk on them and Wick can take them apart.</summary>
+            void BuildBridges()
+            {
+                for (int x = 0; x < Size; x++)
+                for (int z = 0; z < Size; z++)
+                {
+                    float2 p = Origin + new float2(x + 0.5f, z + 0.5f);
+                    if (!BridgeAt(p, Roads, RoadCount, 4.6f, out float off, out float height, out float s, out RoadSeg b)) continue;
+                    float left = b.Long - s, end = math.min(s, left); // blocks to the nearer end
+                    int deck = (int)math.ceil(height) - 1;
+                    if (b.Kind == 1)
+                    {
+                        if (off > 2.5f) continue;
+                        // Hangs a little in the middle.
+                        float t = s / b.Long;
+                        deck -= (int)math.round(4f * t * (1f - t) * b.Long * 0.035f);
+                        if (off <= 1.6f) { Put(x, deck, z, Block.Planks); Open(x, deck + 1, z); continue; }
+                        bool post = (int)(s / 6f) != (int)((s + 1f) / 6f);
+                        Put(x, deck, z, post ? Block.Trunk : Block.Planks);
+                        Put(x, deck + 1, z, post ? Block.Trunk : Block.Planks);
+                        if (post) { Put(x, deck + 2, z, Block.Trunk); Put(x, deck - 1, z, Block.Trunk); }
+                        continue;
+                    }
+                    // Stone: arches between pillars that end in rocks floating in the sky.
+                    const float Arch = 26f;
+                    int arches = math.max(1, (int)math.round(b.Long / Arch));
+                    float u = math.frac(s / b.Long * arches) * 2f - 1f, pillar = math.abs(u);
+                    int deep = 2 + (int)(9f * (1f - math.sqrt(math.max(0f, 1f - pillar * pillar))));
+                    if (off <= 3.5f)
+                    {
+                        for (int k = 0; k < deep; k++) Put(x, deck - k, z, k == 0 ? Block.Cobble : off > 2.6f && k == deep - 1 ? Block.GloomStone : Block.Stone);
+                        if (off > 2.6f)
+                        {
+                            Put(x, deck + 1, z, Block.Stone);
+                            if ((int)(s / 5f) != (int)((s + 1f) / 5f)) Put(x, deck + 2, z, Block.Stone);
+                        }
+                        else Open(x, deck + 1, z);
+                    }
+                    if (end > Arch * 0.4f && pillar > 0.62f)
+                    {
+                        // The rock: a cone that hangs down, a little ragged.
+                        float away = (1f - pillar) * b.Long / arches * 0.5f, r = math.sqrt(away * away + off * off);
+                        int low = (int)(20f - r * 4.6f + 3f * Unit(math.hash(new int3((int2)p, Seed + 21))));
+                        for (int k = 9; k < 9 + low; k++) Put(x, deck - k, z, k > 9 + low - 3 || Unit(math.hash(new int4((int2)p, k, Seed))) < 0.3f ? Block.GloomStone : Block.Stone);
+                    }
+                }
+            }
+
+            void Put(int x, int y, int z, Block kind)
+            {
+                if (y < 1 || y >= Height) return;
+                int column = x * Size + z;
+                Blocks[column * Height + y] = (byte)kind;
+                if (!Kinds.IsGround((byte)kind)) return;
+                if (y + 1 > Top[column]) Top[column] = (short)(y + 1);
+                if (y < Bottom[column]) Bottom[column] = (short)y;
+            }
+
+            /// <summary>Keeps the way free where the bridge meets the land.</summary>
+            void Open(int x, int y, int z)
+            {
+                int column = x * Size + z;
+                for (int k = 0; k < 4 && y + k < Height; k++) Blocks[column * Height + y + k] = 0;
+                if (Top[column] > y && Top[column] <= y + 4) Top[column] = (short)y;
             }
 
             void GrowTrees(NativeArray<float4> net, NativeArray<float4> line)
@@ -340,7 +418,7 @@ namespace Wickwild
                 for (int px = low.x; px <= high.x; px++)
                 for (int pz = low.y; pz <= high.y; pz++)
                 {
-                    if (!TreeIn(new int2(px, pz), Seed, Clear, Towns, out Tree t)) continue;
+                    if (!TreeIn(new int2(px, pz), Seed, Clear, Towns, Roads, RoadCount, out Tree t)) continue;
                     t.X -= Origin.x;
                     t.Z -= Origin.y;
                     if (t.X < -Rim || t.Z < -Rim || t.X >= Size + Rim || t.Z >= Size + Rim) continue;
@@ -485,6 +563,8 @@ namespace Wickwild
             public int2 Origin, Clear;
             public int Seed;
             public TownSet Towns;
+            [ReadOnly, DeallocateOnJobCompletion] public NativeArray<RoadSeg> Roads;
+            public int RoadCount;
             [ReadOnly] public NativeArray<float4> Look; // linear colour of every kind of block
             public NativeList<FarVertex> Vertices;
             public NativeList<int> Indices;
@@ -499,7 +579,7 @@ namespace Wickwild
                 for (int z = 0; z < P; z++)
                 {
                     float2 p = Origin + (new float2(x, z) - 1f) * Step;
-                    Column c = At(p, Seed, Towns);
+                    Column c = At(p, Seed, Towns, Roads, RoadCount);
                     ground[x * P + z] = -1;
                     if (c.Land < 0.02f) continue;
                     for (int y = 0; y < Levels; y++)
@@ -518,6 +598,8 @@ namespace Wickwild
                     int i = (x * P + z) * Levels, top = ground[x * P + z];
                     if (top < 0) continue;
                     int4 made = Ground(RegionAt(Origin + (new float2(x, z) - 0.5f) * Step, Seed, Clear));
+                    bool road = Step == 4 && RoadCount > 0 && RoadAt(Origin + (new float2(x, z) - 0.5f) * Step, Roads, RoadCount, out _, out _) < 2.6f;
+                    if (road) made.x = (int)Block.Cobble;
                     float3 cover = Look[made.x].xyz, under = Look[made.y].xyz, rock = Look[made.z].xyz, snow = Look[(int)Block.Frost].xyz, dark = made.x == (int)Block.Ash ? rock : Look[(int)Block.GloomStone].xyz;
                     if (made.x == (int)Block.Ash) snow = rock;
                     for (int y = 0; y <= top; y++)
@@ -536,11 +618,21 @@ namespace Wickwild
                     }
                 }
 
+                // Bridges, as a row of simple boxes.
+                for (int i = 0; i < RoadCount; i++)
+                {
+                    RoadSeg s = Roads[i];
+                    float2 middle = (s.A + s.B) * 0.5f - Origin;
+                    if (s.Kind == 0 || math.any(middle < 0f) || math.any(middle >= Tile)) continue;
+                    float high = (s.Ha + s.Hb) * 0.5f, wide = s.Kind == 1 ? 4.5f : 7f, deep = s.Kind == 1 ? 1f : 3.5f;
+                    Box(new float3(middle.x - wide * 0.5f, high - deep, middle.y - wide * 0.5f), new float3(wide, deep, wide), Look[(int)(s.Kind == 1 ? Block.Planks : Block.Cobble)].xyz, false);
+                }
+
                 int2 low = Origin / TreeCell;
                 for (int px = 0; px < Tile / TreeCell; px++)
                 for (int pz = 0; pz < Tile / TreeCell; pz++)
                 {
-                    if (!TreeIn(low + new int2(px, pz), Seed, Clear, Towns, out Tree t)) continue;
+                    if (!TreeIn(low + new int2(px, pz), Seed, Clear, Towns, Roads, RoadCount, out Tree t)) continue;
                     int2 at = new int2(t.X, t.Z) - Origin;
                     int top = ground[(at.x / Step + 1) * P + at.y / Step + 1];
                     if (top < 0 || top * Step >= SnowLine - 4f) continue;

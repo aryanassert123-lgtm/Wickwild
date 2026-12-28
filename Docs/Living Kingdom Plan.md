@@ -1,6 +1,10 @@
 # The Living Kingdom: plan
 
-Status: **stage 1 (people) is in the game, the rest is a plan** (25 December 2026). Measured: 128 people in a city cost
+Status: **stages 1 (people), 2 (daily life) and 3 (roads and bridges) are in the game, the rest is a plan** (28 December 2026). Stage 4 (economy) is there too:
+coins, wages, prices that follow the store, and a shop window. Crime and law are there as well.
+Real danger (raids, wounds,
+death), life over time (one day is one year) and travel (traders, carts, bandits on the roads) are there too.
+Next, in this order: weather, real conversations. Measured: 128 people in a city cost
 about 3 ms per frame, because the graphics card moves the bodies.
 
 ## 1. The idea in short
@@ -257,10 +261,10 @@ Every stage ends with something you can play. Size is compared with the town upd
 
 | # | Stage | What you will see | Size |
 |---|---|---|---|
-| 1 | **People** | Villagers in different looks walk, sit, sleep, greet and flee. Speed measured | 1 |
-| 2 | **Daily life** | Homes, jobs, day plan, needs, families, names, feelings, speech bubbles | 1.5 |
-| 3 | **Roads and bridges** | Roads between towns, signposts, rope and stone bridges | 1 |
-| 4 | **Economy** | Farms, workshops, stores, prices, coins, shops with a trade screen | 2 |
+| 1 ✅ | **People** | Villagers in different looks walk, sit, sleep, greet and flee. Speed measured | 1 |
+| 2 ✅ | **Daily life** | Homes, jobs, day plan, needs, families, names, feelings, speech bubbles | 1.5 |
+| 3 ✅ | **Roads and bridges** | Roads between towns, signposts, rope and stone bridges | 1 |
+| 4 ✅ | **Economy** | Farms, workshops, stores, prices, coins, shops with a trade screen | 2 |
 | 5 | **Traders** | Caravans and pedlars on the roads, prices that react | 1 |
 | 6 | **Guards and bandits** | Patrols, alarm, ambushes, raids, people with health and weapons | 1.5 |
 | 7 | **Love and memory** | Friendship, couples, weddings, children, grief, gossip, reputation, crime | 1.5 |
@@ -302,6 +306,14 @@ within the budget, and you have played it and like it.
 | 3 | How long is a life? | Time only passes while you play. A child grows up in about 20 game days |
 | 4 | Can the player be evil: rob, join bandits, conquer? | Yes, with consequences |
 | 5 | May houses be destroyed? | Only in raids and wars, and they are built up again |
+
+## Status of the living city (28 December 2026)
+
+- **How the city lives:** fields, forest, mine and herbs lie outside one gate; carts bring the goods to the warehouse; ten
+  kinds of shops with their own goods; own working hours, days off and free time; inn, chapel, park, playground.
+- **How the city is run:** guards look at who comes in; patrols also outside; training at the barracks; city hall with the
+  books of people, money, warehouse, guards and houses; daily taxes and pay; houses can be bought, slept in, let and sold.
+- **Still missing:** farm animals in pens, weather, real conversations, harder groups of bandits.
 
 ## 18. Sources of the models
 

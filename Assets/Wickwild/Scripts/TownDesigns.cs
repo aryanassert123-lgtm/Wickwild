@@ -46,7 +46,7 @@ namespace Wickwild
         // ---------------------------------------------------------------- houses
 
         /// <summary>Two rooms deep and two to four long. No two seeds give the same house.</summary>
-        public static TownDesign House(uint seed, TownLook look, int length, int floors)
+        public static TownDesign House(uint seed, TownLook look, int length, int floors, string use = "")
         {
             var luck = new System.Random((int)(seed & 0x7fffffff));
             bool R(double chance) => luck.NextDouble() < chance;
@@ -146,6 +146,39 @@ namespace Wickwild
                 f.Add("f/chimney", new Vector3(-0.55f * M, roof + (high ? 0.6f : 0f), Z(chimney)), 2, M);
                 f.Add("f/overhang", new Vector3(M * 0.5f + M * 0.36f, -0.1f, Z(door)), 0, M);
                 // ---- inside
+                float end = Z(door == 0 ? length - 1 : 0) * 0.85f, way = door == 0 ? -1f : 1f;
+                if (use != "")
+                {
+                    // Houses for everybody have a banner on both sides of the door.
+                    foreach (int side in new[] { -1, 1 }) f.Add(use is "hall" or "barracks" ? "f/banner-red" : "f/banner-green", new Vector3(M + 0.05f, 0.4f, Z(door) + side * 1.35f), 0, 2.4f);
+                    f.Add("f/lantern", new Vector3(-2.2f, 0.1f, end), 0, 0.8f);
+                }
+                if (use == "hall")
+                {
+                    f.Add("s/workbench", new Vector3(0.6f, 0.1f, end), 1, 3f);
+                    f.Add("t/blueprint_stacked", new Vector3(0.6f, 1.02f, end), 0, 1f);
+                    foreach (float x in new[] { -0.9f, 0.2f, 1.3f }) f.Add("s/chest", new Vector3(x, 0.1f, -way * -0.1f + (door == 0 ? half - 0.7f : -half + 0.7f)), door == 0 ? 2 : 0, 2.6f);
+                    return;
+                }
+                if (use == "inn" || use == "chapel")
+                {
+                    if (use == "inn") foreach (float x in new[] { -0.6f, 0.4f, 1.4f }) f.Add("s/barrel", new Vector3(x, 0.1f, door == 0 ? half - 0.7f : -half + 0.7f), 0, 3f);
+                    else foreach (float x in new[] { -0.2f, 1.2f }) f.Add("f/stall-bench", new Vector3(x, 0.1f, end), 1, 2.2f);
+                    return;
+                }
+                if (use == "barracks")
+                {
+                    foreach (float x in new[] { -2.1f, -1.0f, 0.1f }) f.Add("s/bedroll", new Vector3(x, 0.12f, end), 0, 3.4f);
+                    f.Add("s/chest", new Vector3(1.4f, 0.1f, door == 0 ? half - 0.7f : -half + 0.7f), door == 0 ? 2 : 0, 2.8f);
+                    // Two posts to strike at stand in the yard.
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        f.Box(new Vector3(6.1f, 0.85f, side * 1.4f), new Vector3(0.18f, 1.7f, 0.18f), Posts);
+                        f.Box(new Vector3(6.1f, 1.15f, side * 1.4f), new Vector3(0.42f, 0.75f, 0.42f), new Color32(222, 178, 110, 255));
+                        f.Box(new Vector3(6.1f, 1.3f, side * 1.4f), new Vector3(0.14f, 0.14f, 1.1f), Posts);
+                    }
+                    return;
+                }
                 f.Add("f/stall", new Vector3(0.7f, 0.1f, Z(door == 0 ? length - 1 : 0) * 0.85f), 1, 1.9f);
                 f.Add("f/stall-stool", new Vector3(0.9f, 0.1f, Z(door == 0 ? length - 1 : 0) * 0.85f + (door == 0 ? -1.1f : 1.1f)), r.Next(4), 1.7f);
                 f.Add("s/chest", new Vector3(-2.2f, 0.1f, Z(length - 1) + 0.6f), 0, 3f);
@@ -199,13 +232,46 @@ namespace Wickwild
             Color32 tint = Tone(look.Castle, 0.95f);
             plan.Block(new Vector3(0f, 2.44f, 0f), new Vector3(3.9f, 4.88f, 12f), tint);
             foreach (int side in new[] { -1, 1 }) plan.Wall(new Vector3(side * 1.75f, 5.05f, 0f), new Vector3(0.45f, 0.4f, 12f), false);
-            if (stairs) for (int i = 0; i < 10; i++) plan.Wall(new Vector3(-2.9f, 0.25f + i * 0.25f, -2.25f + i * 0.5f), new Vector3(1.9f, 0.5f + i * 0.5f, 0.5f), false);
+            if (stairs) for (int i = 0; i < 10; i++) plan.Wall(new Vector3(-3.7f, 0.25f + i * 0.25f, -2.25f + i * 0.5f), new Vector3(3.5f, 0.5f + i * 0.5f, 0.5f), false); // as wide as they look
             plan.Design.Draw = f =>
             {
                 f.Look = look;
                 for (int i = -1; i <= 1; i++) f.Add("c/wall", new Vector3(0f, 0f, i * 4f), 0, 4f);
                 if (stairs) f.Add("f/stairs-wide-stone", new Vector3(-2.9f, 0f, 0f), 3, 5f);
                 if (banner) f.Add("c/flag-banner-long", new Vector3(2.02f, 0.4f, 0f), 0, 4f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>Four blocks of wall, where twelve are too many.</summary>
+        public static TownDesign WallPiece(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Block(new Vector3(0f, 2.44f, 0f), new Vector3(3.9f, 4.88f, 4f), Tone(look.Castle, 0.95f));
+            foreach (int side in new[] { -1, 1 }) plan.Wall(new Vector3(side * 1.75f, 5.05f, 0f), new Vector3(0.45f, 0.4f, 4f), false);
+            plan.Design.Draw = f => { f.Look = look; f.Add("c/wall", Vector3.zero, 0, 4f); };
+            return plan.Finish(look);
+        }
+
+        /// <summary>Three rows of earth with plants on them. Farmers stand between the rows.</summary>
+        public static TownDesign Field(TownLook look, bool second)
+        {
+            var plan = new Plan();
+            Color32 earth = new Color32(122, 78, 66, 255), path = new Color32(94, 60, 58, 255);
+            plan.Far.Add((new Vector3(0f, 0.03f, 0f), new Vector3(5.6f, 0.06f, 5.8f), path));
+            for (int i = -1; i <= 1; i++)
+            {
+                plan.Far.Add((new Vector3(i * 1.9f, 0.12f, 0f), new Vector3(0.8f, 0.24f, 5.2f), earth));
+            }
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                f.Second = second;
+                f.Box(new Vector3(0f, 0.03f, 0f), new Vector3(5.6f, 0.06f, 5.8f), path);
+                for (int i = -1; i <= 1; i++)
+                {
+                    f.Box(new Vector3(i * 1.9f, 0.12f, 0f), new Vector3(0.8f, 0.24f, 5.2f), earth);
+                }
             };
             return plan.Finish(look);
         }
@@ -357,6 +423,192 @@ namespace Wickwild
             mesh.SetTriangles(order, 0);
             mesh.bounds = new Bounds(Vector3.up * 1.5f, new Vector3(11f, 5f, 11f));
             return mesh;
+        }
+
+        static readonly Color32 Boards = new Color32(196, 132, 84, 255), Posts = new Color32(120, 76, 62, 255), Earth = new Color32(122, 90, 84, 255);
+
+        /// <summary>A floor of boards on which the piles of the store stand. TownWork puts the goods there.</summary>
+        public static TownDesign Store(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Far.Add((new Vector3(1f, 0.05f, 0f), new Vector3(9.2f, 0.1f, 5f), Boards));
+            plan.Far.Add((new Vector3(1f, 3.6f, 0f), new Vector3(9.8f, 1.1f, 5.6f), Tone(look.RoofA, 0.9f)));
+            foreach (float x in new[] { -3.4f, 5.4f }) foreach (int z in new[] { -1, 1 }) plan.Wall(new Vector3(x, 1.5f, z * 2.5f), new Vector3(0.24f, 3f, 0.24f), false);
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                for (int i = 0; i < 8; i++) f.Box(new Vector3(1f, 0.05f, -2.19f + i * 0.625f), new Vector3(9.2f, 0.1f, 0.58f), i % 2 == 0 ? Boards : new Color32(182, 120, 78, 255));
+                foreach (float x in new[] { -3.4f, 1.1f, 5.4f }) foreach (int z in new[] { -1, 1 }) f.Box(new Vector3(x, 1.5f, z * 2.5f), new Vector3(0.22f, 3f, 0.22f), Posts);
+                foreach (int z in new[] { -1, 1 }) f.Box(new Vector3(1f, 3f, z * 2.5f), new Vector3(9.2f, 0.2f, 0.24f), Posts);
+                for (int side = -1; side <= 1; side += 2)
+                    for (int i = 0; i < 6; i++) f.Box(new Vector3(1f, 3.2f + i * 0.22f, side * (2.85f - i * 0.5f)), new Vector3(9.8f, 0.3f, 0.66f), Tone(look.RoofA, i % 2 == 0 ? 0.95f : 0.85f));
+                f.Add("s/signpost", new Vector3(6.2f, 0f, 3.2f), 1, 3.2f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>A pot over a fire, and a table to cut on.</summary>
+        public static TownDesign KitchenPlace(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Wall(new Vector3(0f, 0.2f, 0f), new Vector3(1.1f, 0.4f, 1.1f));
+            plan.Wall(new Vector3(0f, 0.29f, 2.2f), new Vector3(1.5f, 0.58f, 0.9f), false);
+            plan.Far.Add((new Vector3(0f, 0.2f, 0f), new Vector3(1.4f, 0.4f, 1.4f), new Color32(132, 136, 160, 255)));
+            plan.Far.Add((new Vector3(0f, 0.5f, 2.2f), new Vector3(1.5f, 0.14f, 1f), Boards));
+            plan.Design.Burns = true;
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                f.Stones = true;
+                f.Add("s/campfire-pit", Vector3.zero, 0, 5.5f);
+                f.Stones = false;
+                f.Add("s/campfire-stand", Vector3.zero, 0, 5.2f);
+                f.Add("t/bucket_metal", new Vector3(0f, 0.75f, 0f), 0, 0.75f);
+                f.Add("f/stall", new Vector3(0f, 0f, 2.2f), 1, 1.55f);
+                f.Add("s/barrel", new Vector3(2.1f, 0f, 1f), 0, 3.2f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>Boards beside the road, on which the goods of farms and mine wait for the cart.</summary>
+        public static TownDesign Depot(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Far.Add((new Vector3(0f, 0.06f, 0f), new Vector3(3f, 0.12f, 3f), Boards));
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                for (int i = 0; i < 5; i++) f.Box(new Vector3(0f, 0.06f, -1.2f + i * 0.6f), new Vector3(3f, 0.12f, 0.56f), i % 2 == 0 ? Boards : new Color32(182, 120, 78, 255));
+                f.Add("s/box-large", new Vector3(-0.7f, 0.12f, -0.6f), 0, 3.2f);
+                f.Add("s/barrel", new Vector3(0.8f, 0.12f, -0.8f), 0, 3f);
+                f.Add("s/box", new Vector3(-0.8f, 0.12f, 0.7f), 1, 3f);
+                f.Add("s/signpost", new Vector3(1.9f, 0f, 1.6f), 0, 3f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>A hill of rock with a way in, held up by beams.</summary>
+        public static TownDesign Mine(TownLook look)
+        {
+            var plan = new Plan();
+            Color32 rock = new Color32(128, 126, 150, 255), dark = new Color32(34, 28, 46, 255);
+            plan.Block(new Vector3(-3.2f, 1.8f, 0f), new Vector3(5f, 3.6f, 8f), rock);
+            plan.Far.Add((new Vector3(-3.6f, 4.1f, 0.4f), new Vector3(3.2f, 1.6f, 5f), rock));
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                foreach (var (x, y, z, s, r) in new[] { (-3.4f, 0f, -2.6f, 9f, 0), (-3.2f, 0f, 2.7f, 9.5f, 1), (-4.6f, 0f, 0f, 11f, 2), (-3.6f, 2.6f, 0.3f, 8f, 3), (-1.6f, 0f, 3.6f, 5f, 1), (-1.5f, 0f, -3.6f, 5.5f, 2), (0.6f, 0f, -3.2f, 2.4f, 0) }) f.Add(r % 2 == 0 ? "s/rock-a" : "s/rock-b", new Vector3(x, y, z), r, s);
+                f.Box(new Vector3(-0.9f, 1.25f, 0f), new Vector3(0.3f, 2.5f, 2.2f), dark);
+                foreach (int z in new[] { -1, 1 }) f.Box(new Vector3(-0.6f, 1.3f, z * 1.2f), new Vector3(0.34f, 2.6f, 0.34f), Posts);
+                f.Box(new Vector3(-0.6f, 2.7f, 0f), new Vector3(0.4f, 0.36f, 3.1f), Posts);
+                f.Add("f/lantern", new Vector3(0f, 0f, 1.9f), 0, 1.1f);
+                f.Add("t/pickaxe", Matrix4x4.TRS(new Vector3(-0.25f, 0.2f, -1.7f), Quaternion.Euler(0f, 0f, -18f), Vector3.one * 0.8f));
+                f.Add("s/resource-stone-large", new Vector3(1f, 0f, 2.6f), 1, 3.4f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>A beam to balance on, stumps to jump from, and a sand corner.</summary>
+        public static TownDesign Playground(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Far.Add((new Vector3(0f, 0.03f, 0f), new Vector3(3f, 0.06f, 2.6f), new Color32(236, 206, 150, 255)));
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                f.Box(new Vector3(0f, 0.03f, 0f), new Vector3(3f, 0.06f, 2.6f), new Color32(236, 206, 150, 255));
+                f.Box(new Vector3(0f, 0.34f, 1.0f), new Vector3(2.6f, 0.14f, 0.2f), Boards);
+                foreach (int x in new[] { -1, 1 }) f.Box(new Vector3(x * 1.1f, 0.15f, 1.0f), new Vector3(0.16f, 0.3f, 0.16f), Posts);
+                for (int i = 0; i < 3; i++) f.Box(new Vector3(-1f + i, 0.12f + i * 0.07f, -0.8f), new Vector3(0.36f, 0.24f + i * 0.14f, 0.36f), Posts);
+                f.Add("s/bucket", new Vector3(0.6f, 0.06f, 0.1f), 0, 1.8f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>A cage of iron bars under a small roof.</summary>
+        public static TownDesign Jail(TownLook look)
+        {
+            var plan = new Plan();
+            Color32 iron = new Color32(84, 88, 112, 255);
+            foreach (int side in new[] { -1, 1 })
+            {
+                plan.Wall(new Vector3(side * 1.45f, 1.3f, 0f), new Vector3(0.14f, 2.6f, 3f));
+                plan.Wall(new Vector3(0f, 1.3f, side * 1.45f), new Vector3(3f, 2.6f, 0.14f));
+                plan.Far.Add((new Vector3(side * 1.45f, 1.3f, 0f), new Vector3(0.1f, 2.6f, 3f), iron));
+            }
+            plan.Wall(new Vector3(0f, 2.7f, 0f), new Vector3(3.1f, 0.2f, 3.1f));
+            plan.Far.Add((new Vector3(0f, 2.75f, 0f), new Vector3(3.3f, 0.3f, 3.3f), Posts));
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                f.Box(new Vector3(0f, 0.04f, 0f), new Vector3(3.1f, 0.08f, 3.1f), new Color32(150, 146, 168, 255));
+                f.Box(new Vector3(0f, 2.75f, 0f), new Vector3(3.3f, 0.24f, 3.3f), Posts);
+                foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) f.Box(new Vector3(a * 1.42f, 1.32f, b * 1.42f), new Vector3(0.24f, 2.64f, 0.24f), Posts);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    for (int i = -3; i <= 3; i++) { f.Box(new Vector3(side * 1.45f, 1.32f, i * 0.36f), new Vector3(0.07f, 2.6f, 0.07f), iron); f.Box(new Vector3(i * 0.36f, 1.32f, side * 1.45f), new Vector3(0.07f, 2.6f, 0.07f), iron); }
+                    f.Box(new Vector3(side * 1.45f, 1.3f, 0f), new Vector3(0.09f, 0.12f, 2.8f), iron);
+                    f.Box(new Vector3(0f, 1.3f, side * 1.45f), new Vector3(2.8f, 0.12f, 0.09f), iron);
+                }
+                f.Add("s/bedroll", new Vector3(-0.8f, 0.08f, 0f), 0, 3.0f);
+                f.Add("s/bucket", new Vector3(1.0f, 0.08f, 0.9f), 0, 2.2f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>The ground on which a house is built.</summary>
+        public static TownDesign Site(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Far.Add((new Vector3(0f, 0.02f, 0f), new Vector3(6.8f, 0.04f, 6.8f), Earth));
+            plan.Design.Draw = f => { f.Look = look; f.Box(new Vector3(0f, 0.02f, 0f), new Vector3(6.8f, 0.04f, 6.8f), Earth); };
+            return plan.Finish(look);
+        }
+
+        /// <summary>Under a tree that is cut and grows again: its stump. Under a rock: gravel.</summary>
+        public static TownDesign PlotGround(TownLook look, bool tree)
+        {
+            var plan = new Plan();
+            plan.Wall(new Vector3(0f, 0.25f, 0f), tree ? new Vector3(0.9f, 0.5f, 0.9f) : new Vector3(1.3f, 0.5f, 1.3f));
+            if (tree) plan.Far.Add((new Vector3(0f, 0.2f, 0f), new Vector3(0.4f, 0.4f, 0.4f), Posts)); else plan.Far.Add((new Vector3(0f, 0.02f, 0f), new Vector3(2.2f, 0.04f, 2.2f), Earth));
+            plan.Design.Draw = f => { f.Look = look; if (tree) f.Box(new Vector3(0f, 0.17f, 0f), new Vector3(0.32f, 0.34f, 0.32f), new Color32(206, 146, 98, 255)); else f.Box(new Vector3(0f, 0.02f, 0f), new Vector3(2.2f, 0.04f, 2.2f), Earth); };
+            return plan.Finish(look);
+        }
+
+        public static TownDesign Smithy(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Wall(new Vector3(0f, 0.26f, 0f), new Vector3(0.6f, 0.52f, 1f));
+            plan.Far.Add((new Vector3(0f, 0.26f, 0f), new Vector3(0.6f, 0.52f, 1f), new Color32(92, 98, 122, 255)));
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                f.Add("t/anvil", new Vector3(0f, 0f, 0f), 1, 0.65f);
+                f.Add("s/barrel-open", new Vector3(-0.9f, 0f, 1.4f), 0, 3.2f);
+                f.Add("t/grindstone", new Vector3(-1.9f, 0f, -0.6f), 0, 0.8f);
+                f.Add("t/grindstone_wheel", new Vector3(-1.9f, 0f, -0.6f), 0, 0.8f);
+            };
+            return plan.Finish(look);
+        }
+
+        /// <summary>Two trestles where logs become planks. TownWork lays the log on them.</summary>
+        public static TownDesign Sawplace(TownLook look)
+        {
+            var plan = new Plan();
+            plan.Wall(new Vector3(0.7f, 0.4f, 0f), new Vector3(1.4f, 0.8f, 2f));
+            plan.Wall(new Vector3(-1.7f, 0.21f, 0f), new Vector3(1.0f, 0.42f, 0.4f), false);
+            plan.Far.Add((new Vector3(0.7f, 0.4f, 0f), new Vector3(1.2f, 0.8f, 2.2f), Posts));
+            plan.Design.Draw = f =>
+            {
+                f.Look = look;
+                foreach (var (x, y) in new[] { (0.35f, 0.3f), (1.05f, 0.3f), (0.7f, 0.85f) }) f.Add("s/tree-log", new Vector3(x, y, 0f), 0, 2.4f);
+                foreach (float x in new[] { -2.05f, -1.35f })
+                {
+                    f.Box(new Vector3(x, 0.37f, 0f), new Vector3(0.12f, 0.1f, 0.6f), Boards);
+                    foreach (float z in new[] { -0.2f, 0.2f }) f.Box(new Vector3(x, 0.17f, z), new Vector3(0.1f, 0.34f, 0.1f), Posts);
+                }
+            };
+            return plan.Finish(look);
         }
 
         public static TownDesign Campfire(TownLook look)

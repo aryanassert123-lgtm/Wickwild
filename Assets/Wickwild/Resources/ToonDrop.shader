@@ -143,6 +143,7 @@ Shader "Wickwild/Toon Drop"
                     }
                     else albedo *= StonePattern(plane, noise, id - 2);
                 }
+                else if (id < 3.6 && id > 3.45) albedo *= PlankPattern(plane);
                 else if (id < 3.5 && id > 2.5)
                 {
                     if (id > 3.15 && id < 3.25)

@@ -51,6 +51,8 @@ namespace Wickwild
         WickController wick;
         Mesh flames;
         readonly TownForge forge = new TownForge();
+        RoadSide roadSide;
+        Travellers travellers;
         readonly Dictionary<int2, Site> sites = new Dictionary<int2, Site>();
         readonly List<int2> gone = new List<int2>();
         readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
@@ -70,7 +72,10 @@ namespace Wickwild
             towns.person = new Material(people) { hideFlags = HideFlags.HideAndDontSave };
             towns.personFar = new Material(people) { hideFlags = HideFlags.HideAndDontSave };
             towns.personFar.SetShaderPassEnabled("SRPDefaultUnlit", false);
+            TownMemory.Begin(blockWorld);
             Shader.SetGlobalTexture("_WickPoses", PeopleForge.Poses);
+            towns.roadSide = RoadSide.Make(blockWorld, towns.transform, towns.near, towns.far, towns.fire, towns.flames);
+            towns.travellers = new Travellers(blockWorld, towns.transform, towns.person, towns.personFar, towns.near);
             towns.far.SetShaderPassEnabled("SRPDefaultUnlit", false); // no ink lines from far away
             return towns;
         }
@@ -156,6 +161,8 @@ namespace Wickwild
                 this.wick = wick;
             }
             Vector3 place = walker.position;
+            roadSide.Step(place);
+            if (Time.deltaTime > 0f) travellers.Step(place, wick, Mathf.Min(Time.deltaTime, 0.1f));
             clock.Restart();
             if (Time.time >= nextLook)
             {
@@ -177,7 +184,7 @@ namespace Wickwild
         {
             var built = new List<TownLife.Built>();
             foreach (Placed p in s.All) built.Add(new TownLife.Built { Design = p.Design, At = p.At, Turn = p.Turn, Made = p.Made });
-            return new TownLife(s.Town, s.Name, s.Look, built, world, s.Root, person, personFar);
+            return new TownLife(s.Town, s.Name, s.Look, built, world, s.Root, person, personFar, near);
         }
 
         void Look(float2 p)
@@ -250,7 +257,7 @@ namespace Wickwild
             if (!s.Designs.TryGetValue(p.Design, out p.Made))
             {
                 s.Designs[p.Design] = p.Made = Draft(s, p.Design);
-                if (p.Design == "keep" || p.Design == "gate" || p.Design == "corner" || p.Design.StartsWith("wall") || p.Design.EndsWith("tower")) p.Made.Sharp = 92f; // big and plain, so it may be seen well
+                if (p.Design == "keep" || p.Design == "gate" || p.Design == "corner" || p.Design == "piece" || p.Design.StartsWith("wall") || p.Design.EndsWith("tower")) p.Made.Sharp = 92f; // big and plain, so it may be seen well
             }
             p.Object = new GameObject(p.Design, typeof(MeshFilter), typeof(MeshRenderer)) { hideFlags = HideFlags.DontSave };
             p.Object.transform.SetParent(s.Root, false);
@@ -382,8 +389,18 @@ namespace Wickwild
             Town t = s.Town;
             Add(s, luck.Next(2) == 0 ? "fountain round" : "fountain square", 0f, 0f, 0);
             Add(s, "stall 0", 6f, 6f, luck.Next(4));
-            Add(s, "stall 1", -6f, 6f, luck.Next(4));
-            Add(s, "cart", -6f, -6f, luck.Next(4));
+            Add(s, "store", -7f, -7f, 0);
+            Add(s, "kitchen", -7f, 7f, 0);
+            Add(s, "jail", 11f, 5f, 0);
+            foreach (int a in new[] { -1, 1 })
+            {
+                foreach (int b in new[] { -1, 1 }) Add(s, "plot tree", 27f + a * 2.5f, 27f + b * 2.5f, 0);
+                Add(s, "plot rock", -27f + a * 2f, 27f + a, 0);
+            }
+            Add(s, "site", 27f, -27f, 1);
+            Add(s, "wood", -24f, -26f, 0);
+            Add(s, "bench", -28f, -27f, 0);
+            Add(s, "tables", 7f, -7f, 0);
             foreach (int a in new[] { -1, 1 }) Add(s, "lamp", 9 * a + 0.5f, -3 * a + 0.5f, 0);
             bool mill = false;
             for (int road = 0; road < 2; road++)
@@ -406,6 +423,7 @@ namespace Wickwild
                     {
                         string house = House(luck, 3, 2);
                         Set(house, at + Half(house), off, turn);
+                        if (along >= 24 && along < 39) Set("field " + (along & 1), at, bend + side * 15f, 0); // behind the house
                     }
                     else
                     {
@@ -438,6 +456,15 @@ namespace Wickwild
                 Add(s, luck.Next(2) == 0 ? "crates" : "cart", a * (square - 3), b * 11f, luck.Next(4));
             }
 
+            // Fields, forest and mine lie before one of the gates. They are named in the same order as ever, so what was saved
+            // about them still belongs to them.
+            bool outside = t.Side > 0;
+            int fields = 0, trees = 0, rocks = 0, far = t.Radius;
+            void Out(string design, int outward, int along, int turn = 0) { int2 o = t.Turn(outward, along); Add(s, design, o.x, o.y, turn); }
+            void Field(float x, float z) { string name = "field " + luck.Next(2); if (outside) Out(name, far + 14 + fields % 4 * 8, 13 + fields / 4 * 9); else Add(s, name, x, z, 0); fields++; }
+            void Tree(float x, float z) { if (outside) Out("plot tree", far + 13 + trees % 4 * 6, -12 - trees / 4 * 7); else Add(s, "plot tree", x, z, 0); trees++; }
+            void Rock(float x, float z) { if (outside) Out("plot rock", far + 47 + rocks * 5, -15 - (rocks == 1 ? 4 : 0)); else Add(s, "plot rock", x, z, 0); rocks++; }
+
             for (int i = -blocks; i < blocks; i++)
             for (int j = -blocks; j < blocks; j++)
             for (int q = 0; q < 4; q++)
@@ -445,6 +472,40 @@ namespace Wickwild
                 int qx = q & 1, qz = q >> 1;
                 float cx = i * LandShape.Pitch + (qx == 0 ? 6f : 20f), cz = j * LandShape.Pitch + (qz == 0 ? 7f : 19f);
                 if (city && Mathf.Abs(cx - castle.x) < 28f && Mathf.Abs(cz - castle.y) < 28f) continue;
+                // Where the town works: store and kitchen near the square, trees, stone, building sites and fields further out.
+                if (i == 0 && j == 0 && q == 3) { Add(s, "kitchen", cx, cz - 1f, 0); Add(s, "jail", cx + 4f, cz + 5f, 0); continue; }
+                if (i == 1 && j == 0 && q == 0) { Add(s, "store", cx, cz, 0); continue; }
+                if (i == 1 && j == -1 && q == 2 || i == -2 && j == -1 && q == 3) { Add(s, "site", cx, cz, i > 0 ? 2 : 0); continue; }
+                if (i == -2 && j == 0 && (q == 1 || q == 3)) { foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) Tree(cx + a * 2.5f, cz + b * 2.5f); if (outside && q == 1) Add(s, "hall", cx, cz + 6f, 0); continue; }
+                if (i == -2 && j == -1 && q == 1) { foreach (int a in new[] { -1, 0, 1 }) Rock(cx + a * 2.6f, cz + (a == 0 ? 1.6f : -1f)); if (outside) Add(s, "barracks", cx, cz, 0); continue; }
+                if (i == 1 && j == -1 && q == 0) { Add(s, "wood", cx + 1f, cz, 0); Add(s, "bench", cx - 3f, cz + 3f, 0); continue; }
+                if (i == 0 && j == -1 && q == 1 || i == -1 && j == -1 && q == 0)
+                {
+                    // The long tables under the trees, and across the street the school.
+                    Add(s, "tables", cx, cz, 0);
+                    Add(s, "tree 0", cx + 3.5f, cz + 4f, 0);
+                    continue;
+                }
+                if (i == 0 && j == 1 && q == 3 || i == -1 && j == -2 && q == 0 || i == 0 && j == -2 && q == 1 || i == -1 && j == 1 && q == 2)
+                {
+                    // Fields, so that the farmers have something to do inside the walls too.
+                    Field(cx, cz - 3f);
+                    Field(cx, cz + 3f);
+                    if (outside)
+                    {
+                        // Inside the walls there is room now for an inn, a chapel, and two places to sit and play.
+                        if (i == 0 && j == 1) { Add(s, "inn", cx, cz, 0); }
+                        else if (i == -1 && j == 1) Add(s, "chapel", cx, cz, 2);
+                        else
+                        {
+                            Add(s, "tree 1", cx, cz, 0);
+                            foreach (int a in new[] { -1, 1 }) { Add(s, "seat", cx + a * 3.5f, cz, a > 0 ? 2 : 0); Add(s, "seat", cx, cz + a * 3.5f, a > 0 ? 1 : 3); }
+                            Add(s, "playground", cx + 4f, cz + 4.4f, 0);
+                        }
+                    }
+                    continue;
+                }
+                if (i == -1 && j == 0 && q == 2) { Add(s, "school", cx, cz, 0); Add(s, "tree 1", cx - 2.5f, cz + 4f, 0); continue; }
                 if (Mathf.Max(Mathf.Abs(cx), Mathf.Abs(cz)) < square + 5f) continue;
                 if (!city && Mathf.Max(Mathf.Abs(cx), Mathf.Abs(cz)) > 38f && luck.NextDouble() < 0.3) { if (luck.NextDouble() < 0.5) Add(s, "tree " + luck.Next(2), cx, cz, luck.Next(4)); continue; } // a town frays at its border
                 double what = luck.NextDouble();
@@ -469,7 +530,30 @@ namespace Wickwild
                 }
                 if (q == 0) Add(s, "lamp", i * LandShape.Pitch + 2.5f, j * LandShape.Pitch + 2.5f, 0); // at the corner of two streets, never before a door
             }
-            if (!city) return;
+            foreach (int a in new[] { -1, 1 })
+                foreach (int b in new[] { -1, 1 }) { Add(s, "seat", a * (square - 1.5f), b * 6.5f, a > 0 ? 2 : 0); Add(s, "seat", a * 6.5f, b * (square - 1.5f), b > 0 ? 1 : 3); }
+            if (outside)
+            {
+                Out("depot", far + 40, -9);
+                Out("trough", far + 27, 7);
+                Out("mine", far + 58, -25, t.Side);
+                for (int i = 0; i < 3; i++) Out("herbs", far + 50 + i * 6, 14);
+                Out("wood", far + 38, -21);
+                for (int i = 0; i < 5; i++) Out("lamp", far + 8 + i * 15, i % 2 == 0 ? 5 : -5);
+            }
+            if (!city)
+            {
+                // ---- a town has a smaller wall, with a gate for each main road too
+                const int V = LandShape.TownWallAt;
+                for (int side = 0; side < 4; side++)
+                {
+                    for (int k = -4; k <= 4; k++) Edge(s, side, k == 0 ? "gate" : k == 2 ? "wall stairs" : k == -2 ? "wall banner" : "wall", k * 12f, V, side);
+                    Edge(s, side, "piece", 56f, V, side);
+                    Edge(s, side, "piece", -56f, V, side);
+                    Edge(s, side, "corner", V, V, side);
+                }
+                return;
+            }
 
             // ---- the wall: a tower at every corner, a gate where each main road leaves
             const int W = LandShape.WallAt;
@@ -518,6 +602,23 @@ namespace Wickwild
                 case "gate": return TownDesigns.Gate(l);
                 case "wall": return TownDesigns.WallRun(l, w.Length > 1 && w[1] == "stairs", w.Length > 1 && w[1] == "banner");
                 case "tower": return TownDesigns.Tower(l, 1, 5.4f, false);
+                case "piece": return TownDesigns.WallPiece(l);
+                case "field": return TownDesigns.Field(l, second);
+                case "store": return TownDesigns.Store(l);
+                case "jail": return TownDesigns.Jail(l);
+                case "hall": return TownDesigns.House(s.Town.Seed * 31u + 5u, l, 4, 3, "hall");
+                case "barracks": return TownDesigns.House(s.Town.Seed * 37u + 7u, l, 3, 2, "barracks");
+                case "inn": return TownDesigns.House(s.Town.Seed * 41u + 11u, l, 3, 2, "inn");
+                case "chapel": return TownDesigns.House(s.Town.Seed * 43u + 13u, l, 3, 1, "chapel");
+                case "seat": return TownDesigns.Thing(l, false, V(0.55f, 0.32f, 1.9f), wood, false, ("f/stall-bench", V(0f, 0f, 0f), 0f, 2.3f));
+                case "playground": return TownDesigns.Playground(l);
+                case "depot": return TownDesigns.Depot(l);
+                case "trough": return TownDesigns.Thing(l, false, V(0.9f, 0.6f, 0.9f), wood, true, ("s/barrel-open", V(0f, 0f, 0f), 0f, 4.2f), ("s/bucket", V(0.75f, 0f, 0.3f), 0f, 2.8f));
+                case "herbs": return TownDesigns.Thing(l, false, V(0f, 0f, 0f), wood, false, ("s/signpost", V(1.6f, 0f, 1.6f), 40f, 2f));
+                case "mine": return TownDesigns.Mine(l);
+                case "kitchen": return TownDesigns.KitchenPlace(l);
+                case "site": return TownDesigns.Site(l);
+                case "plot": return TownDesigns.PlotGround(l, w[1] == "tree");
                 case "corner": return TownDesigns.Tower(l, 2, 6f, false);
                 case "castle": return TownDesigns.Tower(l, 2, 5.4f, true);
                 case "keep": return TownDesigns.Keep(l, s.Town.Seed);
@@ -529,13 +630,24 @@ namespace Wickwild
                 case "lamp": return TownDesigns.Thing(l, false, V(0.5f, 3.4f, 0.5f), dark, true, ("f/lantern", Vector3.zero, 0f, 2.4f));
                 case "cart": return TownDesigns.Thing(l, false, V(1.9f, 1.2f, 2.9f), wood, true, ("f/cart-high", Vector3.zero, 0f, 2.6f));
                 case "crates": return TownDesigns.Thing(l, false, V(1.8f, 1f, 1.8f), wood, true, ("s/box-large", V(-0.4f, 0f, 0f), 8f, 3.6f), ("s/box", V(0.55f, 0f, 0.4f), 30f, 3.6f), ("s/barrel", V(0.6f, 0f, -0.55f), 0f, 3.4f), ("s/box", V(-0.4f, 0.9f, 0.3f), 40f, 2.8f));
-                case "bench": return TownDesigns.Thing(l, false, V(1.4f, 1f, 1.2f), wood, true, ("s/workbench-anvil", Vector3.zero, 0f, 3.6f), ("s/barrel-open", V(0.2f, 0f, 1.2f), 0f, 3.2f));
-                case "wood": return TownDesigns.Thing(l, false, V(1.8f, 0.8f, 1.6f), wood, true, ("s/tree-log", V(-0.35f, 0.3f, 0f), 0f, 2.6f), ("s/tree-log", V(0.35f, 0.3f, 0.1f), 4f, 2.6f), ("s/tree-log", V(0f, 0.85f, 0f), -3f, 2.6f), ("s/resource-planks", V(1.4f, 0f, 0f), 12f, 3f));
+                case "bench": return TownDesigns.Smithy(l);
+                case "wood": return TownDesigns.Sawplace(l);
                 case "flag": return TownDesigns.Thing(l, true, V(0.4f, 3.4f, 0.4f), wood, true, ("c/flag-wide", Vector3.zero, 90f, 4.5f));
                 case "tree": return second
                     ? TownDesigns.Thing(l, false, V(0.8f, 4.6f, 0.8f), leaf, true, ("f/tree-high-round", Vector3.zero, 0f, 2.6f))
                     : TownDesigns.Thing(l, false, V(0.8f, 4.6f, 0.8f), leaf, true, ("f/tree", Vector3.zero, 0f, 2.6f));
                 case "hedge": return TownDesigns.Thing(l, false, V(0.8f, 1.1f, 6f), leaf, true, ("f/hedge-large", V(-1.1f, 0f, -1.5f), 0f, 3f), ("f/hedge-large", V(-1.1f, 0f, 1.5f), 0f, 3f));
+                case "tables":
+                    var set = new List<(string, Vector3, float, float)>();
+                    foreach (float z in new[] { -1.75f, 1.75f })
+                    {
+                        set.Add(("f/stall", V(0f, 0f, z), 0f, 2.2f));
+                        foreach (float x in new[] { -1.36f, 1.36f }) set.Add(("f/stall-bench", V(x, 0f, z), 0f, 2.3f));
+                    }
+                    set.Add(("s/barrel", V(0.1f, 0f, 3.6f), 0f, 3.2f));
+                    set.Add(("f/lantern", V(0f, 0f, 0f), 0f, 1.5f));
+                    return TownDesigns.Thing(l, false, V(1.9f, 0.8f, 6f), wood, true, set.ToArray());
+                case "school": return TownDesigns.Thing(l, true, V(0.4f, 2.6f, 2.6f), wood, true, ("c/flag-wide", V(0f, 0f, 0f), 0f, 3.6f), ("s/box", V(0f, 0f, 1.7f), 10f, 2.6f));
                 case "engine": return TownDesigns.Thing(l, false, V(2f, 1.6f, 2.4f), wood, true, (second ? "c/siege-ballista" : "c/siege-catapult", Vector3.zero, 90f, 4f));
             }
             Debug.LogWarning("No design for " + name);

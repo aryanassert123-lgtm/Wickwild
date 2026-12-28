@@ -1,0 +1,19 @@
+using System.Collections.Generic; using System.Linq; using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using Wickwild; using Wickwild.EditorTools;
+public static class ZooShots {
+  public static void Run(){ try{ ShaderUtil.allowAsyncCompilation=false; var book=AnimalSetup.Build(); WickwildSceneBuilder.Build(); Look(book); EditorApplication.Exit(0); }catch(System.Exception e){ Debug.Log("ZOO EXC "+e); EditorApplication.Exit(9); } }
+  static bool Low(string n)=>n=="Bat"||n=="Butterfly"||n=="Parrot"||n=="Gull"||n=="Hawk"||n=="Worm"||n=="Dragon";
+  static void Look(AnimalBook book){
+    foreach(var g in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) if(g.name!="Sun"&&g.name!="Main Camera") Object.DestroyImmediate(g);
+    var m=new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Wickwild/Materials/Creature.mat")); var m2=new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Wickwild/Materials/Creature Glow.mat")); var cam=Camera.main; foreach(var b in cam.GetComponents<MonoBehaviour>()) if(b.GetType().Namespace=="Wickwild") b.enabled=false; RenderSettings.fog=false; cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=new Color(.55f,.7f,.75f);
+    var list=new List<(string,AnimalSkin,float)>(); foreach(var s in Species.All) foreach(var name in new[]{s.Male,s.Female}.Distinct()) foreach(var (reg,_) in s.Lives){ var coat=s.Coat(name,reg,list.Count%2,out var glow); list.Add((name,new AnimalSkin(book.Find(name),coat,glow),name==s.Male?s.MaleTall:s.Tall)); }
+    string[] states={"Idle","Idle2","Low","Walk","Run","Jump","Hop","Eat","Sit","Attack","Hit","Death","Fly","Glide","Dive"}; const int W=230,H=200; m.SetTexture("_BaseMap",AnimalSkin.Palette()); m2.SetTexture("_BaseMap",AnimalSkin.Palette());
+    // every animation once, then every coat once
+    var poses=book.Models.Select(x=>(x.Name,list.First(l=>l.Item1==x.Name).Item2)).ToList(); int coatRows=(list.Count+states.Length-1)/states.Length;
+    var sheet=new Texture2D(W*states.Length,H*(poses.Count+coatRows),TextureFormat.RGB24,false); var rt=new RenderTexture(W,H,24);
+    void One(AnimalSkin skin,string state,int col,int row){ var root=new GameObject("x"); var an=skin.Dress(root.transform,m,m2); var clip=AssetDatabase.LoadAllAssetsAtPath($"Assets/Wickwild/Animals/{skin.Model.Name}.fbx").Concat(AssetDatabase.LoadAllAssetsAtPath($"Assets/Wickwild/Animals/Ready/{skin.Model.Name}.asset")).OfType<AnimationClip>().FirstOrDefault(c=>c.name==state); if(clip!=null){ clip.SampleAnimation(an.gameObject,clip.length*(state=="Death"?1f:state=="Hop"?.5f:.35f));
+        var sm=root.GetComponentInChildren<SkinnedMeshRenderer>(); var baked=new Mesh(); sm.BakeMesh(baked,true); var g=new GameObject("b"); g.transform.SetPositionAndRotation(sm.transform.position,sm.transform.rotation); g.transform.localScale=sm.transform.lossyScale; g.AddComponent<MeshFilter>().sharedMesh=baked; g.AddComponent<MeshRenderer>().sharedMaterials=sm.sharedMaterials; g.transform.SetParent(null); sm.enabled=false;
+        float d=Mathf.Max(1.2f,Mathf.Max(skin.Model.Length,skin.Model.Width)*1.05f); cam.fieldOfView=34; cam.transform.position=new Vector3(d*1.5f,1.0f,d*1.3f); cam.transform.LookAt(new Vector3(0,Low(skin.Model.Name)?0:.48f,0)); cam.targetTexture=rt; cam.Render(); RenderTexture.active=rt; sheet.ReadPixels(new Rect(0,0,W,H),col*W,(poses.Count+coatRows-1-row)*H); Object.DestroyImmediate(g); } Object.DestroyImmediate(root); }
+    for(int r=0;r<poses.Count;r++) for(int c=0;c<states.Length;c++) One(poses[r].Item2,states[c],c,r);
+    for(int i=0;i<list.Count;i++) One(list[i].Item2,Low(list[i].Item1)&&list[i].Item1!="Worm"?"Fly":"Idle",i%states.Length,poses.Count+i/states.Length);
+    sheet.Apply(); System.IO.Directory.CreateDirectory("Shots"); System.IO.File.WriteAllBytes("Shots/zoo.png",sheet.EncodeToPNG()); Debug.Log("ZOO done"); }
+}

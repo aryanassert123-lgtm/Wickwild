@@ -1,0 +1,7 @@
+using System.Collections.Generic; using System.Diagnostics; using System.Linq; using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using Wickwild; using Debug=UnityEngine.Debug;
+public static class BenchAir {
+  public static void Run(){ ShaderUtil.allowAsyncCompilation=false; EditorSceneManager.OpenScene("Assets/Wickwild/Scenes/FirstIsland.unity"); var cam=Camera.main; var rt=new RenderTexture(1920,1080,24); cam.targetTexture=rt; var px=new Texture2D(1,1);
+    var ups=Object.FindObjectsByType<Updraft>(FindObjectsSortMode.None); var rs=ups.Select(u=>u.GetComponent<MeshRenderer>()).ToArray(); var low=ups.OrderBy(u=>u.transform.position.y).First().transform.position;
+    double F(){ var s=Stopwatch.StartNew(); cam.Render(); RenderTexture.active=rt; px.ReadPixels(new Rect(0,0,1,1),0,0); RenderTexture.active=null; return s.Elapsed.TotalMilliseconds; }
+    void M(string n){ var on=new List<double>(); var off=new List<double>(); for(int i=0;i<6;i++) F(); for(int i=0;i<60;i++){ bool e=i%2==0; foreach(var r in rs) r.enabled=e; F(); (e?on:off).Add(F()); } on.Sort(); off.Sort(); Debug.Log($"AIR {n,-22} with {on[15]:F1} ms  without {off[15]:F1} ms"); }
+    M("start view"); cam.transform.SetPositionAndRotation(low+new Vector3(-9,6,9),Quaternion.LookRotation(new Vector3(9,-1,-9))); M("facing an updraft"); cam.transform.SetPositionAndRotation(low+Vector3.up*6+Vector3.back*1.5f,Quaternion.Euler(10,0,0)); M("inside an updraft"); EditorApplication.Exit(0); } }

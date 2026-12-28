@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace Wickwild
 {
-    public enum Job : byte { Citizen, Farmer, Merchant, Smith, Woodcutter, Guard, Elder, Child, King, Queen, Bandit, Chief, Traveller }
+    public enum Job : byte { Citizen, Farmer, Merchant, Smith, Woodcutter, Guard, Elder, Child, King, Queen, Bandit, Chief, Traveller, Miner, Builder, Cook, Hunter, Carter, Steward, Clerk }
 
     /// <summary>A place where one person can do something: sit, work, sell, stand guard.</summary>
     public class Spot
@@ -14,27 +14,37 @@ namespace Wickwild
         public string Clip = "Idle";
         public float Rate = 1f;
         public bool Tool;        // done with the tool in the hand
+        public Plot Stall;       // the counter it belongs to
         public Job? For;         // only this job
-        public bool Rest;        // a place to sit
+        public What Use;
         public Person By;
     }
 
     /// <summary>Somebody who lives in a town.</summary>
-    public class Person
+    public partial class Person : IHurt
     {
-        public enum State : byte { Idle, Walk, Act, Chat, Flee, Sleep, Hurt }
+        public enum State : byte { Idle, Walk, Act, Chat, Flee, Sleep, Hurt, Down, Fight }
 
         public TownLife Life;
         public string Name, FamilyName;
+        /// <summary>Only the first name.</summary>
+        public string Called => Name.Split(' ')[0];
         public Job Job;
         public int Home;
         public float Size = 1f, HeadSize = 1f, Pace = 1.45f, WakeUp = 6f, ToBed = 21.5f;
         public bool NightShift;
+        public Spot Post;          // where a guard stands; none for those who patrol
+        public int Coins;
+        /// <summary>Stays behind the counter while Wick is trading.</summary>
+        public void Stay() { if (Now == State.Act) { until = Mathf.Max(until, Time.time + 2f); turning = null; } }
         public string Bare, Tooled; // the parts of the body, without and with what the hands hold
         public readonly Vector4[] Colours = new Vector4[7];
         public Vector2 Wide = Vector2.one;
 
         public Vector3 Place;
+        Vector3 IHurt.Place => Place;
+        public float Tall => Size;
+        public bool Fallen => Now == State.Down;
         public float Yaw;
         public State Now;
         public int Wish;           // counts up with every new goal, so that late answers are not used
@@ -44,7 +54,9 @@ namespace Wickwild
         MeshFilter filter;
         MeshRenderer renderer;
         PeopleForge.Body shape;
-        bool fine, tooled, shown;
+        bool fine, shown;
+        bool wasHolding;
+        string wasHands, wasTool, wears = "", worn;
         static readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         static readonly int ColoursId = Shader.PropertyToID("_Colours"), ClipAId = Shader.PropertyToID("_ClipA"), ClipBId = Shader.PropertyToID("_ClipB"), ChangeId = Shader.PropertyToID("_Change"), ShapeId = Shader.PropertyToID("_Shape");
         Vector4 clipA, clipB, change, form;
@@ -83,7 +95,7 @@ namespace Wickwild
             Play("Idle", 1f, false);
         }
 
-        public void End() { if (body != null) Object.Destroy(body.gameObject); Free(); }
+        public void End() { LoseCart(); if (body != null) Object.Destroy(body.gameObject); Free(); }
 
         void Free() { if (spot != null && spot.By == this) spot.By = null; spot = null; }
 
@@ -120,11 +132,20 @@ namespace Wickwild
             if (show != shown) { shown = show; renderer.enabled = show; }
             if (!show) return;
             bool close = far < (fine ? 24f : 21f);
-            if (shape == null || close != fine || tooled != holding)
+            string full = Load == Good.None ? hands : chore != null && chore.Do == Task.Water ? "Load Bucket" : LoadPart(Load);
+            if (shape == null || wasHolding != holding || wasHands != full || wasTool != Tool)
+            {
+                wasTool = Tool;
+                wasHolding = holding;
+                wasHands = full;
+                wears = full != "" ? Bare + "/" + full : holding ? Tooled : Bare;
+                if (Tool != "" && full != Tool) wears += "/Back " + Tool;
+            }
+            if (shape == null || close != fine || worn != wears)
             {
                 fine = close;
-                tooled = holding;
-                shape = PeopleForge.Make(tooled ? Tooled : Bare);
+                worn = wears;
+                shape = PeopleForge.Make(worn);
                 filter.sharedMesh = fine ? shape.Fine : shape.Plain;
                 renderer.sharedMaterial = fine ? near : plain;
                 renderer.shadowCastingMode = fine ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -140,6 +161,8 @@ namespace Wickwild
             renderer.SetPropertyBlock(block);
         }
         bool holding;
+        static string LoadPart(Good g) => g switch { Good.Wood => "Load Wood", Good.Planks => "Load Planks", Good.Stone => "Load Stone", Good.Crops => "Load Crops", Good.Meat => "Load Meat", Good.Tools => "Hammer", Good.Ore => "Load Stone", Good.Herbs => "Load Crops", _ => "" };
+        bool Carries => Load != Good.None && Load != Good.Tools;
 
         void LookAt(Vector3? at, float dt)
         {
@@ -164,12 +187,18 @@ namespace Wickwild
 
         void Go(Vector3 to, float yaw, string act, float actRate, float seconds, float high = 0f, bool tool = false, bool sleep = false)
         {
+            onChore = forChore;
+            forChore = false;
+            swing = swingNext;
+            swingNext = null;
+            hands = onChore ? handsNext : "";
+            if (!onChore && Load != Good.None) SetDown();
             goal = to;
             goalYaw = yaw;
             goalClip = act;
             goalRate = actRate;
             goalRise = high;
-            goalTool = tool || Job == Job.Guard && !sleep;
+            goalTool = tool || (Job == Job.Guard || Raider || Job is Job.Bandit or Job.Chief && forChore) && !sleep;
             goalSleep = sleep;
             actFor = seconds;
             Wish++;
@@ -199,6 +228,7 @@ namespace Wickwild
             way = found;
             step = 0;
             if (found != null) { fails = 0; return; }
+            if (Now == State.Fight) { way = null; return; }
             fails++;
             Free();
             Rest(2f + (float)luck.NextDouble() * 4f);
@@ -210,17 +240,22 @@ namespace Wickwild
         {
             Now = State.Idle;
             until = Time.time + seconds;
-            holding = Job == Job.Guard;
-            Play("Idle", 1f, false);
+            holding = Job == Job.Guard || Raider;
+            hands = "";
+            Play(Carries ? "Holding_A" : "Idle", 1f, false);
         }
 
         void Arrive()
         {
             way = null;
+            if (goalSleep) GiveBack(); // whoever was late brings it back from home
             Now = goalSleep ? State.Sleep : partner != null ? State.Chat : State.Act;
             until = Time.time + actFor;
+            Doing = next;
+            if (next == What.Eat) { fed = hasMeal || Life.Work == null || Life.Work.FromPantry(Home); hasMeal = false; }
             rise = goalRise;
             holding = goalTool;
+            if (onChore) { BeginAct(); return; }
             Play(goalClip, goalRate, false);
         }
 
@@ -229,6 +264,8 @@ namespace Wickwild
             Free();
             TownLife.House h = Life.Homes[Home];
             int bed = Life.BedOf(this);
+            next = sleep ? What.Sleep : What.Home;
+            if (sleep) walk = Pace * 1.25f;
             if (sleep) Go(h.Bed + h.Aside * (bed & 1) + h.Along * (bed >> 1), h.BedYaw, "Lie_Idle", 0.8f, 60f, h.BedRise, false, true);
             else Go(h.In - h.Aside * ((bed & 1) * 0.6f), h.InYaw, "Idle", 1f, 15f + (float)luck.NextDouble() * 25f, h.FloorRise);
         }
@@ -236,6 +273,9 @@ namespace Wickwild
         bool Asleep(float hour)
         {
             if (NightShift) return hour > 8f && hour < 15f;
+            // Whoever lives far away leaves earlier, to be home in time.
+            float way = Now == State.Sleep || Life.Feast ? 0f : /* nobody leaves a feast early */ Mathf.Min(3f, Vector3.Distance(Place, Life.Homes[Home].In) * 1.3f / Pace * Life.Pace);
+            float ToBed = this.ToBed + (Life.Feast ? 1.2f : 0f) - way;
             return ToBed < 24f ? hour >= ToBed || hour < WakeUp : hour >= ToBed - 24f && hour < WakeUp;
         }
 
@@ -243,82 +283,74 @@ namespace Wickwild
         public void Choose(bool atOnce = false)
         {
             instant = atOnce;
+            if (Raider) { Plunder(); instant = false; return; }
             float hour = Life.Hour;
             double d = luck.NextDouble();
             float some = 12f + (float)luck.NextDouble() * 26f;
             bool bandit = Job == Job.Bandit || Job == Job.Chief || Job == Job.Traveller;
-            if (Asleep(hour)) Homewards(true);
-            else if (Job == Job.Child) Play();
+            if (chore != null && !onChore && (chore.Do is Task.Drill or Task.Brawl or Task.Rescue or Task.Arrest or Task.Steal or Task.Defend or Task.Return or Task.Fetch or Task.Help or Task.Rule)) EndChore(); // these do not wait
+            bool sleepy = Asleep(hour);
+            if (Tool != "" && !sleepy && (hour > 17.5f || hour < 5f) && Return()) { }
+            else if (sleepy) Homewards(true);
             else if (bandit)
             {
-                if (d < 0.62 && Take(Life.Free(s => s.Rest, luck), some * 2f)) { }
+                if (d < 0.62 && Use(What.Sit, s => s.Use == What.Sit, some * 2f)) { }
                 else if (d < 0.75 && Meet()) { }
                 else Stroll(9f);
             }
             else if (Job == Job.Guard)
             {
-                if (d < 0.66 && Take(Life.Free(s => s.For == Job.Guard, luck), some * 3f)) { }
-                else Stroll(70f);
+                if (Health < MostHealth * 0.35f) AtHome(What.Home, "Sit_Floor_Idle", 1f, 30f);
+                else if (Post is Spot post)
+                {
+                    // Their gate is theirs until the night guard comes.
+                    EndChore();
+                    Free();
+                    next = What.Watch;
+                    Go(post.At, post.Yaw, post.Clip, post.Rate, 900f, 0f, true);
+                }
+                else if (luck.Next(4) == 0 && Drill()) { }
+                else if (!Patrol()) { EndChore(); Stroll(40f); }
             }
             else if (Job == Job.King || Job == Job.Queen)
             {
-                if (d < 0.7 && Take(Life.Free(s => s.For == Job, luck), some * 3f)) { }
+                if (d < 0.4 && !instant && hour > 8f && hour < 18f && Rule()) { }
+                else if (d < 0.85 && Use(What.Work, s => s.For == Job, some * 3f)) { }
                 else Stroll(12f);
             }
-            else
-            {
-                bool working = hour > WakeUp + 0.7f && hour < 17.5f;
-                bool trade = Job == Job.Merchant || Job == Job.Smith || Job == Job.Woodcutter;
-                if (working && trade && d < 0.85 && Take(Life.Free(s => s.For == Job, luck), some * 3f)) { }
-                else if (working && Job == Job.Farmer && d < 0.55 && Dig(some)) { }
-                else if (d < 0.30 && Meet()) { }
-                else if (d < (Job == Job.Elder ? 0.80 : hour > 17f ? 0.55 : 0.42) && Take(Life.Free(s => s.Rest, luck), some * 1.6f)) { }
-                else if (d < 0.68 && Take(Life.Free(s => s.For == null && !s.Rest, luck), some * 0.8f)) { }
-                else if (d < 0.76) Homewards(false);
-                else Stroll(hour > 17f ? 24f : 38f);
-            }
+            else Weigh(hour, some);
             instant = false;
         }
 
         void Stroll(float far)
         {
             Free();
+            next = What.Stroll;
             walk = Pace;
             if (Life.Ways.Somewhere(luck, Place, far, out Vector3 to)) Go(to, (float)luck.NextDouble() * 360f, "Idle", 1f, 2f + (float)luck.NextDouble() * 6f, 0f, Job == Job.Guard);
             else Rest(4f);
         }
 
         /// <summary>Children run from place to place, and after each other.</summary>
-        void Play()
+        bool Frolic()
         {
             Free();
             walk = 3.1f;
             Person other = luck.NextDouble() < 0.5 ? Life.Close(this, 22f, p => p.Job == Job.Child && p.Now != State.Sleep) : null;
             Vector3 to = other != null ? other.Place : Place;
+            // Now and then they all run to where one can play.
+            if (other == null && Life.Playgrounds.Count > 0 && luck.Next(4) == 0) { Vector3 play = Life.Playgrounds[Index % Life.Playgrounds.Count]; if ((play - Place).sqrMagnitude < 70f * 70f) to = play; }
             if (Life.Ways.Somewhere(luck, to, other != null ? 3f : 15f, out Vector3 spotNow)) Go(spotNow, (float)luck.NextDouble() * 360f, luck.NextDouble() < 0.45 ? "Cheer" : "Idle", 1f, 1.2f + (float)luck.NextDouble() * 3f);
-            else Rest(3f);
-        }
-
-        /// <summary>Farmers work the ground near their house.</summary>
-        bool Dig(float seconds)
-        {
-            Vector3 home = Life.Homes[Home].Out;
-            for (int i = 0; i < 6; i++)
-            {
-                Vector3 p = home + new Vector3((float)(luck.NextDouble() * 2 - 1) * 9f, 0f, (float)(luck.NextDouble() * 2 - 1) * 9f);
-                if (Life.Ways.At(p) != TownWays.Lawn) continue;
-                Free();
-                Go(p, (float)luck.NextDouble() * 360f, "1H_Melee_Attack_Chop", 0.62f, seconds, 0f, true);
-                return true;
-            }
-            return false;
+            else return false;
+            return true;
         }
 
         /// <summary>Two people who are near each other walk together and talk.</summary>
         bool Meet()
         {
             if (instant) return false;
-            Person other = Life.Close(this, 16f, p => p != this && p.Job != Job.Child && p.partner == null && (p.Now == State.Idle || p.Now == State.Act && (p.spot == null || !p.spot.For.HasValue)));
+            // Rather somebody they like than just the nearest one.
+            Person other = Life.Dearest(this, 18f, Likes, p => p != this && p.Job != Job.Child && p.partner == null && !p.Asleep(Life.Hour) && (p.Now == State.Idle || p.Now == State.Act && p.Doing != What.Work && p.Doing != What.Watch && p.Doing != What.Eat));
             if (other == null) return false;
             Vector3 middle = Vector3.Lerp(Place, other.Place, 0.5f);
             if (Life.Ways.At(middle) != TownWays.Road && !Life.Ways.Somewhere(luck, middle, 4f, out middle)) return false;
@@ -328,6 +360,7 @@ namespace Wickwild
             float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, seconds = 14f + (float)luck.NextDouble() * 14f;
             Free();
             other.Free();
+            next = other.next = What.Chat;
             Go(middle - way * 0.62f, yaw, "Idle", 1f, seconds);
             other.Go(middle + way * 0.62f, yaw + 180f, "Idle", 1f, seconds);
             partner = other;
@@ -346,7 +379,7 @@ namespace Wickwild
             if (partner.Now != State.Chat) { until = Mathf.Max(until, Time.time + 1f); return; }
             if (Time.time < nextWords) return;
             if (answer != null) { Life.Say(this, answer, 3.6f); answer = null; }
-            Play(luck.NextDouble() < 0.75 ? "Interact" : "Use_Item", 0.85f, true);
+            if (luck.NextDouble() < 0.12) Play("Cheer", 0.9f, true); // most of the time words are enough
             nextWords = float.MaxValue;
             partner.nextWords = Time.time + 2.2f + (float)luck.NextDouble() * 1.6f; // and now the other one
         }
@@ -375,10 +408,36 @@ namespace Wickwild
         /// <summary>Hit by the blade of light.</summary>
         public void Struck(Vector3 from)
         {
+            if (Gone || Job == Job.Child && Now == State.Hurt) return;
+            if (Now == State.Down) { if (!Hostile && Time.time > HitAt + 0.8f) { HitAt = Time.time; ByWick = true; Helper = null; until = 0f; } return; } // no mercy
+            if (Hostile)
+            {
+                Harm(13f * Gear.Power, from, true);
+                if (Now != State.Down && Now != State.Fight && Load == Good.None) Brawl(null);
+                return;
+            }
+            if (Job == Job.Guard || Job == Job.King)
+            {
+                // A guard does not run and is not stunned: they fight back at once.
+                Harm(13f * Gear.Power, from, true);
+                Life.Law?.Blow(this);
+                Think(Opinion - 0.45f, true);
+                if (Now != State.Down && Now != State.Fight) { if (Job == Job.Guard && Life.Law != null) Arrest(); else Brawl(null); }
+                return;
+            }
             angryUntil = Time.time + 240f;
+            shock = -0.7f;
+            nextFeel = 0f;
+            Think(Opinion - 0.45f, true);
+            foreach (Person p in Family) p.Think(p.Opinion - 0.25f, true); // who hits one of them has all of them against them
             form.w = Clock + 0.06f;
             dirty = true;
+            Harm(13f * Gear.Power, from, true);
+            if (Now == State.Down) { Life.Law?.Blow(this); return; }
             Free();
+            SetDown();
+            onChore = false;
+            swing = null;
             if (partner != null) { partner.partner = null; partner = null; }
             Now = State.Hurt;
             until = Time.time + 0.55f;
@@ -388,14 +447,17 @@ namespace Wickwild
             Yaw = Mathf.Atan2(from.x - Place.x, from.z - Place.z) * Mathf.Rad2Deg;
             Play("Hit_A", 1.1f, true);
             Life.Say(this, TownTalk.Of("ouch", this, luck), 2.4f);
+            Life.Law?.Blow(this);
         }
 
         /// <summary>Wick talks to somebody.</summary>
         public void Spoken()
         {
             if (Now == State.Sleep) { Life.Say(this, "Zzz ...", 2f); return; }
+            if (Now == State.Down && !Hostile) { Recover("You saved my life!"); Think(Opinion + 0.5f, true); return; }
+            if (Now == State.Down) return;
             if (Now == State.Flee || Now == State.Hurt) return;
-            Life.Say(this, TownTalk.Greeting(this, Life.Hour, luck), 3.6f);
+            Life.Say(this, Answer(), 3.8f);
             nextGreet = Time.time + 60f;
             if (Now == State.Walk && partner == null) { Free(); Wish++; way = null; Rest(4f); }
             if (Now == State.Idle) { until = Mathf.Max(until, Time.time + 4f); turning = Life.Wick; }
@@ -404,17 +466,22 @@ namespace Wickwild
 
         void Think(float far)
         {
+            if (Alert(far)) return;
             float hour = Life.Hour;
             bool brave = Job == Job.Guard || Job == Job.Bandit || Job == Job.Chief || Job == Job.King;
             if (Now != State.Sleep)
             {
+                // Guards come from far away when somebody calls the alarm.
+                if (Job == Job.Guard && Life.Alarmed && Life.Beast != null && Life.Defenders < 5 && (chore == null || chore.Do != Task.Defend) && (Life.Beast.Centre - Place).sqrMagnitude < 75f * 75f) { Defend(Life.Beast); return; }
                 if (Life.Danger.HasValue && (Life.Danger.Value - Place).sqrMagnitude < 15f * 15f)
                 {
+                    if (Job == Job.Guard && Life.Beast != null) { if (chore == null || chore.Do != Task.Defend) Defend(Life.Beast); return; }
                     if (!brave) { Flee(Life.Danger.Value, TownTalk.Of("beast", this, luck)); return; }
                     Guarding(Life.Danger.Value, null);
                     return;
                 }
-                if (Life.WickArmed && far < (brave ? 5f : 7.5f))
+                if (Job == Job.Guard && Life.Law?.Suspect != null && !Life.Law.Wanted && !Life.Alarmed && Life.Law.Officers < 1 && (Life.Law.Suspect.Place - Place).sqrMagnitude < 130f * 130f) { Arrest(); return; }
+                if (Life.WickArmed && !Life.Alarmed && (chore == null || chore.Do != Task.Arrest) && far < (brave ? 5f : 7.5f))
                 {
                     if (!brave) { Flee(Life.Wick, TownTalk.Of("scared", this, luck)); return; }
                     Guarding(Life.Wick, "warn");
@@ -427,12 +494,27 @@ namespace Wickwild
                 }
             }
             else if (!Asleep(hour)) { Rest(0.5f); return; }
-            if (Now == State.Act && Asleep(hour) && !goalSleep) until = 0f;
+            else if (Job == Job.Guard && Life.Alarmed && Life.Defenders < 4 && (Life.Beast.Centre - Place).sqrMagnitude < 60f * 60f) { Rest(0.2f); return; } // the alarm wakes the guards
+            // Bedtime comes before a walk or a round, as long as nothing is carried and nobody is in danger.
+            if (!goalSleep && Load == Good.None && partner == null && (Now == State.Walk || Now == State.Act && onChore && chore != null && chore.Do is Task.Patrol or Task.Rule or Task.Drill) && chore?.Do != Task.Defend && chore?.Do != Task.Arrest && chore?.Do != Task.Rescue && Asleep(hour))
+            {
+                if (chore != null && chore.Do is Task.Patrol or Task.Rule or Task.Drill) EndChore();
+                onChore = false;
+                swing = null;
+                Free();
+                Choose();
+                return;
+            }
+            if (Now == State.Act && Asleep(hour) && !goalSleep && !onChore) until = Mathf.Min(until, Time.time + 1f);
         }
 
         /// <summary>Guards and bandits do not run. They stand and look at it, ready.</summary>
         void Guarding(Vector3 at, string words)
         {
+            SetDown();
+            onChore = false;
+            swing = null;
+            hands = "";
             Free();
             Wish++;
             way = null;
@@ -454,21 +536,34 @@ namespace Wickwild
 
         public void Step(float dt, float far)
         {
+            Live(dt * Life.Pace, far);
             if (Time.time >= nextThink)
             {
                 nextThink = Time.time + 0.25f + (float)luck.NextDouble() * 0.15f;
                 Think(far);
             }
+            if (onChore) Blows(far);
+            Pull(dt);
             switch (Now)
             {
                 case State.Walk: case State.Flee: Walk(dt); break;
-                case State.Chat: Talk(); if (Time.time > until) { if (partner != null) partner.partner = null; partner = null; Rest(1f + (float)luck.NextDouble() * 2f); } break;
-                case State.Hurt: if (Time.time > until) Flee(Life.Wick, null); break;
+                case State.Chat: Talk(); if (Time.time > until) { if (partner != null) { Befriend(partner); partner.Befriend(this); partner.partner = null; } partner = null; Rest(1f + (float)luck.NextDouble() * 2f); } break;
+                case State.Hurt: if (Time.time > until) { if (Fights && Life.Law != null && Life.Law.Resisting && Health > MostHealth * 0.4f) Brawl(null); else Flee(Life.Wick, null); } break;
                 case State.Sleep: until = Time.time + 1f; break;
-                default: if (Time.time > until) { turning = null; Free(); walk = Pace; Choose(); } break;
+                case State.Down: LieThere(); break;
+                case State.Fight: Battle(dt); break;
+                default:
+                    if (Time.time <= until) break;
+                    turning = null;
+                    walk = Pace;
+                    if (Now == State.Act && onChore) { onChore = false; swing = null; if (Acted()) break; }
+                    else if (Now == State.Act && Doing == What.Shop) Bought();
+                    Free();
+                    Choose();
+                    break;
             }
             if (turning.HasValue && (Now == State.Idle || Now == State.Act && goalClip == "Blocking")) Turn(turning.Value - Place, dt, 7f);
-            if (far < 9f || Mathf.Abs(look) > 0.3f) LookAt(Now == State.Chat && partner != null ? partner.Place + Vector3.up * 1.4f * partner.Size : far < 6.5f && Now != State.Sleep && Now != State.Flee ? Life.Wick + Vector3.up * 1.4f : (Vector3?)null, dt);
+            if (far < 9f || Mathf.Abs(look) > 0.3f) LookAt(Now == State.Chat && partner != null ? partner.Place + Vector3.up * 1.4f * partner.Size : far < 6.5f && Now != State.Sleep && Now != State.Flee && Now != State.Down ? Life.Wick + Vector3.up * 1.4f : (Vector3?)null, dt);
         }
 
         void Turn(Vector3 way, float dt, float speed)
@@ -481,12 +576,12 @@ namespace Wickwild
         {
             if (way == null)
             {
-                Play("Idle", 1f, false); // waits for the way
+                Play(Carries ? "Holding_A" : "Idle", 1f, false); // waits for the way
                 if (Time.time - asked > 45f) Follow(null); // many may be asking at once, in the evening for example
                 return;
             }
             holding = goalTool && Now != State.Flee;
-            float pace = Now == State.Flee ? 4.6f : partner != null ? Pace : walk > 0f ? walk : Pace;
+            float pace = Now == State.Flee ? 4.6f : walk > 0f ? walk * Mood : Pace * Mood;
             Vector3 to = way[step] - Place;
             to.y = 0f;
             float far = to.magnitude, move = pace * dt;
@@ -507,7 +602,8 @@ namespace Wickwild
                 if (Time.time > nextPush && wick.sqrMagnitude < 0.7f) { nextPush = Time.time + 20f; Life.Say(this, TownTalk.Of("pushed", this, luck), 1.8f); }
             }
             Vector3 next = Place + way1 * move;
-            if (!Life.CanStand(next, Place))
+            // A seat is often inside something solid: the last step onto it is always allowed.
+            if (!(last && (spot != null || onChore) && far < 1.8f) && !Life.CanStand(next, Place))
             {
                 // Something new is in the way, a block of the player for example.
                 stuck += dt;
@@ -520,17 +616,17 @@ namespace Wickwild
             Turn(way1, dt, 9f);
             bool run = pace > 2.6f;
             float legs = Size * PeopleForge.Scale;
-            Play(run ? "Running_A" : "Walking_A", Mathf.Clamp(pace / ((run ? 2.6f : 0.90f) * legs), 0.7f, 2.4f), false);
+            Play(Carries ? "Carry" : run ? "Running_A" : "Walking_A", Mathf.Clamp(pace / ((run ? 2.6f : 0.90f) * legs), 0.7f, 2.4f), false);
         }
 
         /// <summary>Makes room for somebody else.</summary>
         public void Shove(Vector3 by)
         {
-            if (Now == State.Sleep || Now == State.Act && spot != null) return;
+            if (Now == State.Sleep || Now == State.Down || Now == State.Act && (spot != null || onChore)) return;
             Vector3 next = Place + by;
             if (Life.CanStand(next, Place)) Place = next;
         }
-        public bool Steady => Now == State.Sleep || Now == State.Act && spot != null;
+        public bool Steady => Now == State.Sleep || Now == State.Down || Now == State.Act && (spot != null || onChore);
         public float Rise => rise;
     }
 }

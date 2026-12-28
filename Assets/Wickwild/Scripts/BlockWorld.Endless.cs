@@ -150,6 +150,8 @@ namespace Wickwild
         public byte[] SavedAnimals { get; private set; }
         /// <summary>What lies around in the world, as DroppedItems wrote it.</summary>
         public byte[] SavedDrops { get; set; }
+        /// <summary>What people think of Wick, as TownMemory wrote it.</summary>
+        public byte[] SavedPeople { get; set; }
         /// <summary>Raised right before the world is written to its file.</summary>
         public event System.Action Saving;
         /// <summary>Something changed that is worth saving.</summary>
@@ -336,6 +338,8 @@ namespace Wickwild
                     if (SavedAnimals != null) file.Write(SavedAnimals); // new things go at the end, so older worlds can still be read
                     file.Write(SavedDrops?.Length ?? 0);
                     if (SavedDrops != null) file.Write(SavedDrops);
+                    file.Write(SavedPeople?.Length ?? 0);
+                    if (SavedPeople != null) file.Write(SavedPeople);
                 }
                 // The old file stays until the new one is complete.
                 if (File.Exists(path)) File.Replace(fresh, path, path + ".old"); else File.Move(fresh, path);
@@ -350,6 +354,7 @@ namespace Wickwild
             SavedDays = -1.0;
             SavedAnimals = null;
             SavedDrops = null;
+            SavedPeople = null;
             Pockets = null;
             if (!Application.isPlaying) return;
             bool older = !File.Exists(SavePath) && File.Exists(OlderPath);
@@ -371,6 +376,7 @@ namespace Wickwild
                 if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(double)) SavedDays = file.ReadDouble();
                 if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(int)) { int size = file.ReadInt32(); if (size > 0 && size <= file.BaseStream.Length - file.BaseStream.Position) SavedAnimals = file.ReadBytes(size); }
                 if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(int)) { int size = file.ReadInt32(); if (size > 0 && size <= file.BaseStream.Length - file.BaseStream.Position) SavedDrops = file.ReadBytes(size); }
+                if (file.BaseStream.Length - file.BaseStream.Position >= sizeof(int)) { int size = file.ReadInt32(); if (size > 0 && size <= file.BaseStream.Length - file.BaseStream.Position) SavedPeople = file.ReadBytes(size); }
                 Pockets = pockets;
                 if (older)
                 {
@@ -378,6 +384,7 @@ namespace Wickwild
                     changes.Clear();
                     SavedAnimals = null;
                     SavedDrops = null;
+                    SavedPeople = null;
                     SavedDays = -1.0;
                     return;
                 }
@@ -618,6 +625,7 @@ namespace Wickwild
             {
                 Origin = new int2(id.x, id.y) * PieceSize, Clear = new int2(Home.x, Home.y), Seed = seed,
                 Towns = LandProbe.Towns(new float2(id.x + 0.5f, id.y + 0.5f) * PieceSize, PieceSize * 0.5f + 8f, seed),
+                Roads = RoadMap.Pieces(new float2(id.x + 0.5f, id.y + 0.5f) * PieceSize, PieceSize * 0.5f + 8f, seed, out int roads), RoadCount = roads,
                 Blocks = p.Blocks, Top = p.Top, Bottom = p.Bottom,
             }.Schedule();
             return pieces[id] = p;
@@ -899,7 +907,7 @@ namespace Wickwild
                     p.Waiting = Layers;
                     for (int i = 0; i < Layers; i++) StartSection(p, i, true, away < 1.5f);
                 }
-                else if (p.Shown && away < 1.5f)
+                else if (p.Shown && away < 1.5f && Surrounded(id))
                 {
                     // Close enough to touch: now it needs collision too.
                     for (int i = 0; i < Layers && building.Count < MostBuilds; i++)
@@ -1130,6 +1138,7 @@ namespace Wickwild
             {
                 Step = step, Origin = new int2(id.x, id.y) * LandShape.Far.Tile, Clear = new int2(Home.x, Home.y), Seed = seed,
                 Towns = LandProbe.Towns(new float2(id.x + 0.5f, id.y + 0.5f) * LandShape.Far.Tile, LandShape.Far.Tile * 0.5f + 12f, seed),
+                Roads = RoadMap.Pieces(new float2(id.x + 0.5f, id.y + 0.5f) * LandShape.Far.Tile, LandShape.Far.Tile * 0.5f + 12f, seed, out int roads), RoadCount = roads,
                 Look = looks, Vertices = t.Vertices, Indices = t.Indices,
             }.Schedule();
             if (tiles.TryGetValue(id, out Tile old)) old.Better = t; else tiles[id] = t;

@@ -34,3 +34,9 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Night tests
+/Shots/
+/Results/
+/Assets/TestOnly/UAL/
+/Assets/TestOnly/UAL.meta

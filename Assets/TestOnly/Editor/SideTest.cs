@@ -1,0 +1,2 @@
+using Unity.Mathematics; using UnityEngine; using Wickwild;
+public static class SideTest { public static void Run(){ int n=0,with=0; string s=""; for(int x=-12;x<=12;x++)for(int z=-12;z<=12;z++){ var t=LandProbe.TownIn(new int2(x,z),1); if(t.Kind<3) continue; n++; if(t.Side>0) with++; var q=t.Middle+(float2)t.Turn(t.Radius+30,10); if(t.Side>0&&(t.Outside(q)>=0||t.Before(q)>=0)) s+=" BAD"+t.Side; } Debug.Log($"SI {with} of {n} towns and cities have land for farms{s}"); UnityEditor.EditorApplication.Exit(0); } }
