@@ -1,0 +1,3 @@
+licence: FAILED
+An error occured while trying to activate the ULF license. Failed getting authentication token. Unauthorized: {
+  "message" : "Invalid Credential",
