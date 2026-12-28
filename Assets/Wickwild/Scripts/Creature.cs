@@ -112,7 +112,7 @@ namespace Wickwild
             if (Kind.Sand) WakeWorm(); else if (Kind.Wings > Wings.Bat) WakeWings(); else restless = Time.time + Random.Range(6f, 30f);
         }
 
-        void OnDestroy() => herd?.Paths?.Forget(this);
+        void OnDestroy() { LeaveHunt(); herd?.Paths?.Forget(this); }
 
         void Update()
         {

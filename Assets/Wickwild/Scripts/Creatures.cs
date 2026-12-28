@@ -337,6 +337,7 @@ namespace Wickwild
 
         public Hunt Join(Creature who, Creature prey)
         {
+            foreach (Hunt h in hunts) h.Hunters.RemoveAll(c => c == null || c.Dead); // nobody waits for one who is no longer there
             hunts.RemoveAll(h => h.Prey == null || h.Prey.Dead || h.Hunters.Count == 0);
             Hunt hunt = hunts.Find(h => h.Prey == prey && h.Hunters[0] != null && h.Hunters[0].Kind == who.Kind);
             if (hunt == null)
