@@ -1,5 +1,5 @@
 # Opens the game on a GitHub computer, plays the tests listed in Night/run.txt and puts the results on the branch "night-results".
-# Needs three repository secrets: UNITY_LICENSE (text of Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD.
+# Needs two repository secrets: UNITY_EMAIL and UNITY_PASSWORD of a free Unity account made for this. No licence file.
 name: night
 on:
   push:
@@ -19,11 +19,10 @@ jobs:
     steps:
       - name: Are the Unity secrets there?
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          for n in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do [ -n "${!n}" ] || { echo "::error::The secret $n is missing"; miss=1; }; done
+          for n in UNITY_EMAIL UNITY_PASSWORD; do [ -n "${!n}" ] || { echo "::error::The secret $n is missing"; miss=1; }; done
           [ -z "$miss" ]
       - uses: actions/checkout@v4
       - name: Make room
@@ -35,12 +34,11 @@ jobs:
           restore-keys: library-
       - name: Play
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           mkdir -p Results Shots
-          docker run --rm -v "$PWD:/game" -w /game -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD "$IMAGE" bash Night/play.sh
+          docker run --rm -v "$PWD:/game" -w /game -e UNITY_EMAIL -e UNITY_PASSWORD "$IMAGE" bash Night/play.sh
       - name: Keep the results
         if: always()
         run: |
