@@ -484,7 +484,7 @@ namespace Wickwild
                 {
                     p.Fighting = true;
                     w.FightUntil = Time.time + 2f;
-                    Strike(w, prey.Place, dt, () => prey.Harm(6f));
+                    Strike(w, prey.Place, dt, () => { if ((prey.Place - w.Place).sqrMagnitude < 2.8f * 2.8f) prey.Harm(6f); });
                 }
                 else
                 {
