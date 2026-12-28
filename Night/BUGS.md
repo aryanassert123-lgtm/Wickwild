@@ -15,4 +15,4 @@ Fighters made a little garbage in memory with every step | all fights | profiler
 Few people reach a seat at noon | towns, 12 to 14 o'clock | `CityTest` | small | tried: they walk faster to the kitchen. Not known if it is enough: a city has only about 20 seats
 Large dark violet areas on the ground | test pictures | `CityTest`, `HallTest` | middle | open, needs a picture
 Road bandits fight in a simpler way than those in camps | roads | `CartTest` | small | open
-Goods from outside are counted twice in the test line "made" (once at the depot, once when the cart brings them) | only in tests | `CityTest` | small | open. Planks must be judged with this in mind
+Goods from outside are counted twice in the test line "made" (once at the depot, once when the cart brings them) | only in tests | `CityTest` | small | fixed, not played

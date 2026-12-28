@@ -254,7 +254,7 @@ namespace Wickwild
                 return Carting();
             }
             int n = Freight;
-            if (freight != null) foreach (var f in freight) work.Add(f.Key, f.Value);
+            if (freight != null) foreach (var f in freight) { work.Add(f.Key, f.Value); work.Made[(int)f.Key] -= f.Value; } // it was counted as made when it came to the depot
             freight = null;
             work.Carted += n;
             Earn(2 + n / 6);

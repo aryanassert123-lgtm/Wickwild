@@ -3,7 +3,7 @@
 ## 1. In short
 
 - **The game was not played this night. No test has run.** The plan is not finished.
-- Two things were in the way. The first two runs stopped because the Unity secrets were missing. After that, Claude was not allowed to push to GitHub, so no new run could start.
+- Two things were in the way. At first Claude was not allowed to push to GitHub; that works now. And the first three runs stopped because the Unity login was not complete: in run 3 only `UNITY_EMAIL` was still missing.
 - Eight small bugs are repaired in the code, and one more change is a try. Unity has not checked them.
 - **Do not take this over into the game yet.** First a run must pass.
 - `main` was not touched.
@@ -45,6 +45,5 @@ Nothing new. Only one try: hungry people walk faster to the kitchen at noon.
 
 ## 6. Decisions for you
 
-1. Can you give Claude the right to write to this repository on GitHub?
-2. Are the two Unity secrets (UNITY_EMAIL and UNITY_PASSWORD) in the repository now?
-3. Is a swing that hits two or three right for you?
+1. Can you add the secret `UNITY_EMAIL` (exactly this name)? The password is there already.
+2. Is a swing that hits two or three right for you?
