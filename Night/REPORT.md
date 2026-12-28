@@ -3,7 +3,7 @@
 ## 1. In short
 
 - **The game was not played this night. No test has run.** The plan is not finished.
-- Two things were in the way. The first run stopped because the three Unity secrets were missing. After that, Claude was not allowed to push to GitHub, so no new run could start.
+- Two things were in the way. The first two runs stopped because the Unity secrets were missing. After that, Claude was not allowed to push to GitHub, so no new run could start.
 - Eight small bugs are repaired in the code, and one more change is a try. Unity has not checked them.
 - **Do not take this over into the game yet.** First a run must pass.
 - `main` was not touched.
@@ -26,6 +26,7 @@ Nothing new. Only one try: hungry people walk faster to the kitchen at noon.
 ## 4. Not finished or not sure
 
 - Not one of the tests ran: `CompileOnly`, `Course`, `PlayTest`, `HallTest`, `CityTest`, `LawTest`, `CoinTest`, `EndlessSave`.
+- The new way to switch on the Unity licence has never been tried.
 - It is still not known if Unity can draw on the GitHub computer.
 - The code was only checked with another tool that knows an older Unity and not all packages. It found no new mistakes. That is much less than a real test.
 - Fights with groups are harder now. Nobody has felt yet if it is too hard.
@@ -45,5 +46,5 @@ Nothing new. Only one try: hungry people walk faster to the kitchen at noon.
 ## 6. Decisions for you
 
 1. Can you give Claude the right to write to this repository on GitHub?
-2. Are the three Unity secrets in the repository now?
+2. Are the two Unity secrets (UNITY_EMAIL and UNITY_PASSWORD) in the repository now?
 3. Is a swing that hits two or three right for you?
