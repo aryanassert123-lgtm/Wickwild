@@ -399,6 +399,7 @@ namespace Wickwild
             Vector3 home = Life.Homes[Home].In;
             bool safe = Vector3.Dot((home - Place).normalized, away) > -0.2f && Vector3.Distance(home, Place) < 60f;
             walk = 4.6f;
+            next = What.Home; // not what they were on the way to: nobody eats from the pantry because they ran away
             Vector3 to = home;
             if (!safe && !Life.Ways.Somewhere(luck, Place + away * 20f, 8f, out to)) to = home;
             Go(to, Yaw, "Idle", 1f, 5f + (float)luck.NextDouble() * 5f);
