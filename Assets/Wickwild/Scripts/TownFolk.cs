@@ -293,6 +293,7 @@ namespace Wickwild
                 a.GoTo(spot + Vector3.left * 0.45f, 90f, "Idle", 90f, What.Dance);
                 b.GoTo(spot + Vector3.right * 0.45f, -90f, "Idle", 90f, What.Dance);
                 int n = 0;
+                guests.Clear();
                 foreach (Person p in All)
                 {
                     if (p == a || p == b || p.Raider || p.Now == Person.State.Sleep || p.Job == Job.Guard || n >= 16 && !a.Family.Contains(p) && !b.Family.Contains(p) || (p.Place - spot).sqrMagnitude > 55f * 55f) continue;
@@ -304,6 +305,7 @@ namespace Wickwild
                     n++;
                 }
                 wedStage = 1;
+                vowed = false; // the last wedding may have been broken off
                 wedUntil = Time.time + 75f;
                 if ((Wick - Square).sqrMagnitude < 60f * 60f) LawPanel.Tell($"{a.Called} and {b.Called} marry on the square", 4.5f);
                 return;
