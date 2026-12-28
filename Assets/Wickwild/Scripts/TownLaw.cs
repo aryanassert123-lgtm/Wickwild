@@ -185,7 +185,8 @@ namespace Wickwild
         public void Step(float dt, WickController hero)
         {
             wick = hero;
-            if (Suspect != null && (Suspect.Now == Person.State.Sleep || Suspect.Life != life)) Suspect = null;
+            // Whoever lies wounded or is dead cannot be arrested: that would make them stand up again.
+            if (Suspect != null && (Suspect.Gone || Suspect.Now is Person.State.Sleep or Person.State.Down || Suspect.Life != life)) Suspect = null;
             if (!Jailing) return;
             if (day == null) day = UnityEngine.Object.FindAnyObjectByType<DayNight>();
             float part = Mathf.Min(dt, Sentence - jailed);
