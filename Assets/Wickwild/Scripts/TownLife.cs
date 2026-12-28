@@ -647,20 +647,30 @@ namespace Wickwild
             return best;
         }
 
-        /// <summary>A blow of Wick: everybody it reaches is hit once.</summary>
-        public static bool Strike(Vector3 chest, Vector3 facing, float reach, float angle, HashSet<Person> already, Func<Vector3, bool> open)
+        /// <summary>A blow of Wick: the nearest ones it reaches are hit once, but never more than a few. A group stays dangerous.</summary>
+        public static bool Strike(Vector3 chest, Vector3 facing, float reach, float angle, int most, HashSet<Person> already, Func<Vector3, bool> open)
         {
             bool any = false;
-            foreach (TownLife life in Active)
-                foreach (Person p in life.All)
-                {
-                    Vector3 to = p.Place + Vector3.up * 0.9f - chest;
-                    if (to.sqrMagnitude > reach * reach || already.Contains(p)) continue;
-                    if (Vector3.Angle(facing, new Vector3(to.x, 0f, to.z)) > angle || !open(p.Place + Vector3.up)) continue;
-                    already.Add(p);
-                    p.Struck(chest);
-                    any = true;
-                }
+            while (already.Count < most)
+            {
+                Person next = null;
+                float least = reach * reach;
+                foreach (TownLife life in Active)
+                    foreach (Person p in life.All)
+                    {
+                        Vector3 to = p.Place + Vector3.up * 0.9f - chest;
+                        float far = to.sqrMagnitude;
+                        // A beaten bandit on the ground does not catch the blow meant for the one behind.
+                        if (far > least || already.Contains(p) || p.Gone || p.Now == Person.State.Down && p.Hostile) continue;
+                        if (Vector3.Angle(facing, new Vector3(to.x, 0f, to.z)) > angle || !open(p.Place + Vector3.up)) continue;
+                        least = far;
+                        next = p;
+                    }
+                if (next == null) break;
+                already.Add(next);
+                next.Struck(chest);
+                any = true;
+            }
             return any;
         }
 

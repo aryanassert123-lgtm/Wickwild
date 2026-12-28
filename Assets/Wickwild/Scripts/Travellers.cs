@@ -40,7 +40,7 @@ namespace Wickwild
         bool moving;
         public bool Armed, Down;
         public bool Gone { get; set; }
-        public float DownAt, NextBlow, ActUntil, StruckAt = -9f;
+        public float DownAt, NextBlow, ActUntil;
         Transform body;
         MeshFilter filter;
         MeshRenderer renderer;
@@ -590,18 +590,40 @@ namespace Wickwild
         }
 
         /// <summary>A blow of Wick on the road.</summary>
-        public static bool Blow(Vector3 chest, Vector3 facing, float reach, float angle, Func<Vector3, bool> open)
+        public static bool Blow(Vector3 chest, Vector3 facing, float reach, float angle, int most, HashSet<Walker> already, Func<Vector3, bool> open)
         {
             if (Around == null) return false;
             bool any = false;
-            foreach (List<Party> list in Around.parties.Values)
+            // The nearest first, and only a few: one swing does not beat a whole group.
+            while (already.Count < most)
+            {
+                Walker next = null;
+                float least = reach * reach;
+                foreach (List<Party> list in Around.parties.Values)
+                    foreach (Party p in list)
+                        foreach (Walker w in p.Members)
+                        {
+                            Vector3 to = w.Place + Vector3.up * 0.9f - chest;
+                            float far = to.sqrMagnitude;
+                            if (w.Down || w.Gone || far > least || already.Contains(w) || Vector3.Angle(facing, new Vector3(to.x, 0f, to.z)) > angle || !open(w.Place + Vector3.up)) continue;
+                            least = far;
+                            next = w;
+                        }
+                if (next == null) break;
+                already.Add(next);
+                Around.Hit(next);
+                any = true;
+            }
+            return any;
+        }
+
+        /// <summary>One of the road is hit by Wick: what it does to them, and what others make of it.</summary>
+        void Hit(Walker w)
+        {
+            foreach (List<Party> list in parties.Values)
                 foreach (Party p in list)
-                    foreach (Walker w in p.Members)
+                    if (p.Members.Contains(w))
                     {
-                        Vector3 to = w.Place + Vector3.up * 0.9f - chest;
-                        if (w.Down || Time.time < w.StruckAt + 0.3f || to.sqrMagnitude > reach * reach || Vector3.Angle(facing, new Vector3(to.x, 0f, to.z)) > angle || !open(w.Place + Vector3.up)) continue;
-                        w.StruckAt = Time.time;
-                        any = true;
                         w.Harm(13f * Gear.Power);
                         if (!p.Bandits)
                         {
@@ -610,15 +632,15 @@ namespace Wickwild
                             if (!p.Angry) { TownMemory.KeepDebt(town, Mathf.Min(300, TownMemory.DebtOf(town) + 20)); Words(w, w == p.Members[0] ? "Robber! Help!" : "You will regret this!", 3f); p.ShoutAt = Time.time; }
                             p.Angry = true;
                             p.AngryUntil = Time.time + 30f;
-                            if (!w.Down) continue;
+                            if (!w.Down) return;
                             TownMemory.KeepDebt(town, Mathf.Min(300, TownMemory.DebtOf(town) + 50));
-                            if (w != p.Members[0]) continue;
-                            if (p.Amount > 0) Around.hero.GetComponent<BlockTool>().Collect(AsBlock(p.Cargo), p.Amount);
+                            if (w != p.Members[0]) return;
+                            if (p.Amount > 0) hero.GetComponent<BlockTool>().Collect(AsBlock(p.Cargo), p.Amount);
                             if (p.Coins > 0) Purse.Add(p.Coins);
                             p.Amount = p.Coins = 0;
-                            continue;
+                            return;
                         }
-                        if (!w.Down) continue;
+                        if (!w.Down) return;
                         Purse.Add(4 + (int)(w.Size * 100f) % 6);
                         Party trader = list.Find(q => !q.Bandits);
                         if (trader != null && !p.Members.Exists(b => !b.Down) && trader.Members.Count > 0 && (trader.Members[0].Place - w.Place).sqrMagnitude < 30f * 30f && trader.Coins >= 12)
@@ -628,7 +650,6 @@ namespace Wickwild
                             Words(trader.Members[0], "You saved us! Take this!", 5f);
                         }
                     }
-            return any;
         }
     }
 }

@@ -213,6 +213,7 @@ namespace Wickwild
             landed = false;
             struck.Clear();
             people.Clear();
+            walkers.Clear();
             path.Clear();
             touched.Clear();
             swinging = stopped = false;
@@ -280,10 +281,12 @@ namespace Wickwild
 
         /// <summary>Everyone the comet passes.</summary>
         readonly HashSet<Person> people = new HashSet<Person>();
+        readonly HashSet<Walker> walkers = new HashSet<Walker>();
 
         void Reap()
         {
-            if (Travellers.Blow(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, p => world.Free(Chest, p)) | TownLife.Strike(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, people, p => world.Free(Chest, p)))
+            int most = move.Whole ? 3 : 2; // of a group, not all of it
+            if (Travellers.Blow(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, most, walkers, p => world.Free(Chest, p)) | TownLife.Strike(Chest, facing, move.Whole ? 2.9f : 2.5f, move.Wide, most, people, p => world.Free(Chest, p)))
             {
                 feel.PlaySound(feel.Sounds.Hurt, 0.5f);
                 Freeze(move.Freeze * 0.6f);
