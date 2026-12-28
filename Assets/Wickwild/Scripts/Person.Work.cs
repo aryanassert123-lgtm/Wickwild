@@ -276,6 +276,7 @@ namespace Wickwild
                 case Task.Hunt: return Stalk();
                 case Task.Fetch:
                     if (chore.Phase > 0) return false;
+                    walk = Mathf.Max(walk, Pace * 1.35f); // hungry people hurry: noon lasts only two minutes
                     Set(work.PileAt(Good.Meals, Index, out float from), from, "Interact", 1.1f, "");
                     return true;
             }
