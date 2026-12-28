@@ -176,8 +176,9 @@ namespace Wickwild
                 if (near < 1.15f && near > 0.01f) apart += d / near * (1.15f - near);
             }
             Vector3 go = (way1 + apart * 1.3f).normalized, side = new Vector3(-way1.z, 0f, way1.x) * ((Index & 1) == 0 ? 1f : -1f);
-            foreach (Vector3 d in new[] { go, (go + side * 1.2f).normalized, (go - side * 1.2f).normalized })
+            for (int i = 0; i < 3; i++) // no list: this runs every frame for everybody who fights
             {
+                Vector3 d = i == 0 ? go : (go + side * (i == 1 ? 1.2f : -1.2f)).normalized;
                 Vector3 next = Place + d * pace * dt;
                 if (!Life.CanStand(next + d * 0.2f, Place)) continue;
                 next.y = Mathf.MoveTowards(Place.y, Life.FloorAt(next), dt * 2.5f);
